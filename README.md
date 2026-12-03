@@ -1,5 +1,4 @@
 <p align="center">
-  
 # TWS100: An Open-Source GUI for Multi-decadal Terrestrial Water Storage Anomaly Reconstruction and Groundwater Assessment
 </p>
 
