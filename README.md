@@ -160,26 +160,11 @@ Confirm:
 •	Use SHAP to interpret the importance of a variable.
 
 ## 10. Citation
-If you use this GUI, please cite both the software and the associated article. GitHub's **"Cite this repository"** button (right sidebar) gives the citation in APA and BibTeX, generated from [`CITATION.cff`](CITATION.cff).
+If you are using this GUI, we would appreciate it if you could acknowledge both the GUI and the associated publication.
 
-**Software**
+Garai Nabakishor, Abhishek, Chander Shard, 2025 TWS100: Centennial variations in terrestrial water storage: A GUI application.
 
-Garai, N., Abhishek, Chander, S. (2025). *TWS100: Centennial variations in terrestrial water storage, a GUI application* (Version 1.0.0) [Computer software]. https://github.com/Kishorehydro/TWS100
-
-**Article**
-
-Garai, N., Abhishek, Chander, S. Centennial variations in terrestrial water storage: a GUI application. *Journal of Hydrology: Regional Studies* (under review).
-
-```bibtex
-@software{garai_tws100_2025,
-  author  = {Garai, Nabakishor and Abhishek and Chander, Shard},
-  title   = {{TWS100}: Centennial variations in terrestrial water storage, a {GUI} application},
-  version = {1.0.0},
-  year    = {2025},
-  url     = {https://github.com/Kishorehydro/TWS100}
-}
-```
-
+Version 1.0.0 GitHub Repository.
 ## 11. Contact
 For issues, submit a GitHub issue or contact:
 
