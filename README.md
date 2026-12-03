@@ -1,4 +1,4 @@
-# TWS100: A GUI application for centennial variations in terrestrial water storage 
+# TWS100: An Open-Source GUI for Multi-decadal Terrestrial Water Storage Anomaly Reconstruction and Groundwater Assessment
 **TWS100** is a MATLAB-based user-friendly graphical user interface platform for GRACE/GRACE-FO-based terrestrial water storage (TWS) reconstruction over a century, analyses, comparison with previous reconstruction datasets, spatiotemporal trends and variability, SHAP-based sensitivity assessment, and validation with the ground-based observations.
 
 ## 1. Introduction
