@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use TWS100, please cite it as below."
+title: "TWS100: An open-source GUI for multi-decadal terrestrial water storage anomaly reconstruction and groundwater assessment"
+type: software
+authors:
+  - given-names: Nabakishor
+    family-names: Garai
+  - name: Abhishek
+  - given-names: Shard
+    family-names: Chander
+version: 1.0.0
+doi: 10.5281/zenodo.17810565
+license: MIT
+repository-code: "https://github.com/Kishorehydro/TWS100"
+keywords:
+  - GRACE
+  - GRACE-FO
+  - terrestrial water storage
+  - groundwater
+  - reconstruction
+  - machine learning
+  - MATLAB
+  - Godavari

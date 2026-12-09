@@ -1,0 +1,36 @@
+# ArcGIS / shapefile lock files
+*.sr.lock
+*.lock
+
+# MATLAB autosave and cache
+*.asv
+*.m~
+*.mex*
+slprj/
+codegen/
+*.autosave
+
+# MATLAB Compiler build output (ship builds through Releases)
+for_redistribution/
+for_redistribution_files_only/
+for_testing/
+PackagingLog.html
+
+# Files exported by the app when run from the repository root
+Reconstructed_TWSA_*_AllPoints_*.xlsx
+Reconstructed_TWSA_*_BasinAverage_*.xlsx
+Feature_Importance_*.xlsx
+SHAP_Analysis_Results_*.xlsx
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
