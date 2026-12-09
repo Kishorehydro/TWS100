@@ -2,34 +2,53 @@
 
 This folder holds the inputs for the Godavari River Basin case study, clipped to the basin so that the repository stays small. All files are monthly NetCDF on a regular latitude–longitude grid unless noted.
 
-The app reads its inputs from fixed paths under `./Data/` (relative to the folder that contains `TWS100.mlapp`). For some products the app looks for the full, global file name, which differs from the Godavari subset kept here. The column **Path read by the app** gives the name to use if you download the full product.
+TWS100 v2 finds its inputs by itself (`+tws/dataPaths.m`). It looks in `Data/Data/`, `Data/` and the current folder, first for the full product's file name and then for wildcard matches, so both the Godavari subsets kept here and full global downloads are picked up without editing any path. The column **Full-product file name** gives the name the app expects if you download the full product for another basin.
+
+To build subsets for another region from the full files, run `tools/make_basin_subsets.m` (see the GLDAS section below).
 
 ## GRACE / GRACE-FO mascons (`GRACE/`)
 
-| File in this repository | Variable | Period | Path read by the app | Source |
+| File in this repository | Variable | Period | Full-product file name | Source |
 |---|---|---|---|---|
-| `GRACE/JPL/GRCTellus.JPL.200204_202501.GLO.RL06.3M.MSCNv04CRI_Godavari.nc` | `lwe_thickness` | 2002-04 to 2025-01 | `GRACE/JPL/GRCTellus.JPL.200204_202508.GLO.RL06.3M.MSCNv04CRI.nc` | [NASA PO.DAAC, JPL RL06.3 mascons](https://podaac.jpl.nasa.gov/dataset/TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4) |
+| `GRACE/JPL/GRCTellus.JPL.200204_202501.GLO.RL06.3M.MSCNv04CRI_Godavari.nc` | `lwe_thickness` | 2002-04 to 2025-01 (no `scale_factor` grid, so gain factors are not applied to this subset) | `GRACE/JPL/GRCTellus.JPL.200204_202508.GLO.RL06.3M.MSCNv04CRI.nc` | [NASA PO.DAAC, JPL RL06.3 mascons](https://podaac.jpl.nasa.gov/dataset/TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4) |
 | `GRACE/CSR/CSR_GRACE_GRACE-FO_RL0603_Mascons_all-corrections_Godavari.nc` | `lwe_thickness` | 2002-04 to 2025-01 | `GRACE/CSR/CSR_GRACE_GRACE-FO_RL0603_Mascons_all-corrections.nc` | [UT Austin CSR RL06.3 mascons](https://www2.csr.utexas.edu/grace/RL06_mascons.html) |
-| `GRACE/GFSC/GSFC_200204_202410_Godavari.nc` | `lwe_thickness` | 2002-04 to 2024-10 | `GRACE/GFSC/GSFC_200204_202410.nc` | [NASA GSFC mascons](https://earth.gsfc.nasa.gov/geo/data/grace-mascons) |
-| `GRACE/GFZ/GFZ_GRACE_042002_052023_Godavari.nc` | `lwe_thickness` | 2002-04 to 2023-05 | not read by the current version | [GFZ ISDC](https://isdc.gfz-potsdam.de/) |
+| `GRACE/GFSC/GSFC_200204_202410_Godavari.nc` | `lwe_thickness` | 2002-04 to 2024-10 | `GRACE/GFSC/gsfc.glb_.200204_202603_rl06v2.0_obp-ice6gd_halfdegree.nc` | [NASA GSFC mascons](https://earth.gsfc.nasa.gov/geo/data/grace-mascons) |
+| `GRACE/GFZ/GFZ_GRACE_042002_052023_Godavari.nc` | `lwe_thickness` | 2002-04 to 2023-05 | not read by the app | [GFZ ISDC](https://isdc.gfz-potsdam.de/) |
 
 The GSFC folder is named `GFSC` because that is the path the app uses.
 
 ## Precipitation (`Precipitation/`)
 
-| File in this repository | Variable | Period | Path read by the app | Source |
+| File in this repository | Variable | Period | Full-product file name | Source |
 |---|---|---|---|---|
-| `Precipitation/IMD/IMD_Precipitation_1901_2023_Godavari.nc` | `RAINFALL` (mm) | 1901-01 to 2023-12 | same file (reconstruction); `Precipitation/IMD/IMD_Monthly_1901_2023.nc` (comparison plots) | [India Meteorological Department, 0.25° gridded rainfall](https://www.imdpune.gov.in/) |
+| `Precipitation/IMD/IMD_Precipitation_1901_2023_Godavari.nc` | `RAINFALL` (mm) | 1901-01 to 2023-12 | `Precipitation/IMD/IMD_Monthly_1901_2024.nc` | [India Meteorological Department, 0.25° gridded rainfall](https://www.imdpune.gov.in/) |
 | `Precipitation/GPCP/GPCP_Total_Monthly_Precipitation_mm_Godavari.nc` | `tp_monthly_total` (mm) | 1979-01 to 2025-08 | `Precipitation/GPCP/GPCP_Total_Monthly_Precipitation_mm.nc` | [GPCP monthly, NOAA PSL](https://psl.noaa.gov/data/gridded/data.gpcp.html) |
-| `Precipitation/ERA5/ERA5_Total_Monthly_Precipitation_mm_Godavari.nc` | `tp_monthly_total` (mm) | 1940-01 to 2025-05 | `Precipitation/ERA5/ERA5_total_precipitation_monthly_1951_2023.nc` | [ERA5 monthly averaged data, Copernicus CDS](https://cds.climate.copernicus.eu/) |
+| `Precipitation/ERA5/ERA5_Total_Monthly_Precipitation_mm_Godavari.nc` | `tp_monthly_total` (mm) | 1940-01 to 2025-05 | `Precipitation/ERA5/ERA5_Total_Monthly_Precipitation_mm.nc` | [ERA5 monthly averaged data, Copernicus CDS](https://cds.climate.copernicus.eu/) |
 
-## Land surface model predictors (`GLDAS/`)
+## Land surface model (`GLDAS/`, `GLDAS_NOAH/`, `GLDAS_CLSM/`, `GLDAS_VIC_LSM/`)
 
 | File in this repository | Content | Period | Source |
 |---|---|---|---|
-| `GLDAS/GLDAS_NOAH_1948_2024_JPLgrid_Godavari.nc` | GLDAS Noah forcing and state variables (e.g. `Qair_f_inst`, `Psurf_f_inst`, `SWdown_f_tavg`, `LWdown_f_tavg`, `Rainf_f_tavg`), GLDAS-2.0 joined to GLDAS-2.1 and regridded to the JPL mascon grid | 1948-01 to 2024-12 | [NASA GES DISC, GLDAS](https://disc.gsfc.nasa.gov/datasets?keywords=GLDAS) |
+| `GLDAS/GLDAS_NOAH_1948_2024_JPLgrid_Godavari.nc` | GLDAS Noah forcing and state variables (e.g. `Tair_f_inst`, `Rainf_f_tavg`, `Evap_tavg`, `SWE_inst`, `Qs_acc`, `Soil_Moisture`), GLDAS-2.0 joined to GLDAS-2.1 and regridded to the JPL mascon grid | 1948-01 to 2024-12 | [NASA GES DISC, GLDAS](https://disc.gsfc.nasa.gov/datasets?keywords=GLDAS) |
 
-For other basins, the app reads the global GLDAS-2.0 and GLDAS-2.1 monthly files for Noah, CLSM and VIC; set their locations in the `paths.GLDAS_*` lines of the app's data-loading code.
+TWS100 v2 reads GLDAS from the original monthly files, one per model and version:
+
+| Full-product file name | Used for |
+|---|---|
+| `GLDAS_NOAH/GLDAS_NOAH_1948_2014_monthly.nc` (GLDAS-2.0) | reconstruction predictors, air temperature for GRACE-REC |
+| `GLDAS_NOAH/GLDAS_NOAH_2000_2024_monthly.nc` (GLDAS-2.1) | soil moisture layers (`SoilMoi*`), `SWE_inst` and `Qs_acc` for GRACE-derived GWSA; air temperature |
+| `GLDAS_CLSM/GLDAS_CLSM_1948_2014_monthly.nc`, `GLDAS_CLSM/GLDAS_CLSM_2000_2024_monthly.nc` | reconstruction with CLSM |
+| `GLDAS_VIC_LSM/GLDAS_VIC_LSM_1948_2014_monthly.nc`, `GLDAS_VIC_LSM/GLDAS_VIC_2000_2024_monthly.nc` | reconstruction with VIC |
+
+The global files are 0.5–20 GB each, and their Godavari subsets are not in the repository yet. Until they are, the app loads everything else and the load report marks GLDAS as missing; GRACE-derived GWSA and the GRACE-REC uncertainty need them. To create the subsets from your own download of the global files:
+
+```matlab
+% from the repository root; SRC is the folder that holds GLDAS_NOAH/, GLDAS_CLSM/, GLDAS_VIC_LSM/, GRACE/, ...
+addpath tools
+make_basin_subsets('D:\GlobalData', fullfile(pwd, 'Data'))
+```
+
+This writes files such as `Data/GLDAS_NOAH/GLDAS_NOAH_2000_2024_monthly_Godavari.nc`, which the app finds automatically. Pass a different box and tag (`make_basin_subsets(src, out, [lonMin lonMax latMin latMax], 'MyBasin')`) for another region.
 
 ## Published reconstructions used for benchmarking (`Reconstructed_TWSA/`)
 
@@ -59,11 +78,13 @@ The app reads every file in this folder (`./Data/Reconstructed_TWSA`).
 
 All files are on the 0.5° JPL mascon grid. The four `RTWSA_*` files store `TWSA` in mm (the GRACE mascon files store `lwe_thickness` in cm).
 
-## Shapefiles (`River_Shps/`)
+## Shapefiles (`River_Shps/`, `World_Countries/`)
 
-`Indian_river_shps` and `river_shps` are river network layers used for map overlays.
-
-The basin selector reads `River_Shps/Major_river_basin_more_than_equal_to_65000_sq_km.shp` and the country outline `World_Countries/World_Countries_WGS84_CORRECTED.shp`. These two layers are not yet included in the repository.
+| File | Used for |
+|---|---|
+| `River_Shps/Major_river_basin_more_than_equal_to_65000_sq_km.shp` | basin list in **Select Polygon** (major river basins ≥ 65,000 km²) |
+| `World_Countries/World_Countries_WGS84_CORRECTED.shp` | country list in **Select Polygon** |
+| `River_Shps/Indian_river_shps.shp`, `River_Shps/river_shps.shp` | river network overlays |
 
 ## Licences of the source data
 

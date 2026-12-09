@@ -1,0 +1,9515 @@
+% TWS100 app code (read-only copy)
+% Plain-text export of the class inside ../TWS100.mlapp, so it can be read on GitHub.
+% Editing this file does not change the app; open TWS100.mlapp in App Designer instead.
+% This file is not on the MATLAB path used by the app.
+
+classdef TWS100 < matlab.apps.AppBase
+
+    % Properties that correspond to app components
+    properties (Access = public)
+        UIFigure                     matlab.ui.Figure
+        SelectPolygonBasinCountryetcButton  matlab.ui.control.Button
+        TimescaleDropDownLabel       matlab.ui.control.Label
+        TimescaleDropDown            matlab.ui.control.DropDown
+        PlotTypeDropDown             matlab.ui.control.DropDown
+        PlotTypeDropDownLabel        matlab.ui.control.Label
+        LoadDataButton               matlab.ui.control.StateButton
+        TimeSpan19012025Slider       matlab.ui.control.RangeSlider
+        TimeSpan19012025SliderLabel  matlab.ui.control.Label
+        validation1                  matlab.ui.container.CheckBoxTree
+        GroundwaterNode              matlab.ui.container.TreeNode
+        CGWBNode                     matlab.ui.container.TreeNode
+        GRACENode                    matlab.ui.container.TreeNode
+        Provide_dataNode_4           matlab.ui.container.TreeNode
+        PrecipitationNode_2          matlab.ui.container.TreeNode
+        IMDNode_2                    matlab.ui.container.TreeNode
+        ERA5Node_2                   matlab.ui.container.TreeNode
+        GPCPNode_2                   matlab.ui.container.TreeNode
+        evalution_metrices           matlab.ui.container.CheckBoxTree
+        EvaluationMetricsNode        matlab.ui.container.TreeNode
+        CCNode                       matlab.ui.container.TreeNode
+        NSENode                      matlab.ui.container.TreeNode
+        RSMENode                     matlab.ui.container.TreeNode
+        SensitivityAnalysisNode      matlab.ui.container.TreeNode
+        ExportPlotButton             matlab.ui.control.StateButton
+        Trend                        matlab.ui.container.CheckBoxTree
+        TrendsNode                   matlab.ui.container.TreeNode
+        LinearNode                   matlab.ui.container.TreeNode
+        PolynomialNode               matlab.ui.container.TreeNode
+        LoessNode                    matlab.ui.container.TreeNode
+        SensslopeNode                matlab.ui.container.TreeNode
+        Precipitation                matlab.ui.container.CheckBoxTree
+        PrecipitationNode            matlab.ui.container.TreeNode
+        IMDNode                      matlab.ui.container.TreeNode
+        ERA5Node                     matlab.ui.container.TreeNode
+        GPCPNode                     matlab.ui.container.TreeNode
+        Provide_dataNode_3           matlab.ui.container.TreeNode
+        This_Study                   matlab.ui.container.CheckBoxTree
+        ThisStudyNode                matlab.ui.container.TreeNode
+        ANN_GNode                    matlab.ui.container.TreeNode
+        RF_GNode                     matlab.ui.container.TreeNode
+        ANN_IMDNode                  matlab.ui.container.TreeNode
+        RF_IMDNode                   matlab.ui.container.TreeNode
+        ReconstructionNode           matlab.ui.container.TreeNode
+        RTWSA                        matlab.ui.container.CheckBoxTree
+        Previous_TWSANode            matlab.ui.container.TreeNode
+        HG19Node                     matlab.ui.container.TreeNode
+        D23Node                      matlab.ui.container.TreeNode
+        L21Node                      matlab.ui.container.TreeNode
+        M25Node                      matlab.ui.container.TreeNode
+        P25Node                      matlab.ui.container.TreeNode
+        Provide_dataNode             matlab.ui.container.TreeNode
+        TWSA                         matlab.ui.container.CheckBoxTree
+        GRACETWSANode                matlab.ui.container.TreeNode
+        JPLNode                      matlab.ui.container.TreeNode
+        CSRNode                      matlab.ui.container.TreeNode
+        GSFCNode                     matlab.ui.container.TreeNode
+        Provide_dataNode_2           matlab.ui.container.TreeNode
+        UIAxes                       matlab.ui.control.UIAxes
+    end
+
+
+    % Public properties that correspond to the Simulink model
+    properties (Access = public, Transient)
+        Simulation simulink.Simulation
+    end
+
+    properties (Access = private)
+        MainAxesOriginalPosition
+        % Variable to store IMD data
+        IMDData;IMDLat;IMDLon;IMDTime;IMDMN
+        % Variable to store GPCP data
+        GPCPData;GPCPTime;GPCPLat;GPCPLon;GPCPMN
+        % Variable to store ERA5 data
+        ERA5Data;ERA5Time;ERA5Lat;ERA5Lon;ERA5MN
+        % Variable to store Humphrey reconstructed data
+        Hp_GERECData;Hp_GERECTime;Hp_GERECLat;Hp_GERECLon;Hp_GERECMN
+        Hp_GGRECData;Hp_GGRECTime;Hp_GGRECLat;Hp_GGRECLon;Hp_GGRECMN
+        Hp_GMRECData;Hp_GMRECTime;Hp_GMRECLat;Hp_GMRECLon;Hp_GMRECMN
+        Hp_JERECData;Hp_JERECTime;Hp_JERECLat;Hp_JERECLon;Hp_JERECMN
+        Hp_JGRECData;Hp_JGRECTime;Hp_JGRECLat;Hp_JGRECLon;Hp_JGRECMN
+        Hp_JMRECData;Hp_JMRECTime;Hp_JMRECLat;Hp_JMRECLon;Hp_JMRECMN
+        Hp_JPL_TWS_BA;Hp_CSR_TWS_BA
+        % Variable to store Yin reconstructed data
+        YinRECData
+        % Variable to store Li reconstructed data
+        LiRECData;LiRECTime;LiRECLat;LiRECLon;LiRECMN
+        % Variable to store JPL TWS data
+        JPLTWSData;JPLTWSTime;JPLTWSLat;JPLTWSLon;JPLTWSMN
+        % Variable to store CSR TWS data
+        CSRTWSData;CSRTWSTime;CSRTWSLat;CSRTWSLon;CSRTWSMN
+        % Variable to store GFSC TWS data
+        GFSCTWSData;GFSCTWSTime;GFSCTWSLat;GFSCTWSLon;GFSCTWSMN
+        Basins;selectedStartTime;selectedEndTime;StartTimeLabel;EndTimeLabel;H_REC;IMD_BA;GPCP_BA;ERA5_BA
+        % Deng 2023
+        DengRECData;DengRECTime;DengRECLat;DengRECLon;DengRECMN
+        % Mandal 2025
+        MandalRECData;MandalRECTime;MandalRECLat;MandalRECLon;MandalRECMN
+        % Nabakishor 2025
+        NabakishorRECData;NabakishorRECTime;NabakishorRECLat;NabakishorRECLon;NabakishorRECMN
+
+        % Palazzoli 2025 - multiple models
+        PalazzoliLSTMData;PalazzoliLSTMTime;PalazzoliLSTMLat;PalazzoliLSTMLon;PalazzoliLSTMMN
+
+        PalazzoliLSTMnoLCSIFData;PalazzoliLSTMnoLCSIFTime;PalazzoliLSTMnoLCSIFLat;PalazzoliLSTMnoLCSIFLon;PalazzoliLSTMnoLCSIFMN
+
+        PalazzoliBiLSTMData;PalazzoliBiLSTMTime;PalazzoliBiLSTMLat;PalazzoliBiLSTMLon;PalazzoliBiLSTMMN
+
+        PalazzoliBiLSTMnoLCSIFData;PalazzoliBiLSTMnoLCSIFTime;PalazzoliBiLSTMnoLCSIFLat;PalazzoliBiLSTMnoLCSIFLon;PalazzoliBiLSTMnoLCSIFMN
+
+        % ================= THIS STUDY - multiple models =================
+        ThisStudyBestData;ThisStudyBestTime;ThisStudyBestLat;ThisStudyBestLon;ThisStudyBestMN
+
+        ThisStudyANNData;ThisStudyANNTime;ThisStudyANNLat;ThisStudyANNLon;ThisStudyANNMN
+
+        ThisStudyLSTMData;ThisStudyLSTMTime;ThisStudyLSTMLat;ThisStudyLSTMLon;ThisStudyLSTMMN
+
+        ThisStudyRFData;ThisStudyRFTime;ThisStudyRFLat;ThisStudyRFLon;ThisStudyRFMN
+        GLDAS_PData;GLDAS_PTime;GLDAS_PLat;GLDAS_PLon;GLDAS_PMN
+
+        GLDAS_ETData; GLDAS_ETTime; GLDAS_ETLat; GLDAS_ETLon; GLDAS_ETMN
+
+        GLDAS_SMData; GLDAS_SMTime; GLDAS_SMLat; GLDAS_SMLon; GLDAS_SMMN
+
+        GLDAS_TData; GLDAS_TTime; GLDAS_TLat; GLDAS_TLon; GLDAS_TMN
+
+        GLDAS_WSData; GLDAS_WSTime; GLDAS_WSLat; GLDAS_WSLon; GLDAS_WSMN
+
+        GLDAS_SHData; GLDAS_SHTime; GLDAS_SHLat; GLDAS_SHLon; GLDAS_SHMN
+
+        GLDAS_LWData; GLDAS_LWTime; GLDAS_LWLat; GLDAS_LWLon; GLDAS_LWMN
+
+        GLDAS_SWData; GLDAS_SWTime; GLDAS_SWLat; GLDAS_SWLon; GLDAS_SWMN
+
+        CGWBData;CGWBAnomalies; CGWBAvg; CGWBTime; CGWBLat; CGWBLon; SensitivityData; SensitivityNavHandles; tornadoAxes
+        MainAxesOriginalUnits
+        SelectedRegionAttribute     % name of the attribute field used to identify it
+        % ==================== NEW: multi-source data support ====================
+        GLDAS_Cache                 % struct: caches the last loaded/merged GLDAS series so re-running reconstruction with the same region+LSM+overlap choice doesn't re-read files
+        CustomForcingData; CustomForcingTime; CustomForcingLat; CustomForcingLon; CustomForcingName; CustomForcingVariable
+        CustomPlotData; CustomPlotTime; CustomPlotLat; CustomPlotLon; CustomPlotName
+        GLDASVariableMappingCache   % containers.Map: remembers your confirmed variable picks per file, for the rest of the session
+        SelectedRegionName          % char: display name of the chosen feature
+        SelectedRegionPolygon       % Nx2 double [Lon Lat]; NaN rows separate polygon parts
+        SelectedRegionType          % 'Basin' | 'Country' | 'Shapefile'
+        NewAxes matlab.ui.control.UIAxes
+        CGWBAxes matlab.ui.control.UIAxes
+        GRACEAxes matlab.ui.control.UIAxes
+        PrecipitationAxes matlab.ui.control.UIAxes
+        DynamicAxes matlab.ui.control.UIAxes
+        IMD_datetime; JPL_datetime; GLDAS_datetime;CurrentBasin
+        GLDAS_SWEData; GLDAS_SWSData        % snow water equivalent and surface-runoff proxy, same grid as GLDAS_SMData
+        LoadWarnings = {}                   % files that were missing or unreadable during the last load
+        LoadReport = []                     % one entry per dataset read in the last load (see showLoadReport)
+        DataStartMN = 1                     % first month index of the loaded data (1 = Jan 1901)
+        DataEndMN = 1500                    % last month index of the loaded data
+        NMonths = 1500                      % length of the monthly plotting axis (whole years from Jan 1901)
+        NYears = 125                        % length of the annual plotting axis
+        DataEndDate = datetime(2025, 12, 1) % last month of the plotting axis
+        SelSeries = {}                      % series plotted in the current Temporal view
+        SelNames = {}
+        OptsUI = struct()                   % display and analysis controls (ensureOptionsPanel)
+        UncertaintyResult = []              % last GRACE-REC run (runUncertainty)
+        TairCache = []                      % basin air temperature for GRACE-REC, per region
+        CGWBDepthMean = []                  % mean depth to water of the wells in the region (m bgl)
+        LastGWSA = []                       % last GRACE-derived GWSA (basin mean)
+    end
+    properties (Access = public)
+        DataRootOverride = ""               % optional folder that holds the Data tree
+        ApplyJPLScaleFactor = true          % multiply JPL lwe_thickness by its scale_factor grid (gain factors)
+        CGWBSpecificYield = 0.05            % default Sy when the well table has no Sy column
+        GWSASurfaceWaterVariable = 'Qs_acc' % GLDAS variable used as the surface-water storage proxy in Eq. (3)
+        RandomSeed = 42                     % seed used before every model fit
+    end
+    properties (Access = public)
+        ReconstructionConfig struct
+    end
+    methods (Access = private)
+        function paths = getGlobalDataPaths(app)
+            % Every external data file, found relative to the app folder or
+            % the current folder by tws.dataPaths. A newer download with a
+            % different date stamp is picked up by the wildcard fallbacks.
+            % Set app.DataRootOverride to use another data folder.
+            paths = tws.dataPaths(app.DataRootOverride);
+        end
+        function config = showReconstructionConfigDialog(app, methodType)
+            % Creates a modal popup for hyperparameter and dataset selection
+            % Returns a struct with all user choices, or empty if cancelled
+
+            config = struct();
+            config.cancelled = true;
+            customFilePath = '';
+            customVarName = '';
+            customReplaceIdx = 1;
+
+            d = uifigure('Name', sprintf('%s Configuration', methodType), ...
+                'Position', [470 120 420 610], 'WindowStyle', 'modal');
+
+            % ==================== DATASET SELECTION ====================
+            lbl0 = uilabel(d, 'Text', 'Forcing Dataset:', ...
+                'Position', [20 570 150 22], 'FontWeight', 'bold');
+            ddDataset = uidropdown(d, 'Position', [180 570 180 22], ...
+                'Items', {'GLDAS only', 'IMD Precipitation + GLDAS', 'ERA5 Precipitation + GLDAS', 'Custom Dataset + GLDAS'}, ...
+                'Value', 'GLDAS only');
+
+            lbl0b = uilabel(d, 'Text', 'GRACE Product:', ...
+                'Position', [20 535 150 22], 'FontWeight', 'bold');
+            ddGrace = uidropdown(d, 'Position', [180 535 180 22], ...
+                'Items', {'JPL', 'CSR', 'GSFC'}, 'Value', 'JPL');
+
+            % ==================== NEW: GLDAS LAND-SURFACE MODEL ====================
+            lbl0c = uilabel(d, 'Text', 'GLDAS Land-Surface Model:', ...
+                'Position', [20 500 170 22], 'FontWeight', 'bold');
+            ddLSM = uidropdown(d, 'Position', [195 500 165 22], ...
+                'Items', {'NOAH', 'CLSM', 'VIC', 'Ensemble (NOAH+CLSM+VIC)'}, 'Value', 'NOAH', ...
+                'Tooltip', 'Ensemble loads and averages all three LSMs - loads ~3x as many files.');
+
+            % ==================== NEW: GLDAS 2.0 / 2.1 OVERLAP (2000-2014) ====================
+            lbl0d = uilabel(d, 'Text', 'GLDAS 2.0/2.1 Overlap (2000-14):', ...
+                'Position', [20 465 190 22], 'FontWeight', 'bold');
+            ddOverlap = uidropdown(d, 'Position', [195 465 165 22], ...
+                'Items', {'Average 2.0 and 2.1', 'Prefer 2.0 (1948-2014 run)', 'Prefer 2.1 (2000-2024 run)'}, ...
+                'Value', 'Average 2.0 and 2.1');
+
+            % ==================== NEW: CUSTOM DATASET ====================
+            lbl0e = uilabel(d, 'Text', 'Custom Dataset:', ...
+                'Position', [20 430 110 22]);
+            lblCustomFile = uilabel(d, 'Text', '(none selected)', ...
+                'Position', [130 430 155 22], 'FontColor', [0.4 0.4 0.4]);
+            btnBrowse = uibutton(d, 'push', 'Text', 'Browse...', ...
+                'Position', [290 430 100 24], ...
+                'ButtonPushedFcn', @(btn,event) browseCustomData());
+
+            if strcmpi(methodType, 'RF')
+                % ==================== RF HYPERPARAMETERS ====================
+                lbl1 = uilabel(d, 'Text', 'Number of Trees:', ...
+                    'Position', [20 385 150 22]);
+                spNTrees = uispinner(d, 'Position', [180 385 180 22], ...
+                    'Limits', [50 1000], 'Value', 300, 'Step', 50);
+
+                lbl2 = uilabel(d, 'Text', 'Min Leaf Size:', ...
+                    'Position', [20 345 150 22]);
+                spMinLeaf = uispinner(d, 'Position', [180 345 180 22], ...
+                    'Limits', [1 100], 'Value', 3, 'Step', 1);
+
+                lbl3 = uilabel(d, 'Text', 'Max Num Splits:', ...
+                    'Position', [20 305 150 22]);
+                spMaxSplits = uispinner(d, 'Position', [180 305 180 22], ...
+                    'Limits', [10 500], 'Value', 50, 'Step', 10);
+
+            elseif strcmpi(methodType, 'ANN')
+                % ==================== ANN HYPERPARAMETERS ====================
+                lbl1 = uilabel(d, 'Text', 'Hidden Layers (comma-sep):', ...
+                    'Position', [20 385 180 22]);
+                efLayers = uieditfield(d, 'text', 'Position', [200 385 160 22], ...
+                    'Value', '20,10');
+
+                lbl2 = uilabel(d, 'Text', 'Max Epochs:', ...
+                    'Position', [20 345 150 22]);
+                spEpochs = uispinner(d, 'Position', [180 345 180 22], ...
+                    'Limits', [50 2000], 'Value', 500, 'Step', 50);
+
+                lbl3 = uilabel(d, 'Text', 'Early Stop Patience:', ...
+                    'Position', [20 305 150 22]);
+                spMaxFail = uispinner(d, 'Position', [180 305 180 22], ...
+                    'Limits', [5 100], 'Value', 20, 'Step', 5);
+
+            elseif strcmpi(methodType, 'LSTM') || strcmpi(methodType, 'BiLSTM')
+                % ==================== LSTM / BiLSTM HYPERPARAMETERS ====================
+                lbl1 = uilabel(d, 'Text', 'Hidden Units:', ...
+                    'Position', [20 385 150 22]);
+                spHidden = uispinner(d, 'Position', [180 385 180 22], ...
+                    'Limits', [4 256], 'Value', 32, 'Step', 4);
+
+                lbl2 = uilabel(d, 'Text', 'Max Epochs:', ...
+                    'Position', [20 345 150 22]);
+                spEpochs2 = uispinner(d, 'Position', [180 345 180 22], ...
+                    'Limits', [10 500], 'Value', 100, 'Step', 10);
+
+                lbl3 = uilabel(d, 'Text', 'Mini-Batch Size:', ...
+                    'Position', [20 305 150 22]);
+                spBatch = uispinner(d, 'Position', [180 305 180 22], ...
+                    'Limits', [4 128], 'Value', 16, 'Step', 4);
+            end
+
+            % ==================== LAG MONTHS (shared) ====================
+            lbl5 = uilabel(d, 'Text', 'Lag Months:', ...
+                'Position', [20 260 150 22], 'FontWeight', 'bold');
+            spLagMonths = uispinner(d, 'Position', [180 260 180 22], ...
+                'Limits', [1 12], 'Value', 2, 'Step', 1, ...
+                'Tooltip', 'Number of preceding months used as lagged predictors (e.g. 2 = t-1 and t-2). Default: 2.');
+
+            % ==================== CAUSAL MODE TOGGLE ====================
+            lbl4 = uilabel(d, 'Text', 'Predictor Strategy:', ...
+                'Position', [20 215 150 22], 'FontWeight', 'bold');
+            ddCausal = uidropdown(d, 'Position', [180 215 180 22], ...
+                'Items', {'Lags only (causal)', 'Current month + lags'}, ...
+                'Value', 'Current month + lags');
+
+            % ==================== CORRELATION PRUNING THRESHOLD ====================
+            lbl6 = uilabel(d, 'Text', 'Corr. Threshold:', ...
+                'Position', [20 170 150 22], 'FontWeight', 'bold');
+            spCorrThresh = uispinner(d, 'Position', [180 170 180 22], ...
+                'Limits', [0.5 0.99], 'Value', 0.90, 'Step', 0.05, ...
+                'Tooltip', 'Predictor variables correlated above this |r| are pruned before training, independently per point/grid cell.');
+
+            % ==================== OK / CANCEL BUTTONS ====================
+            btnOK = uibutton(d, 'push', 'Text', 'Run Reconstruction', ...
+                'Position', [200 30 180 35], 'BackgroundColor', [0.2 0.6 0.3], ...
+                'FontColor', 'white', 'FontWeight', 'bold', ...
+                'ButtonPushedFcn', @(btn,event) okPressed());
+            btnCancel = uibutton(d, 'push', 'Text', 'Cancel', ...
+                'Position', [20 30 150 35], ...
+                'ButtonPushedFcn', @(btn,event) cancelPressed());
+
+            uiwait(d);
+
+            function browseCustomData()
+                [fname, fpath] = uigetfile({'*.nc', 'NetCDF Files (*.nc)'}, 'Select Custom Dataset');
+                if isequal(fname, 0)
+                    return;
+                end
+                fullPath = fullfile(fpath, fname);
+                try
+                    info = ncinfo(fullPath);
+                    varNames = {info.Variables.Name};
+                catch ME
+                    uialert(d, sprintf('Could not read file:\n%s', ME.message), 'Error', 'Icon', 'error');
+                    return;
+                end
+                chosenVar = app.showListPickerDialog(varNames, 'Select Variable', ...
+                    'Which variable in this file should be used?');
+                if isempty(chosenVar)
+                    return;
+                end
+                gldasSlotNames = {'Precipitation (P)', 'Evapotranspiration (ET)', 'Soil Moisture (SM)', ...
+                    'Temperature (T)', 'Wind Speed (WS)', 'Specific Humidity (SH)', ...
+                    'Longwave Radiation (LW)', 'Shortwave Radiation (SW)'};
+                chosenSlot = app.showListPickerDialog(gldasSlotNames, 'Replace Which Variable?', ...
+                    'Which GLDAS predictor should this custom dataset replace?');
+                if isempty(chosenSlot)
+                    return;
+                end
+                customFilePath = fullPath;
+                customVarName = chosenVar;
+                customReplaceIdx = find(strcmp(gldasSlotNames, chosenSlot), 1);
+                lblCustomFile.Text = fname;
+                ddDataset.Value = 'Custom Dataset + GLDAS';
+            end
+
+            function okPressed()
+                config.cancelled = false;
+                config.datasetChoice = ddDataset.Value;
+                config.graceProduct = ddGrace.Value;
+                config.GldasLSM = ddLSM.Value;
+                config.GldasOverlapChoice = ddOverlap.Value;
+                config.CustomFilePath = customFilePath;
+                config.CustomVarName = customVarName;
+                config.CustomReplaceIdx = customReplaceIdx;
+                config.useCurrentMonth = strcmp(ddCausal.Value, 'Current month + lags');
+                config.LagMonths = round(spLagMonths.Value);
+                config.CorrThreshold = spCorrThresh.Value;
+
+                if strcmpi(methodType, 'RF')
+                    config.NTrees = round(spNTrees.Value);
+                    config.MinLeafSize = round(spMinLeaf.Value);
+                    config.MaxNumSplits = round(spMaxSplits.Value);
+                elseif strcmpi(methodType, 'ANN')
+                    tokens = strsplit(efLayers.Value, ',');
+                    layers = zeros(1, numel(tokens));
+                    for k = 1:numel(tokens)
+                        v = str2double(strtrim(tokens{k}));
+                        if isnan(v) || v < 1
+                            v = 10;
+                        end
+                        layers(k) = round(v);
+                    end
+                    config.HiddenLayers = layers;
+                    config.MaxEpochs = round(spEpochs.Value);
+                    config.MaxFail = round(spMaxFail.Value);
+                elseif strcmpi(methodType, 'LSTM') || strcmpi(methodType, 'BiLSTM')
+                    config.HiddenUnits = round(spHidden.Value);
+                    config.MaxEpochs = round(spEpochs2.Value);
+                    config.MiniBatchSize = round(spBatch.Value);
+                end
+
+                delete(d);
+            end
+
+            function cancelPressed()
+                config.cancelled = true;
+                delete(d);
+            end
+        end
+        function roots = getDataRoots(app)
+            % Folders searched for data, in order. The app works when it
+            % sits in GUI\ or in a subfolder of GUI\, and when MATLAB's
+            % current folder is GUI\.
+            appDir = fileparts(mfilename('fullpath'));
+            parentDir = fileparts(appDir);
+            here = pwd;
+            roots = {fullfile(appDir, 'Data', 'Data'), fullfile(appDir, 'Data'), ...
+                fullfile(parentDir, 'Data', 'Data'), fullfile(parentDir, 'Data'), ...
+                fullfile(here, 'Data', 'Data'), fullfile(here, 'Data'), here, appDir};
+            if ~isempty(app.DataRootOverride) && isfolder(app.DataRootOverride)
+                roots = [{char(app.DataRootOverride), fullfile(char(app.DataRootOverride), 'Data')}, roots];
+            end
+            [~, ia] = unique(roots, 'stable');
+            roots = roots(sort(ia));
+        end
+
+        function p = findDataFile(app, relPath, patterns)
+            % Returns the first existing file for relPath (relative to a
+            % data root). If the exact name is missing, the folder of
+            % relPath and the root itself are searched with the wildcard
+            % patterns (cellstr), so renamed downloads are still found.
+            % Returns "" when nothing matches; callers report it.
+            if nargin < 3
+                patterns = {};
+            end
+            relPath = char(relPath);
+            [relDir, fname, fext] = fileparts(relPath);
+            roots = app.getDataRoots();
+            p = "";
+            for r = 1:numel(roots)
+                cand = {fullfile(roots{r}, relPath), fullfile(roots{r}, [fname fext])};
+                for c = 1:numel(cand)
+                    if isfile(cand{c})
+                        p = string(cand{c});
+                        return;
+                    end
+                end
+            end
+            for r = 1:numel(roots)
+                dirsToSearch = {fullfile(roots{r}, relDir), roots{r}};
+                for d = 1:numel(dirsToSearch)
+                    for k = 1:numel(patterns)
+                        hits = dir(fullfile(dirsToSearch{d}, patterns{k}));
+                        hits = hits(~[hits.isdir]);
+                        if ~isempty(hits)
+                            [~, newest] = max([hits.datenum]);
+                            p = string(fullfile(hits(newest).folder, hits(newest).name));
+                            return;
+                        end
+                    end
+                end
+            end
+        end
+
+        function bbox = polygonBBox(~, polygon, pad)
+            % [lonMin lonMax latMin latMax] of a NaN-separated polygon,
+            % padded by pad degrees so edge cells are still read.
+            if nargin < 3
+                pad = 1.0;
+            end
+            if isempty(polygon)
+                bbox = [];
+                return;
+            end
+            bbox = [min(polygon(:,1)) - pad, max(polygon(:,1)) + pad, ...
+                min(polygon(:,2)) - pad, max(polygon(:,2)) + pad];
+        end
+
+        function name = resolveVarName(~, allVars, preferred, fallbacks)
+            % Picks the first variable name present in the file, trying
+            % the requested name first and then common alternatives
+            % (case-insensitive).
+            name = '';
+            cands = [{char(preferred)}, fallbacks];
+            for k = 1:numel(cands)
+                hit = find(strcmpi(allVars, cands{k}), 1);
+                if ~isempty(hit)
+                    name = allVars{hit};
+                    return;
+                end
+            end
+        end
+
+        function time = parseNetCDFTime(~, rawTime, timeUnits)
+            % CF time decoding: days/hours/minutes/seconds/months/years
+            % since a reference date with optional clock time.
+            rawTime = double(rawTime(:));
+            tok = regexp(timeUnits, ...
+                'since\s*(\d{1,4})-(\d{1,2})-(\d{1,2})(?:[T\s]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}(?:\.\d*)?))?)?', ...
+                'tokens', 'once');
+            if isempty(tok)
+                error('TWS:TimeUnits', 'Unable to parse reference date from time units "%s".', timeUnits);
+            end
+            hh = 0; mi = 0; ss = 0;
+            if numel(tok) >= 4 && ~isempty(tok{4}), hh = str2double(tok{4}); end
+            if numel(tok) >= 5 && ~isempty(tok{5}), mi = str2double(tok{5}); end
+            if numel(tok) >= 6 && ~isempty(tok{6}), ss = str2double(tok{6}); end
+            baseDate = datetime(str2double(tok{1}), str2double(tok{2}), str2double(tok{3}), hh, mi, ss);
+            u = lower(strtrim(extractBefore(lower(timeUnits), 'since')));
+            if startsWith(u, 'day')
+                time = baseDate + days(rawTime);
+            elseif startsWith(u, 'hour')
+                time = baseDate + hours(rawTime);
+            elseif startsWith(u, 'min')
+                time = baseDate + minutes(rawTime);
+            elseif startsWith(u, 'sec')
+                time = baseDate + seconds(rawTime);
+            elseif startsWith(u, 'month')
+                whole = floor(rawTime);
+                time = baseDate + calmonths(whole) + days((rawTime - whole) * 30.4375);
+            elseif startsWith(u, 'year')
+                whole = floor(rawTime);
+                time = baseDate + calyears(whole) + days((rawTime - whole) * 365.25);
+            else
+                error('TWS:TimeUnits', 'Unsupported time step in units "%s".', timeUnits);
+            end
+        end
+
+        function mappedTime = mapToMonthIndex(~, time)
+            % Month index used by every plot: 1 = Jan 1901, 2400 = Dec 2100.
+            % Months outside that range get NaN.
+            mappedTime = (year(time(:)) - 1901) * 12 + month(time(:));
+            mappedTime(mappedTime < 1 | mappedTime > 2400) = NaN;
+        end
+
+        function [basinData, basinTime, basinLat, basinLon, mappedTime] = loadBasinDataset(app, filepath, varname, latname, lonname, timename, basinPolygon, dataName, applyGain)
+            % Reads one dataset for the region with tws.loadBasinDataset:
+            % bounding-box read, polygon clip, CF time decoding and, for JPL,
+            % the gain factors. A missing file or variable is recorded in the
+            % load report and does not stop the rest of the load.
+            if nargin < 9
+                applyGain = false;
+            end
+            opts = struct('applyGain', applyGain && app.ApplyJPLScaleFactor);
+            [basinData, basinTime, basinLat, basinLon, mappedTime, S] = tws.loadBasinDataset( ...
+                string(filepath), varname, latname, lonname, timename, basinPolygon, dataName, opts);
+            app.addReport(S);
+            if ~S.ok
+                app.LoadWarnings{end+1} = S.msg;
+                warning('TWS:LoadSkipped', '%s', S.msg);
+            elseif S.gainApplied
+                fprintf('%s: JPL gain factors (scale_factor) applied.\n', dataName);
+            end
+            if ~isempty(basinTime)
+                basinTime = basinTime(:);
+            end
+        end
+
+        function field2D = loadNetCDFStatic(app, filepath, nameCandidates, latname, lonname, bbox)
+            % Reads a 2-D (lon x lat) field such as the JPL scale_factor
+            % grid on the same bounding box used for the data variable.
+            field2D = [];
+            info = ncinfo(filepath);
+            allVars = {info.Variables.Name};
+            vname = app.resolveVarName(allVars, nameCandidates{1}, nameCandidates(2:end));
+            if isempty(vname)
+                return;
+            end
+            [field2D, ~, ~, ~] = app.loadNetCDFData(filepath, vname, latname, lonname, '', bbox);
+        end
+
+        function [data, time, lat, lon, mappedTime] = loadNetCDFData(app, filepath, varname, latname, lonname, timename, bbox)
+            % Reads a variable as [lon x lat x time] together with its
+            % coordinates and decoded time. With bbox = [lonMin lonMax
+            % latMin latMax] only that window is read from disk, which
+            % keeps the 8-20 GB GLDAS files usable. Dimension order is
+            % taken from the file, not guessed from array sizes.
+            % timename = '' reads a variable without a time axis.
+            if nargin < 7
+                bbox = [];
+            end
+            data = []; time = []; lat = []; lon = []; mappedTime = [];
+            try
+                info = ncinfo(filepath);
+                allVars = {info.Variables.Name};
+                vName = app.resolveVarName(allVars, varname, {});
+                if isempty(vName)
+                    error('TWS:VarNotFound', 'Variable "%s" not found. Available: %s', varname, strjoin(allVars, ', '));
+                end
+                latVar = app.resolveVarName(allVars, latname, {'lat', 'latitude', 'LAT', 'LATITUDE', 'Latitude', 'y'});
+                lonVar = app.resolveVarName(allVars, lonname, {'lon', 'longitude', 'LON', 'LONGITUDE', 'Longitude', 'x'});
+                if isempty(latVar) || isempty(lonVar)
+                    error('TWS:CoordNotFound', 'Latitude/longitude variables not found in %s', filepath);
+                end
+                lat = double(ncread(filepath, latVar)); lat = lat(:);
+                lon = double(ncread(filepath, lonVar)); lon = lon(:);
+
+                vInfo = ncinfo(filepath, vName);
+                dimNames = {vInfo.Dimensions.Name};
+                dimLens = [vInfo.Dimensions.Length];
+                latInfo = ncinfo(filepath, latVar);
+                lonInfo = ncinfo(filepath, lonVar);
+                latDim = find(strcmp(dimNames, latInfo.Dimensions(1).Name), 1);
+                lonDim = find(strcmp(dimNames, lonInfo.Dimensions(1).Name), 1);
+                if isempty(latDim) || isempty(lonDim)
+                    error('TWS:DimNotFound', 'Could not match lat/lon dimensions of "%s".', vName);
+                end
+
+                timeVar = '';
+                timeDim = [];
+                if ~isempty(timename)
+                    timeVar = app.resolveVarName(allVars, timename, {'time', 'valid_time', 'TIME', 'Time', 't'});
+                    if isempty(timeVar)
+                        error('TWS:TimeNotFound', 'Time variable not found in %s', filepath);
+                    end
+                    tInfo = ncinfo(filepath, timeVar);
+                    timeDim = find(strcmp(dimNames, tInfo.Dimensions(1).Name), 1);
+                end
+
+                % ---- bounding-box window on lat/lon ----
+                latIdx = 1:numel(lat);
+                lonIdx = 1:numel(lon);
+                if ~isempty(bbox)
+                    lonMin = bbox(1); lonMax = bbox(2);
+                    if any(lon > 180)
+                        lonMin = mod(lonMin, 360); lonMax = mod(lonMax, 360);
+                    end
+                    li = find(lat >= bbox(3) & lat <= bbox(4));
+                    if lonMin <= lonMax
+                        oi = find(lon >= lonMin & lon <= lonMax);
+                    else
+                        oi = []; % window crosses the dateline: read all longitudes
+                    end
+                    if ~isempty(li), latIdx = min(li):max(li); end
+                    if ~isempty(oi), lonIdx = min(oi):max(oi); end
+                end
+
+                start = ones(1, numel(dimNames));
+                count = dimLens;
+                count(latDim) = numel(latIdx); start(latDim) = latIdx(1);
+                count(lonDim) = numel(lonIdx); start(lonDim) = lonIdx(1);
+                otherDims = setdiff(1:numel(dimNames), [latDim lonDim timeDim]);
+                count(otherDims) = 1; % e.g. ERA5 ensemble 'number' or 'expver'
+                if isempty(dimNames)
+                    data = double(ncread(filepath, vName));
+                else
+                    data = double(ncread(filepath, vName, start, count));
+                end
+                lat = lat(latIdx);
+                lon = lon(lonIdx);
+
+                order = [lonDim latDim timeDim otherDims];
+                if numel(order) > 1
+                    data = permute(data, [order, numel(order)+1:max(ndims(data), numel(order))]);
+                end
+                data = reshape(data, numel(lon), numel(lat), []);
+
+                if ~isempty(timeVar)
+                    rawTime = ncread(filepath, timeVar);
+                    tAttr = ncinfo(filepath, timeVar);
+                    timeUnits = '';
+                    for k = 1:numel(tAttr.Attributes)
+                        if strcmpi(tAttr.Attributes(k).Name, 'units')
+                            timeUnits = char(tAttr.Attributes(k).Value);
+                            break;
+                        end
+                    end
+                    if isempty(timeUnits)
+                        error('TWS:TimeUnits', 'Time units attribute missing in %s', filepath);
+                    end
+                    time = app.parseNetCDFTime(rawTime, timeUnits);
+                    mappedTime = app.mapToMonthIndex(time);
+                end
+            catch ME
+                warning('TWS:NetCDFRead', 'Error reading %s from %s: %s', varname, filepath, ME.message);
+                data = []; time = []; lat = []; lon = []; mappedTime = [];
+            end
+        end
+
+        function [smData, sweData, swsData, gLat, gLon, gTime] = loadGLDASStorageComponents(app, basinPolygon)
+            % Soil moisture (sum of all SoilMoi* layers), snow water
+            % equivalent and surface runoff (proxy for surface water
+            % storage) from GLDAS NOAH 2.1, clipped to the region. These
+            % are the components subtracted from TWSA in Eq. (3).
+            smData = []; sweData = []; swsData = []; gLat = []; gLon = []; gTime = [];
+            paths = app.getGlobalDataPaths();
+            f = paths.GLDAS_NOAH_v21;
+            if strlength(f) == 0 || ~isfile(f)
+                app.LoadWarnings{end+1} = 'GLDAS NOAH 2.1 file not found: GRACE-derived GWSA cannot be computed';
+                return;
+            end
+            info = ncinfo(f);
+            allVars = {info.Variables.Name};
+            smVars = allVars(startsWith(allVars, 'SoilMoi', 'IgnoreCase', true));
+            sweVar = app.resolveVarName(allVars, 'SWE_inst', {'SWE', 'SnowWaterEq'});
+            rofVar = app.resolveVarName(allVars, app.GWSASurfaceWaterVariable, {'Qs_acc', 'Qs_tavg'});
+            if isempty(smVars)
+                app.LoadWarnings{end+1} = 'GLDAS NOAH 2.1: no SoilMoi* variables found';
+                return;
+            end
+            for k = 1:numel(smVars)
+                [d, t, la, lo] = app.loadBasinDataset(f, smVars{k}, 'lat', 'lon', 'time', basinPolygon, ['GLDAS ' smVars{k}]);
+                if isempty(d), smData = []; return; end
+                if isempty(smData)
+                    smData = d; gTime = t; gLat = la; gLon = lo;
+                else
+                    smData = smData + d;
+                end
+            end
+            if ~isempty(sweVar)
+                sweData = app.loadBasinDataset(f, sweVar, 'lat', 'lon', 'time', basinPolygon, 'GLDAS SWE');
+            end
+            if ~isempty(rofVar)
+                swsData = app.loadBasinDataset(f, rofVar, 'lat', 'lon', 'time', basinPolygon, 'GLDAS surface runoff');
+            end
+            if isempty(sweData), sweData = zeros(size(smData)); end
+            if isempty(swsData), swsData = zeros(size(smData)); end
+        end
+
+        function anom = anomalyFromBaseline(~, data, time, baseYears)
+            % Removes the per-point mean of the baseline years (default
+            % 2004-2009, as in the manuscript).
+            if nargin < 4
+                baseYears = 2004:2009;
+            end
+            idx = ismember(year(time(:))', baseYears);
+            if ~any(idx)
+                anom = data - mean(data, 2, 'omitnan');
+            else
+                anom = data - mean(data(:, idx), 2, 'omitnan');
+            end
+        end
+
+        function colMask = selectUncorrelatedFeatures(~, X, y, featureLag, corr_threshold)
+            % Feature-level multicollinearity pruning, as described in the
+            % R1 response: training rows only; when two features have
+            % |r| > corr_threshold, the one with the weaker |r| to the
+            % target is removed; ties keep the smaller lag.
+            n_feat = size(X, 2);
+            colMask = true(1, n_feat);
+            if n_feat < 2 || size(X, 1) < 5
+                return;
+            end
+            C = corr(X, 'rows', 'pairwise');
+            r_target = abs(corr(X, y, 'rows', 'pairwise'));
+            r_target(isnan(r_target)) = 0;
+            [~, order] = sortrows([-r_target(:), featureLag(:)]);
+            for a = 1:n_feat
+                i = order(a);
+                if ~colMask(i), continue; end
+                for b = a+1:n_feat
+                    j = order(b);
+                    if colMask(j) && abs(C(i, j)) > corr_threshold
+                        colMask(j) = false;
+                    end
+                end
+            end
+        end
+        function clearBasinData(app)
+            % Clears every region-specific data property. The list holds
+            % property NAMES (the old version held their values, so
+            % isprop never matched and nothing was cleared).
+            prefixes = {'IMD', 'GPCP', 'ERA5', 'Hp_GEREC', 'Hp_GGREC', 'Hp_GMREC', 'Hp_JEREC', 'Hp_JGREC', 'Hp_JMREC', ...
+                'LiREC', 'JPLTWS', 'CSRTWS', 'GFSCTWS', 'DengREC', 'MandalREC', 'NabakishorREC', ...
+                'PalazzoliLSTM', 'PalazzoliLSTMnoLCSIF', 'PalazzoliBiLSTM', 'PalazzoliBiLSTMnoLCSIF', ...
+                'ThisStudyBest', 'ThisStudyANN', 'ThisStudyLSTM', 'ThisStudyRF', ...
+                'GLDAS_P', 'GLDAS_ET', 'GLDAS_SM', 'GLDAS_T', 'GLDAS_WS', 'GLDAS_SH', 'GLDAS_LW', 'GLDAS_SW'};
+            suffixes = {'Data', 'Time', 'Lat', 'Lon', 'MN'};
+            names = {};
+            for p = 1:numel(prefixes)
+                for s = 1:numel(suffixes)
+                    names{end+1} = [prefixes{p} suffixes{s}]; %#ok<AGROW>
+                end
+            end
+            names = [names, {'Hp_JPL_TWS_BA', 'Hp_CSR_TWS_BA', 'YinRECData', 'H_REC', 'IMD_BA', 'GPCP_BA', 'ERA5_BA', ...
+                'GLDAS_SWEData', 'GLDAS_SWSData', 'IMD_datetime', 'JPL_datetime', 'GLDAS_datetime', ...
+                'CGWBData', 'CGWBAnomalies', 'CGWBAvg', 'CGWBTime', 'CGWBLat', 'CGWBLon', 'CurrentBasin'}];
+            for k = 1:numel(names)
+                if isprop(app, names{k})
+                    app.(names{k}) = [];
+                end
+            end
+            % app.Basins and the selected region are kept on purpose: the
+            % region must survive a reload.
+        end
+        function [basinData, basinTime, basinLat, basinLon] = extractBasinData(app, data, time, lat, lon, basinPolygon, dataName)
+            % Extract only data within the specified basin polygon
+            % Inputs:
+            %   app - app object
+            %   data - data array
+            %   time - time vector
+            %   lat - latitude vector
+            %   lon - longitude vector
+            %   basinPolygon - basin boundary coordinates [lon, lat]
+            %   dataName - string name of the dataset for meaningful error messages
+
+            % Check if dataName is provided
+            if nargin < 7
+                dataName = 'unknown dataset';
+            end
+
+            % Store original lon range for reference
+            lonOriginal = lon;
+
+            % Convert longitudes if needed - determine if lon is in 0-360 range
+            lonNeedsConversion = any(lon > 180);
+
+            if lonNeedsConversion
+                % Convert lon from 0-360 to -180 to 180
+                lon = lon - 360;
+            end
+
+            % Ensure basin polygon longitudes match the data's lon coordinate system
+            if lonNeedsConversion
+                % If data lon is 0-360, basin polygon should be converted to 0-360 too
+                % OR we need to handle both cases
+
+                % Check basin polygon range
+                if any(basinPolygon(:,1) < 0)
+                    % Basin polygon is in -180 to 180, data is in 0-360
+                    % Convert basin polygon to 0-360
+                    basinPolygon(:,1) = mod(basinPolygon(:,1), 360);
+                    % Now we need to convert lon back to 0-360 for consistency
+                    lon = lonOriginal; % Use original 0-360 lon
+                else
+                    % Basin polygon is already in 0-360, data is in 0-360
+                    % Keep as is, but convert lon back to 0-360
+                    lon = lonOriginal; % Use original 0-360 lon
+                end
+            else
+                % Data lon is in -180 to 180
+                % Ensure basin polygon is also in -180 to 180
+                basinPolygon(:,1) = mod(basinPolygon(:,1) + 180, 360) - 180;
+            end
+
+            % Create meshgrid for coordinates
+            [LonGrid, LatGrid] = meshgrid(lon, lat);
+
+            % Create mask for points inside basin
+            inBasin = inpolygon(LonGrid(:), LatGrid(:), basinPolygon(:,1), basinPolygon(:,2));
+
+            % Check if any points are inside basin
+            if sum(inBasin) == 0
+                warningMessage = sprintf('No data points found within the selected basin for %s data.', dataName);
+                warning(warningMessage);
+
+                % Also display in app if it has a UIStatusLabel property
+                if isprop(app, 'UIStatusLabel')
+                    app.UIStatusLabel.Text = warningMessage;
+                    app.UIStatusLabel.FontColor = [0.8, 0, 0]; % Red color for error
+                end
+
+                basinData = [];
+                basinTime = [];
+                basinLat = [];
+                basinLon = [];
+                return;
+            end
+
+            % Handle different data dimensions
+            dataSize = size(data);
+
+            if length(dataSize) == 3
+                % 3D data (lat x lon x time or lon x lat x time)
+                if dataSize(1) == numel(lon) && dataSize(2) == numel(lat)
+                    % Data is lon x lat x time, permute to lat x lon x time
+                    data = permute(data, [2, 1, 3]);
+                    dataSize = size(data);
+                end
+
+                % Reshape to (space x time)
+                data2D = reshape(data, [], dataSize(3));
+                basinData = data2D(inBasin, :);
+
+            elseif length(dataSize) == 2
+                % 2D data (already space x time)
+                if size(data, 1) ~= numel(lat) * numel(lon)
+                    error('2D data dimensions do not match lat/lon grid for %s data', dataName);
+                end
+                basinData = data(inBasin, :);
+            else
+                error('Unsupported data dimensions for %s: %s', dataName, mat2str(dataSize));
+            end
+
+            % Extract coordinates of points inside basin
+            basinLat = LatGrid(inBasin);
+            basinLon = LonGrid(inBasin);
+            basinTime = time;
+
+            % Reshape if needed for consistency
+            if length(dataSize) == 3
+                basinData = reshape(basinData, [sum(inBasin), dataSize(3)]);
+            end
+
+            % Success message
+            successMessage = sprintf('%s: Extracted %d points from basin (out of %d total grid points)', ...
+                dataName, sum(inBasin), numel(LatGrid));
+            fprintf('%s\n', successMessage);
+
+            % Update app status if available
+            if isprop(app, 'UIStatusLabel')
+                app.UIStatusLabel.Text = successMessage;
+                app.UIStatusLabel.FontColor = [0, 0.5, 0]; % Green color for success
+            end
+        end
+
+        % Helper ternary function (inline)
+        function out = ternary(~,cond,a,b)
+            if cond, out=a; else, out=b; end
+        end
+
+        function plotSpatialBasinMap(app, lonPts, latPts, values, basinPolygon, plotTitle)
+            % % Get dropdown selection
+            screenSize = get(0,'ScreenSize');
+
+            % Design size (from your UIFigure in Design View)
+            designWidth = 1212;
+            designHeight = 764;
+
+            % Compute scale factor relative to screen size
+            scale = min(screenSize(3)/designWidth, screenSize(4)/designHeight);
+            % 1. Define fine grid
+            res = 0.025;
+            lonRange = min(basinPolygon(:,1)):res:max(basinPolygon(:,1));
+            latRange = min(basinPolygon(:,2)):res:max(basinPolygon(:,2));
+            [LonGrid, LatGrid] = meshgrid(lonRange, latRange);
+
+            % 2. Interpolate
+            F = scatteredInterpolant(lonPts, latPts, values, 'natural','linear');
+            GridVals = F(LonGrid, LatGrid);
+
+            % 3. Mask outside
+            inMask = inpolygon(LonGrid, LatGrid, basinPolygon(:,1), basinPolygon(:,2));
+            GridVals(~inMask) = NaN;
+
+            % 4. Plot
+            cla(app.UIAxes);
+            pcolor(app.UIAxes, LonGrid, LatGrid, GridVals);
+            shading(app.UIAxes,'flat');
+
+            baseColors = [...
+                103 0   31;   % dark red
+                178 24  43;   % medium red
+                214 96  77;   % light red
+                244 165 130;  % very light red
+                247 247 247;  % white
+                146 197 222;  % light blue
+                67  147 195;  % medium blue
+                33  102 172;  % darker blue
+                5   48  97];  % darkest blue
+
+            % Normalize to [0,1]
+            baseColors = baseColors ./ 255;
+
+            % --- Interpolate colormap ---
+            x  = linspace(0, 1, size(baseColors,1));
+            xi = linspace(0, 1, 256);
+            cmap = interp1(x, baseColors, xi, 'linear');
+            colormap(app.UIAxes, cmap);
+
+            % --- Symmetric color axis ---
+            cmin = min(values(:));
+            cmax = max(values(:));
+            cabs = max(abs([cmin cmax]));
+            clim(app.UIAxes, [-cabs cabs]);
+
+            % --- Colorbar below, centered ---
+            c = colorbar(app.UIAxes,'southoutside');
+            c.Label.String     = 'TWSA (mm)';
+            c.Label.FontWeight = 'bold';
+            c.Label.FontName   = 'Times New Roman';
+            c.Label.FontSize   = 12;
+
+            % Center the colorbar (adjust numbers if needed)
+            cpos = c.Position;   % [x y w h]
+            cpos(1) = 0.35;      % shift horizontally
+            cpos(2) = cpos(2)-0.06;
+            cpos(3) = 0.3;       % shrink width
+            c.Position = cpos;
+
+
+            % Labels & title
+            xlabel(app.UIAxes,'Longitude','FontWeight','bold');
+            ylabel(app.UIAxes,'Latitude','FontWeight','bold');
+            %title(app.UIAxes, plotTitle,'FontWeight','bold');
+
+            % Fix aspect
+            axis(app.UIAxes,'equal','tight');
+
+            % Overlay polygon
+            hold(app.UIAxes,'on');
+            plot(app.UIAxes, basinPolygon(:,1), basinPolygon(:,2), 'k-', 'LineWidth',2);
+            hold(app.UIAxes,'off');
+
+            % Format ticks (°E/°W, °N/°S)
+            xticks = get(app.UIAxes,'XTick');
+            yticks = get(app.UIAxes,'YTick');
+            xticklabels = arrayfun(@(x) sprintf('%.1f°%s', abs(x), ternary(app,x>=0,'E','W')), xticks, 'UniformOutput', false);
+            yticklabels = arrayfun(@(y) sprintf('%.1f°%s', abs(y), ternary(app,y>=0,'N','S')), yticks, 'UniformOutput', false);
+            set(app.UIAxes,'XTickLabel',xticklabels,'YTickLabel',yticklabels);
+            % ✅ Rotate Y-axis labels and set font
+            %app.UIAxes.XAxis.TickLabelRotation = 90;         % rotate 90 degrees
+            app.UIAxes.XAxis.FontName = 'Times New Roman';   % font style
+            app.UIAxes.XAxis.FontSize = 12;                  % (optional) font size
+            app.UIAxes.XAxis.FontWeight = 'normal';          % or 'bold' if you want bold
+            % ✅ Rotate Y-axis labels and set font
+            app.UIAxes.YAxis.TickLabelRotation = 90;         % rotate 90 degrees
+            app.UIAxes.YAxis.FontName = 'Times New Roman';   % font style
+            app.UIAxes.YAxis.FontSize = 12;                  % (optional) font size
+            app.UIAxes.YAxis.FontWeight = 'normal';          % or 'bold' if you want bold
+        end
+
+        function plotSpatialBasinMapDynamic(app, lonPts, latPts, values, basinPolygon, plotTitle, cbLabel)
+            if nargin < 7
+                cbLabel = 'GWSA (mm)';
+            end
+            % 1. Define fine grid
+            res = 0.025;
+            lonRange = min(basinPolygon(:,1)):res:max(basinPolygon(:,1));
+            latRange = min(basinPolygon(:,2)):res:max(basinPolygon(:,2));
+            [LonGrid, LatGrid] = meshgrid(lonRange, latRange);
+
+            % 2. Interpolate scattered points
+            F = scatteredInterpolant(lonPts, latPts, values, 'natural', 'linear');
+            GridVals = F(LonGrid, LatGrid);
+
+            % 3. Mask outside the basin
+            inMask = inpolygon(LonGrid, LatGrid, basinPolygon(:,1), basinPolygon(:,2));
+            GridVals(~inMask) = NaN;
+
+            % 4. Plot on dynamic axes
+            cla(app.DynamicAxes);
+            pcolor(app.DynamicAxes, LonGrid, LatGrid, GridVals);
+            shading(app.DynamicAxes, 'flat');
+
+            % 5. Custom colormap
+            baseColors = [...
+                103 0   31;   % dark red
+                178 24  43;   % medium red
+                214 96  77;   % light red
+                244 165 130;  % very light red
+                247 247 247;  % white
+                146 197 222;  % light blue
+                67  147 195;  % medium blue
+                33  102 172;  % darker blue
+                5   48  97];  % darkest blue
+
+            baseColors = baseColors ./ 255;
+            x  = linspace(0, 1, size(baseColors,1));
+            xi = linspace(0, 1, 256);
+            cmap = interp1(x, baseColors, xi, 'linear');
+            colormap(app.DynamicAxes, cmap);
+
+            % 6. Symmetric color axis
+            cmin = min(values(:));
+            cmax = max(values(:));
+            cabs = max(abs([cmin cmax]));
+            clim(app.DynamicAxes, [-cabs cabs]);
+
+            % 7. Colorbar
+            c = colorbar(app.DynamicAxes, 'southoutside');
+            c.Label.String = cbLabel;
+            c.Label.FontWeight = 'bold';
+            c.Label.FontName   = 'Times New Roman';
+            c.Label.FontSize   = 12;
+            % Adjust position
+            cpos = c.Position;
+            cpos(1) = 0.72;
+            cpos(2) = cpos(2)+0.01;
+            cpos(3) = 0.2;
+            c.Position = cpos;
+
+            % 8. Labels & title
+            xlabel(app.DynamicAxes, 'Longitude');
+            ylabel(app.DynamicAxes, 'Latitude');
+            title(app.DynamicAxes, plotTitle);
+
+            % 9. Grid & aspect
+            grid(app.DynamicAxes, 'on');
+            axis(app.DynamicAxes, 'equal');
+
+            % 10. Overlay polygon
+            hold(app.DynamicAxes, 'on');
+            plot(app.DynamicAxes, basinPolygon(:,1), basinPolygon(:,2), 'k-', 'LineWidth', 2);
+            hold(app.DynamicAxes, 'off');
+
+            % 11. Tick labels formatting
+            xticks = get(app.DynamicAxes,'XTick');
+            yticks = get(app.DynamicAxes,'YTick');
+            xticklabels = arrayfun(@(x) sprintf('%.1f°%s', abs(x), ternary(app,x>=0,'E','W')), xticks, 'UniformOutput', false);
+            yticklabels = arrayfun(@(y) sprintf('%.1f°%s', abs(y), ternary(app,y>=0,'N','S')), yticks, 'UniformOutput', false);
+            set(app.DynamicAxes,'XTickLabel',xticklabels,'YTickLabel',yticklabels);
+
+            app.DynamicAxes.XAxis.TickLabelRotation = 0;  % optional
+            app.DynamicAxes.XAxis.FontName = 'Times New Roman';
+            app.DynamicAxes.XAxis.FontSize = 12;
+            app.DynamicAxes.XAxis.FontWeight = 'normal';
+            app.DynamicAxes.YAxis.TickLabelRotation = 90;
+            app.DynamicAxes.YAxis.FontName = 'Times New Roman';
+            app.DynamicAxes.YAxis.FontSize = 12;
+            app.DynamicAxes.YAxis.FontWeight = 'normal';
+        end
+        %% ==================== HELPER FUNCTIONS ====================
+        function [trendLine, slope, intercept, r2, pval] = calculateTrend(app, x, y, method)
+            % Calculate trend line and statistics based on selected method
+            trendLine = [];
+            slope = NaN;
+            intercept = NaN;
+            r2 = NaN;
+            pval = NaN;
+
+            n = length(x);
+            if n < 2
+                return;
+            end
+
+            switch method
+                case 'linear'
+                    % Linear regression
+                    p = polyfit(x, y, 1);
+                    slope = p(1);
+                    intercept = p(2);
+                    trendLine = polyval(p, x);
+
+                case 'polynomial'
+                    % Polynomial fit (2nd degree)
+                    p = polyfit(x, y, 2);
+                    trendLine = polyval(p, x);
+                    % For polynomial, use linear slope for consistency in reporting
+                    p_linear = polyfit(x, y, 1);
+                    slope = p_linear(1);
+                    intercept = p_linear(2);
+
+                case 'loess'
+                    % LOESS smoothing
+                    span = 0.5; % Span parameter
+                    if length(x) > 5
+                        trendLine = smooth(x, y, span, 'loess');
+                        % Calculate linear trend of the LOESS curve for slope
+                        p_linear = polyfit(x, trendLine, 1);
+                        slope = p_linear(1);
+                        intercept = p_linear(2);
+                    else
+                        % Fallback to linear for small datasets
+                        p = polyfit(x, y, 1);
+                        slope = p(1);
+                        intercept = p(2);
+                        trendLine = polyval(p, x);
+                    end
+
+                case 'sens slope'
+                    % Sen's slope (non-parametric)
+                    slopes = zeros(n*(n-1)/2, 1);
+                    k = 0;
+
+                    for i = 1:n-1
+                        for j = i+1:n
+                            k = k + 1;
+                            slopes(k) = (y(j) - y(i)) / (x(j) - x(i));
+                        end
+                    end
+
+                    % Sen's slope is the median of all slopes
+                    slope = median(slopes, 'omitnan');
+
+                    % Calculate intercept using median of y - slope*x
+                    intercepts = y - slope * x;
+                    intercept = median(intercepts, 'omitnan');
+
+                    trendLine = slope * x + intercept;
+            end
+
+            % Calculate R-squared and p-value (for all methods)
+            if ~isempty(trendLine)
+                % R-squared calculation
+                y_fit = trendLine;
+                y_mean = mean(y);
+                ss_res = sum((y - y_fit).^2);
+                ss_tot = sum((y - y_mean).^2);
+                if ss_tot > 0
+                    r2 = 1 - (ss_res / ss_tot);
+                else
+                    r2 = NaN;
+                end
+
+                % p-value calculation (using linear model for consistency)
+                if n > 2
+                    [~, ~, ~, ~, stats] = regress(y(:), [ones(length(x), 1), x(:)]);
+                    if ~isempty(stats)
+                        pval = stats(3);
+                    else
+                        pval = NaN;
+                    end
+                else
+                    pval = NaN;
+                end
+            end
+        end
+
+        function [y1_aligned, y2_aligned] = alignData(~, x1, y1, x2, y2)
+            % Pairs the two series by their x values (time index), then
+            % drops pairs where either value is NaN. Lines of different
+            % length or start date are now compared month by month.
+            [~, i1, i2] = intersect(round(double(x1(:)) * 1e6), round(double(x2(:)) * 1e6), 'stable');
+            a = y1(i1); b = y2(i2);
+            validMask = ~isnan(a) & ~isnan(b);
+            y1_aligned = a(validMask);
+            y2_aligned = b(validMask);
+        end
+
+        function cc = calculateCorrelationCoefficient(app,y1, y2)
+            % Calculate correlation coefficient
+            if length(y1) < 2
+                cc = NaN;
+                return;
+            end
+            R = corrcoef(y1, y2);
+            cc = R(1,2);
+        end
+
+        function nse = calculateNSE(app,observed, simulated)
+            % Calculate Nash-Sutcliffe Efficiency
+            % NSE = 1 - (sum((observed - simulated)^2) / sum((observed - mean(observed))^2))
+            if length(observed) < 2
+                nse = NaN;
+                return;
+            end
+            numerator = sum((observed - simulated).^2);
+            denominator = sum((observed - mean(observed)).^2);
+
+            if denominator == 0
+                nse = NaN;
+            else
+                nse = 1 - (numerator / denominator);
+            end
+        end
+
+        % --- Example RMSE function ---
+        function rmse = calculateRMSE(app,observed, simulated)
+            % Calculate Root Mean Square Error with robust error handling
+
+            % Input validation
+            if isempty(observed) || isempty(simulated)
+                rmse = NaN;
+                return;
+            end
+
+            % Ensure both inputs are vectors of the same size
+            observed = observed(:);
+            simulated = simulated(:);
+
+            if length(observed) ~= length(simulated)
+                warning('Observed and simulated data have different lengths. Using common valid indices.');
+                % Find common non-NaN indices
+                valid_obs = ~isnan(observed);
+                valid_sim = ~isnan(simulated);
+                valid_idx = valid_obs & valid_sim;
+
+                if sum(valid_idx) < 1
+                    rmse = NaN;
+                    return;
+                end
+
+                observed = observed(valid_idx);
+                simulated = simulated(valid_idx);
+            else
+                % Remove NaN pairs
+                valid_idx = ~isnan(observed) & ~isnan(simulated);
+                if sum(valid_idx) < 1
+                    rmse = NaN;
+                    return;
+                end
+                observed = observed(valid_idx);
+                simulated = simulated(valid_idx);
+            end
+
+            % Check if we have enough data points
+            if length(observed) < 2
+                rmse = NaN;
+                return;
+            end
+
+            try
+                % Calculate RMSE
+                squared_errors = (observed - simulated).^2;
+                mean_squared_error = mean(squared_errors, 'omitnan');
+                rmse = sqrt(mean_squared_error);
+            catch ME
+                warning(ME.identifier,'Error calculating RMSE: %s', ME.message);
+                rmse = NaN;
+            end
+        end
+
+
+        function [features, target, valid_time] = createLaggedFeatures2D(app, gldas_vars, tws_data, time_data, lag_months, point_idx, include_current_month)
+            % Create lagged features for a SINGLE point
+            % IMPORTANT: Training and reconstruction MUST use the same include_current_month setting
+            %
+            % Inputs:
+            %   gldas_vars: cell array where each variable is [n_time x n_points]
+            %   tws_data: [n_time x n_points] or empty for prediction-only
+            %   time_data: [n_time x 1] datetime vector
+            %   lag_months: number of lag months (e.g., 2 for t-1, t-2)
+            %   point_idx: scalar index of the point to extract features for
+            %   include_current_month:
+            %       false (training): use only lags (t-1, t-2) to predict TWSA(t)
+            %       true (reconstruction): use current + lags (t, t-1, t-2) to predict TWSA(t)
+            %       MUST BE CONSISTENT between training and reconstruction!
+            %
+            % Outputs:
+            %   features: [n_samples x n_features] matrix (NaN-initialized)
+            %   target: [n_samples x 1] vector (or empty if tws_data is empty)
+            %   valid_time: [n_samples x 1] datetime vector
+
+            if nargin < 7
+                include_current_month = false; % Default: only lags for training
+            end
+
+            % Check input dimensions
+            n_time = size(gldas_vars{1}, 1);
+            n_vars = length(gldas_vars);
+
+            % CRITICAL GUARD: Check if enough time points for lag
+            if n_time <= lag_months
+                warning('Point %d: Not enough time steps (%d) for lag %d. Returning empty.', ...
+                    point_idx, n_time, lag_months);
+                features = [];
+                target = [];
+                valid_time = [];
+                return;
+            end
+
+            % Validate point index
+            if point_idx < 1 || point_idx > size(gldas_vars{1}, 2)
+                error('Point index %d is out of bounds (1-%d)', point_idx, size(gldas_vars{1}, 2));
+            end
+
+            % Number of features per variable
+            if include_current_month
+                features_per_var = lag_months + 1; % t, t-1, t-2, ...
+            else
+                features_per_var = lag_months;     % t-1, t-2, ...
+            end
+
+            total_features = n_vars * features_per_var;
+
+            % CRITICAL FIX: Initialize with NaN, not zeros
+            features = NaN(n_time - lag_months, total_features);
+
+            if ~isempty(tws_data)
+                target = NaN(n_time - lag_months, 1);
+            else
+                target = [];
+            end
+
+            % CRITICAL WARNING for reconstruction without current month
+            if isempty(tws_data) && ~include_current_month
+                warning(['Reconstruction mode without current month predictors: ', ...
+                    'Early months will be missing and model may underperform. ', ...
+                    'Ensure consistency with training mode.']);
+            end
+
+            % Create features for this specific point
+            for t = (lag_months + 1):n_time
+                feature_idx = 1;
+
+                % For each variable
+                for var_idx = 1:n_vars
+                    % Feature order depends on include_current_month
+                    if include_current_month
+                        % Include current month (t) FIRST
+                        if t <= size(gldas_vars{var_idx}, 1)
+                            features(t - lag_months, feature_idx) = gldas_vars{var_idx}(t, point_idx);
+                        end
+                        feature_idx = feature_idx + 1;
+                    end
+
+                    % Then include lag months (t-1, t-2, ...)
+                    for lag = 1:lag_months
+                        time_idx = t - lag; % Previous month
+
+                        if time_idx >= 1 && time_idx <= size(gldas_vars{var_idx}, 1)
+                            features(t - lag_months, feature_idx) = gldas_vars{var_idx}(time_idx, point_idx);
+                        end
+                        feature_idx = feature_idx + 1;
+                    end
+                end
+
+                % Target (current month TWSA for this point) - only for training
+                if ~isempty(tws_data) && t <= size(tws_data, 1)
+                    target(t - lag_months) = tws_data(t, point_idx);
+                end
+            end
+
+            valid_time = time_data(lag_months + 1:end);
+
+            % Remove any rows with NaN features
+            nan_rows = any(isnan(features), 2);
+            if any(nan_rows)
+                fprintf('  Point %d: Removing %d rows with NaN features\n', point_idx, sum(nan_rows));
+                features = features(~nan_rows, :);
+                if ~isempty(target)
+                    target = target(~nan_rows, :);
+                end
+                valid_time = valid_time(~nan_rows);
+            end
+
+            % Debug output - be explicit about what we're creating
+            if ~isempty(target)
+                if include_current_month
+                    fprintf('  Point %d: TRAINING with current month + %d lags: %d samples × %d features\n', ...
+                        point_idx, lag_months, size(features, 1), size(features, 2));
+                else
+                    fprintf('  Point %d: TRAINING with %d lags only: %d samples × %d features\n', ...
+                        point_idx, lag_months, size(features, 1), size(features, 2));
+                end
+            else
+                if include_current_month
+                    fprintf('  Point %d: RECONSTRUCTION with current month + %d lags: %d samples × %d features\n', ...
+                        point_idx, lag_months, size(features, 1), size(features, 2));
+                else
+                    fprintf('  Point %d: RECONSTRUCTION with %d lags only: %d samples × %d features\n', ...
+                        point_idx, lag_months, size(features, 1), size(features, 2));
+                end
+            end
+        end
+
+        function saveReconstructedTWSToExcel2D(app, reconstructed_tws, time_data, point_names, reconstructionType, lat_masked, lon_masked, methodType)
+            % Save reconstructed TWSA to Excel - FIXED VERSION for basin average
+
+            % Check if methodType is provided
+            if nargin < 8
+                methodType = 'unknown';
+            end
+
+            % Determine method string for filename
+            if strcmpi(methodType, 'RF')
+                method_str = 'RF';
+            elseif strcmpi(methodType, 'ANN') || strcmpi(methodType, 'ann')
+                method_str = 'ANN';
+            else
+                method_str = upper(methodType);
+            end
+
+            % Get dimensions - FIXED: Check orientation
+            [n_rows, n_cols] = size(reconstructed_tws);
+
+            % For basin average, ensure we have the right orientation
+            if strcmp(reconstructionType, 'basin_average')
+                % reconstructed_tws should be Points × Time = 1 × Time
+                % So it should have 1 row and n_time columns
+                if n_rows == 1
+                    % It's already 1 × Time (row vector)
+                    n_time = n_cols;
+                    % Transpose to Time × 1 for saving
+                    basin_tws = reconstructed_tws';
+                elseif n_cols == 1
+                    % It's already Time × 1 (column vector)
+                    n_time = n_rows;
+                    basin_tws = reconstructed_tws;
+                else
+                    % Unexpected shape, try to fix
+                    warning('Unexpected shape for basin average. Trying to reshape...');
+                    basin_tws = reconstructed_tws(:);
+                    n_time = length(basin_tws);
+                end
+            else
+                % For all points, it should be Points × Time
+                n_points = n_rows;
+                n_time = n_cols;
+            end
+
+            % Ensure time_data has the right length
+            if length(time_data) ~= n_time
+                warning('Time data length (%d) does not match TWSA length (%d). Truncating...', ...
+                    length(time_data), n_time);
+                if length(time_data) > n_time
+                    time_data = time_data(1:n_time);
+                else
+                    time_data = [time_data; NaT(n_time - length(time_data), 1)];
+                end
+            end
+
+            if strcmp(reconstructionType, 'all_points')
+                % For all points in the basin - create separate files
+
+                % 1. Coordinates file
+                coord_data = table();
+                coord_data.Latitude = lat_masked(:);
+                coord_data.Longitude = lon_masked(:);
+                coord_data.PointName = point_names(:);
+                coord_data.Mean_TWSA = mean(reconstructed_tws, 2, 'omitnan');  % Mean across time (columns)
+                coord_data.Std_TWSA = std(reconstructed_tws, 0, 2, 'omitnan');  % Std across time
+                coord_data.Min_TWSA = min(reconstructed_tws, [], 2);
+                coord_data.Max_TWSA = max(reconstructed_tws, [], 2);
+
+                coord_filename = sprintf('Reconstructed_TWSA_%s_AllPoints_Coordinates.xlsx', method_str);
+                writetable(coord_data, coord_filename);
+
+                % 2. Time series file (transpose to Time × Points)
+                time_series_data = table();
+                time_series_data.Time = time_data;
+                time_series_data.Year = year(time_data);
+                time_series_data.Month = month(time_data);
+
+                % Transpose reconstructed_tws to Time × Points
+                tws_transposed = reconstructed_tws';
+
+                for point_idx = 1:n_points
+                    time_series_data.(point_names{point_idx}) = tws_transposed(:, point_idx);
+                end
+
+                ts_filename = sprintf('Reconstructed_TWSA_%s_AllPoints_TimeSeries.xlsx', method_str);
+                writetable(time_series_data, ts_filename);
+
+                % 3. Summary statistics file
+                summary_data = table();
+                summary_data.Statistic = {'Mean'; 'Std'; 'Min'; 'Max'};
+                for point_idx = 1:n_points
+                    ts = reconstructed_tws(point_idx, :);  % Get row for this point
+                    ts_valid = ts(~isnan(ts));
+
+                    if ~isempty(ts_valid)
+                        summary_data.(point_names{point_idx}) = [
+                            mean(ts_valid);
+                            std(ts_valid);
+                            min(ts_valid);
+                            max(ts_valid);
+                            ];
+                    else
+                        summary_data.(point_names{point_idx}) = NaN(4, 1);
+                    end
+                end
+
+                summary_filename = sprintf('Reconstructed_TWSA_%s_AllPoints_Statistics.xlsx', method_str);
+                writetable(summary_data, summary_filename);
+
+                fprintf('Reconstructed TWSA saved to 3 files:\n');
+                fprintf('  1. %s (coordinates and statistics)\n', coord_filename);
+                fprintf('  2. %s (time series data)\n', ts_filename);
+                fprintf('  3. %s (summary statistics)\n', summary_filename);
+
+            else
+                % For basin average - FIXED VERSION
+                basin_data = table();
+                basin_data.Time = time_data;
+                basin_data.Year = year(time_data);
+                basin_data.Month = month(time_data);
+
+                % Ensure basin_tws is a column vector with the right length
+                if length(basin_tws) ~= length(time_data)
+                    if length(basin_tws) > length(time_data)
+                        basin_tws = basin_tws(1:length(time_data));
+                    else
+                        basin_tws = [basin_tws; NaN(length(time_data) - length(basin_tws), 1)];
+                    end
+                end
+
+                basin_data.Basin_Average_TWSA = basin_tws;
+
+                % Calculate season (simplified version)
+                seasons = cell(size(time_data));
+                months = month(time_data);
+                for i = 1:length(months)
+                    m = months(i);
+                    % IMD seasons: winter DJF, pre-monsoon MAM, monsoon JJAS, post-monsoon ON
+                    if m >= 3 && m <= 5
+                        seasons{i} = 'Pre-monsoon (MAM)';
+                    elseif m >= 6 && m <= 9
+                        seasons{i} = 'Monsoon (JJAS)';
+                    elseif m >= 10 && m <= 11
+                        seasons{i} = 'Post-monsoon (ON)';
+                    else
+                        seasons{i} = 'Winter (DJF)';
+                    end
+                end
+                basin_data.Season = seasons;
+                basin_data.Quarter = ceil(month(time_data)/3);
+
+                % Save main basin average data
+                basin_filename = sprintf('Reconstructed_TWSA_%s_BasinAverage.xlsx', method_str);
+                writetable(basin_data, basin_filename);
+
+                % Create seasonal summary file
+                unique_seasons = unique(seasons);
+                seasonal_summary = table();
+                seasonal_summary.Season = unique_seasons;
+                seasonal_summary.Mean_TWSA = zeros(length(unique_seasons), 1);
+                seasonal_summary.Std_TWSA = zeros(length(unique_seasons), 1);
+                seasonal_summary.Min_TWSA = zeros(length(unique_seasons), 1);
+                seasonal_summary.Max_TWSA = zeros(length(unique_seasons), 1);
+
+                for s = 1:length(unique_seasons)
+                    season_mask = strcmp(seasons, unique_seasons{s});
+                    season_vals = basin_data.Basin_Average_TWSA(season_mask);
+                    seasonal_summary.Mean_TWSA(s) = mean(season_vals, 'omitnan');
+                    seasonal_summary.Std_TWSA(s) = std(season_vals, 'omitnan');
+                    seasonal_summary.Min_TWSA(s) = min(season_vals, [], 'omitnan');
+                    seasonal_summary.Max_TWSA(s) = max(season_vals, [], 'omitnan');
+                end
+
+                seasonal_filename = sprintf('Reconstructed_TWSA_%s_BasinAverage_Seasonal.xlsx', method_str);
+                writetable(seasonal_summary, seasonal_filename);
+
+                fprintf('Reconstructed TWSA saved to:\n');
+                fprintf('  1. %s (time series data)\n', basin_filename);
+                fprintf('  2. %s (seasonal statistics)\n', seasonal_filename);
+
+                % Create annual summary if we have full years
+                years = unique(year(time_data));
+                if length(years) >= 2
+                    annual_data = table();
+                    annual_data.Year = years;
+                    annual_data.Mean_TWSA = zeros(length(years), 1);
+                    annual_data.Std_TWSA = zeros(length(years), 1);
+                    annual_data.Min_TWSA = zeros(length(years), 1);
+                    annual_data.Max_TWSA = zeros(length(years), 1);
+                    annual_data.Trend = zeros(length(years), 1);
+
+                    for y = 1:length(years)
+                        year_mask = year(time_data) == years(y);
+                        year_vals = basin_data.Basin_Average_TWSA(year_mask);
+                        annual_data.Mean_TWSA(y) = mean(year_vals, 'omitnan');
+                        annual_data.Std_TWSA(y) = std(year_vals, 'omitnan');
+                        annual_data.Min_TWSA(y) = min(year_vals, [], 'omitnan');
+                        annual_data.Max_TWSA(y) = max(year_vals, [], 'omitnan');
+
+                        % Simple trend (difference from previous year)
+                        if y > 1
+                            annual_data.Trend(y) = annual_data.Mean_TWSA(y) - annual_data.Mean_TWSA(y-1);
+                        end
+                    end
+
+                    annual_filename = sprintf('Reconstructed_TWSA_%s_BasinAverage_Annual.xlsx', method_str);
+                    writetable(annual_data, annual_filename);
+
+                    fprintf('  3. %s (annual statistics)\n', annual_filename);
+                end
+            end
+        end
+
+
+        function LoadCustomPlotDataButtonPushed(app, event)
+            if isempty(app.SelectedRegionName) || isempty(app.SelectedRegionPolygon)
+                uialert(app.UIFigure, 'Select a region first using "Select Polygon (Basin/Country/etc.)".', ...
+                    'No Region Selected', 'Icon', 'warning');
+                return;
+            end
+
+            [fname, fpath] = uigetfile({'*.nc', 'NetCDF Files (*.nc)'}, 'Select Dataset to Plot');
+            if isequal(fname, 0)
+                return;
+            end
+            fullPath = fullfile(fpath, fname);
+
+            try
+                info = ncinfo(fullPath);
+                varNames = {info.Variables.Name};
+            catch ME
+                uialert(app.UIFigure, sprintf('Could not read file:\n%s', ME.message), 'Error', 'Icon', 'error');
+                return;
+            end
+
+            chosenVar = app.showListPickerDialog(varNames, 'Select Variable', 'Which variable should be plotted?');
+            if isempty(chosenVar)
+                return;
+            end
+
+            [data, time, lat, lon, ~] = app.loadNetCDFData(fullPath, chosenVar, 'lat', 'lon', 'time');
+            if isempty(data)
+                return;
+            end
+
+            [clipped, clipTime, clipLat, ~] = app.extractBasinData(data, time, lat, lon, app.SelectedRegionPolygon, chosenVar);
+            if isempty(clipped)
+                return;
+            end
+
+            app.CustomPlotData = clipped;
+            app.CustomPlotTime = clipTime;
+            app.CustomPlotLat = clipLat;
+            app.CustomPlotName = chosenVar;
+
+            simpleMean = mean(clipped, 1, 'omitnan');
+            weightedMean = app.weightedBasinMean(clipped, clipLat);
+
+            f = figure('Name', sprintf('%s - %s', chosenVar, app.SelectedRegionName));
+            ax = axes(f);
+            plot(ax, clipTime, simpleMean, '--', 'LineWidth', 1, 'Color', [0.6 0.6 0.6]);
+            hold(ax, 'on');
+            plot(ax, clipTime, weightedMean, '-', 'LineWidth', 1.8, 'Color', [0.1 0.4 0.8]);
+            legend(ax, {'Simple mean', 'Area-weighted mean'}, 'Location', 'best');
+            title(ax, sprintf('%s over %s', chosenVar, app.SelectedRegionName), 'Interpreter', 'none');
+            xlabel(ax, 'Time'); ylabel(ax, chosenVar, 'Interpreter', 'none');
+            grid(ax, 'on');
+        end
+        function mapping = resolveGLDASVariableMapping(app, filepath)
+            % Shows this file's actual variable names and lets you confirm
+            % which one matches each GLDAS predictor role, instead of me
+            % guessing. Soil Moisture allows picking several layers to sum
+            % into one total. Asked once per exact file path, then
+            % remembered for the rest of the session.
+            if isempty(app.GLDASVariableMappingCache)
+                app.GLDASVariableMappingCache = containers.Map();
+            end
+            if isKey(app.GLDASVariableMappingCache, filepath)
+                mapping = app.GLDASVariableMappingCache(filepath);
+                return;
+            end
+
+            info = ncinfo(filepath);
+            allVars = {info.Variables.Name};
+            [~, fname, fext] = fileparts(filepath);
+
+            d = uifigure('Name', 'Map GLDAS Variables', 'Position', [400 50 480 680], 'WindowStyle', 'modal');
+            d.CloseRequestFcn = @(src, evt) delete(src);
+            uilabel(d, 'Text', sprintf('File: %s%s', fname, fext), 'Position', [20 640 440 20], 'FontWeight', 'bold');
+            uilabel(d, 'Text', 'Confirm which variable in this file matches each role (asked once per file, then remembered):', ...
+                'Position', [20 600 440 35]);
+
+            uilabel(d, 'Text', 'Precipitation:', 'Position', [20 555 440 16]);
+            ddP = uidropdown(d, 'Position', [20 532 440 22], 'Items', allVars);
+            setDefaultValue(ddP, allVars, 'Rainf_f_tavg');
+
+            uilabel(d, 'Text', 'Evapotranspiration:', 'Position', [20 495 440 16]);
+            ddET = uidropdown(d, 'Position', [20 472 440 22], 'Items', allVars);
+            setDefaultValue(ddET, allVars, 'Evap_tavg');
+
+            uilabel(d, 'Text', 'Soil Moisture (select one, or several layers to sum into a total column value):', ...
+                'Position', [20 435 440 16]);
+            lbSM = uilistbox(d, 'Position', [20 370 440 60], 'Items', allVars, 'Multiselect', 'on');
+            smGuessIdx = find(contains(lower(allVars), 'soilmoi'));
+            if ~isempty(smGuessIdx)
+                lbSM.Value = allVars(smGuessIdx);
+            end
+
+            uilabel(d, 'Text', 'Temperature:', 'Position', [20 330 440 16]);
+            ddT = uidropdown(d, 'Position', [20 307 440 22], 'Items', allVars);
+            setDefaultValue(ddT, allVars, 'Tair_f_inst');
+
+            uilabel(d, 'Text', 'Wind Speed:', 'Position', [20 270 440 16]);
+            ddWS = uidropdown(d, 'Position', [20 247 440 22], 'Items', allVars);
+            setDefaultValue(ddWS, allVars, 'Wind_f_inst');
+
+            uilabel(d, 'Text', 'Specific Humidity:', 'Position', [20 210 440 16]);
+            ddSH = uidropdown(d, 'Position', [20 187 440 22], 'Items', allVars);
+            setDefaultValue(ddSH, allVars, 'Qair_f_inst');
+
+            uilabel(d, 'Text', 'Longwave Radiation:', 'Position', [20 150 440 16]);
+            ddLW = uidropdown(d, 'Position', [20 127 440 22], 'Items', allVars);
+            setDefaultValue(ddLW, allVars, 'LWdown_f_tavg');
+
+            uilabel(d, 'Text', 'Shortwave Radiation:', 'Position', [20 90 440 16]);
+            ddSW = uidropdown(d, 'Position', [20 67 440 22], 'Items', allVars);
+            setDefaultValue(ddSW, allVars, 'SWdown_f_tavg');
+
+            uibutton(d, 'push', 'Text', 'Confirm Mapping', ...
+                'Position', [150 20 180 36], 'BackgroundColor', [0.2 0.6 0.3], ...
+                'FontColor', 'white', 'FontWeight', 'bold', ...
+                'ButtonPushedFcn', @(btn,event) okPressed());
+
+            mapping = struct();
+            uiwait(d);
+            if isempty(fieldnames(mapping))
+                error('TWS:MappingCancelled', 'GLDAS variable mapping was cancelled for %s.', filepath);
+            end
+            app.GLDASVariableMappingCache(filepath) = mapping;
+
+            function setDefaultValue(dd, items, guess)
+                idx = find(strcmpi(items, guess), 1);
+                if ~isempty(idx)
+                    dd.Value = items{idx};
+                end
+            end
+
+            function okPressed()
+                candidateMapping = struct();
+                candidateMapping.P  = {ddP.Value};
+                candidateMapping.ET = {ddET.Value};
+                candidateMapping.SM = lbSM.Value;
+                candidateMapping.T  = {ddT.Value};
+                candidateMapping.WS = {ddWS.Value};
+                candidateMapping.SH = {ddSH.Value};
+                candidateMapping.LW = {ddLW.Value};
+                candidateMapping.SW = {ddSW.Value};
+
+                if isempty(candidateMapping.SM)
+                    uialert(d, 'Select at least one variable for Soil Moisture.', 'Selection Required', 'Icon', 'warning');
+                    return;
+                end
+
+                mapping = candidateMapping;
+                delete(d);
+            end
+        end
+
+        function [varData, varTime, varLat, varLon] = loadGLDASVariableByNames(app, filepath, varNameList, basinPolygon, label)
+            % Reads (and sums, e.g. soil-moisture layers) the confirmed
+            % variable names, clipped to the region. Only the region's
+            % bounding box is read from disk.
+            varData = []; varTime = []; varLat = []; varLon = [];
+            for k = 1:length(varNameList)
+                [dd, tt, la, lo] = app.loadBasinDataset(filepath, varNameList{k}, 'lat', 'lon', 'time', basinPolygon, ...
+                    sprintf('%s %s', label, varNameList{k}));
+                if isempty(dd)
+                    error('TWS:GLDASVariableReadFailed', 'Could not read variable "%s" from %s', varNameList{k}, filepath);
+                end
+                if isempty(varData)
+                    varData = dd; varTime = tt; varLat = la; varLon = lo;
+                else
+                    varData = varData + dd;
+                end
+            end
+        end
+
+        function out = alignToMonths(~, data, srcTime, tgtTime)
+            % Places the columns of data (points x time) onto tgtTime by
+            % calendar month. Months with no source value stay NaN.
+            out = NaN(size(data, 1), numel(tgtTime));
+            srcKey = year(srcTime(:)) * 12 + month(srcTime(:));
+            tgtKey = year(tgtTime(:)) * 12 + month(tgtTime(:));
+            [tf, loc] = ismember(tgtKey, srcKey);
+            out(:, tf) = data(:, loc(tf));
+        end
+
+        function same = sameGrid(~, latA, lonA, latB, lonB)
+            same = numel(latA) == numel(latB) && max(abs(latA(:) - latB(:)), [], 'omitnan') < 1e-6 ...
+                && max(abs(lonA(:) - lonB(:)), [], 'omitnan') < 1e-6;
+            if isempty(same), same = false; end
+        end
+
+        function varName = resolveSingleVariableName(app, filepath, cacheKey)
+            % Same idea as resolveGLDASVariableMapping but for a file with
+            % just one variable you need to pick (e.g. ERA5) - shows the
+            % file's variable list once, remembers your pick.
+            if isempty(app.GLDASVariableMappingCache)
+                app.GLDASVariableMappingCache = containers.Map();
+            end
+            if isKey(app.GLDASVariableMappingCache, cacheKey)
+                varName = app.GLDASVariableMappingCache(cacheKey);
+                return;
+            end
+            info = ncinfo(filepath);
+            allVars = {info.Variables.Name};
+            varName = app.showListPickerDialog(allVars, 'Select Variable', ...
+                sprintf('Which variable in %s should be used?', filepath));
+            if ~isempty(varName)
+                app.GLDASVariableMappingCache(cacheKey) = varName;
+            end
+        end
+
+
+        function [mergedData, mergedTime] = mergeGLDASVersions(app, data20, time20, data21, time21, overlapChoice)
+            % data20/data21: [n_points x n_time], already clipped to the
+            % region. Produces one continuous series: pre-2000 from 2.0
+            % only, post-2014 from 2.1 only, and the user's choice for
+            % the 2000-2014 overlap.
+            time20 = datetime(year(time20), month(time20), 1);
+            time21 = datetime(year(time21), month(time21), 1);
+
+            allTime = sort(union(time20, time21));
+            n_points = size(data20, 1);
+            mergedData = NaN(n_points, length(allTime));
+
+            [lia20, loc20] = ismember(time20, allTime);
+            mergedData(:, loc20(lia20)) = data20(:, lia20);
+
+            isOverlap21 = ismember(time21, time20);
+
+            switch overlapChoice
+                case 'Prefer 2.0 (1948-2014 run)'
+                    [lia21, loc21] = ismember(time21, allTime);
+                    fillMask = lia21 & ~isOverlap21;
+                    mergedData(:, loc21(fillMask)) = data21(:, fillMask);
+
+                case 'Prefer 2.1 (2000-2024 run)'
+                    [lia21, loc21] = ismember(time21, allTime);
+                    mergedData(:, loc21(lia21)) = data21(:, lia21);
+
+                otherwise % 'Average 2.0 and 2.1'
+                    [lia21, loc21] = ismember(time21, allTime);
+                    fillMask = lia21 & ~isOverlap21;
+                    mergedData(:, loc21(fillMask)) = data21(:, fillMask);
+
+                    overlapMonths = time20(ismember(time20, time21));
+                    for k = 1:length(overlapMonths)
+                        col20 = find(time20 == overlapMonths(k), 1);
+                        col21 = find(time21 == overlapMonths(k), 1);
+                        colOut = find(allTime == overlapMonths(k), 1);
+                        mergedData(:, colOut) = (data20(:, col20) + data21(:, col21)) / 2;
+                    end
+            end
+
+            mergedTime = allTime;
+        end
+
+        function [gldas_vars_out, gldas_var_names, out_lat, out_lon, out_time] = ...
+                loadGLDASForReconstruction(app, basinPolygon, regionName, lsmChoice, overlapChoice)
+
+            cacheKey = sprintf('%s_%s_%s', regionName, lsmChoice, overlapChoice);
+            if ~isempty(app.GLDAS_Cache) && isfield(app.GLDAS_Cache, 'key') && strcmp(app.GLDAS_Cache.key, cacheKey)
+                fprintf('Using cached GLDAS data for %s / %s / %s.\n', regionName, lsmChoice, overlapChoice);
+                gldas_vars_out = app.GLDAS_Cache.vars;
+                gldas_var_names = app.GLDAS_Cache.names;
+                out_lat = app.GLDAS_Cache.lat;
+                out_lon = app.GLDAS_Cache.lon;
+                out_time = app.GLDAS_Cache.time;
+                return;
+            end
+
+            paths = app.getGlobalDataPaths();
+            gldas_var_names = {'P', 'ET', 'SM', 'T', 'WS', 'SH', 'LW', 'SW'};
+
+            lsmList = {};
+            if strcmpi(lsmChoice, 'Ensemble (NOAH+CLSM+VIC)')
+                lsmList = {'NOAH', 'CLSM', 'VIC'};
+            else
+                lsmList = {lsmChoice};
+            end
+
+            n_vars = length(gldas_var_names);
+            lsmMergedVars = cell(length(lsmList), n_vars);
+            lsmLat = []; lsmLon = []; lsmTime = [];
+
+            for L = 1:length(lsmList)
+                lsm = lsmList{L};
+                v20file = paths.(sprintf('GLDAS_%s_v20', lsm));
+                v21file = paths.(sprintf('GLDAS_%s_v21', lsm));
+                if strlength(v20file) == 0 || strlength(v21file) == 0 || ~isfile(v20file) || ~isfile(v21file)
+                    error('TWS:GLDASMissing', ['GLDAS %s 2.0 and/or 2.1 file not found. Expected under one of:\n%s\n' ...
+                        'e.g. GLDAS_%s\\GLDAS_%s_1948_2014_monthly.nc and GLDAS_%s_2000_2024_monthly.nc'], ...
+                        lsm, strjoin(app.getDataRoots(), '\n'), lsm, lsm, lsm);
+                end
+                fprintf('Loading GLDAS %s (2.0: %s)\n', lsm, v20file);
+                fprintf('Loading GLDAS %s (2.1: %s)\n', lsm, v21file);
+
+                map20 = app.resolveGLDASVariableMapping(v20file);
+                map21 = app.resolveGLDASVariableMapping(v21file);
+
+                for v = 1:n_vars
+                    role = gldas_var_names{v};
+
+                    [clipped20, t20, cLat20, cLon20] = app.loadGLDASVariableByNames(v20file, map20.(role), basinPolygon, sprintf('%s v2.0', lsm));
+                    [clipped21, t21, cLat21, cLon21] = app.loadGLDASVariableByNames(v21file, map21.(role), basinPolygon, sprintf('%s v2.1', lsm));
+
+                    % 2.0 and 2.1 can be on different grids (e.g. 0.25 vs 1.0 deg)
+                    if ~app.sameGrid(cLat20, cLon20, cLat21, cLon21)
+                        clipped21 = app.regridToTargetGrid(clipped21, cLat21, cLon21, cLat20, cLon20);
+                    end
+
+                    [merged, mergedT] = app.mergeGLDASVersions(clipped20, t20, clipped21, t21, overlapChoice);
+
+                    if isempty(lsmLat)
+                        lsmLat = cLat20; lsmLon = cLon20;
+                        lsmTime = (datetime(1948,1,1):calmonths(1):datetime(2024,12,1))';
+                    end
+                    % Put every LSM on the first LSM's grid and on one time axis
+                    if ~app.sameGrid(cLat20, cLon20, lsmLat, lsmLon)
+                        merged = app.regridToTargetGrid(merged, cLat20, cLon20, lsmLat, lsmLon);
+                    end
+                    lsmMergedVars{L, v} = app.alignToMonths(merged, mergedT, lsmTime);
+                end
+            end
+
+            gldas_vars_out = cell(1, n_vars);
+            for v = 1:n_vars
+                stack = cat(3, lsmMergedVars{:, v});
+                gldas_vars_out{v} = mean(stack, 3, 'omitnan');
+            end
+
+            out_lat = lsmLat;
+            out_lon = lsmLon;
+            out_time = lsmTime;
+
+            app.GLDAS_Cache = struct('key', cacheKey, 'vars', gldas_vars_out, 'names', gldas_var_names, ...
+                'lat', out_lat, 'lon', out_lon, 'time', out_time);
+        end
+
+        function dataOnTargetGrid = regridToTargetGrid(app, srcData, srcLat, srcLon, tgtLat, tgtLon)
+            % Resamples srcData [n_src_points x n_time], at scattered
+            % (srcLat,srcLon) points, onto the n_tgt_points locations
+            % (tgtLat,tgtLon) - used to put GLDAS (its own native grid)
+            % onto whichever GRACE product's grid is currently selected,
+            % so every predictor lines up 1:1 with the points being
+            % reconstructed. Rebuilds the interpolant every month rather
+            % than caching it, since which points are NaN can change
+            % month to month - slower but always correct.
+            n_time = size(srcData, 2);
+            n_tgt = length(tgtLat);
+            dataOnTargetGrid = NaN(n_tgt, n_time);
+
+            for t = 1:n_time
+                col = srcData(:, t);
+                valid = ~isnan(col) & ~isnan(srcLat(:)) & ~isnan(srcLon(:));
+                if sum(valid) < 3
+                    continue;
+                end
+                F = scatteredInterpolant(srcLon(valid), srcLat(valid), col(valid), 'linear', 'nearest');
+                dataOnTargetGrid(:, t) = F(tgtLon(:), tgtLat(:));
+            end
+        end
+        % Reconstruction
+        function reconstructTWSWithMethod(app, reconstructionType, methodType)
+            % reconstructionType: 'basin_average' or 'all_points'
+            % methodType: 'RF' or 'ANN'
+            % CORRECTED VERSION: fixes GFSC property typo, CSR/GSFC time-vector
+            % misalignment, unwired IMD substitution, and output filename collisions.
+
+            % ==================== SHOW CONFIGURATION POPUP ====================
+            config = app.showReconstructionConfigDialog(methodType);
+            if config.cancelled
+                fprintf('Reconstruction cancelled by user.\n');
+                return;
+            end
+
+            % The region chosen with "Select Polygon" (was undefined here before)
+            basinPolygon = app.SelectedRegionPolygon;
+            if isempty(basinPolygon)
+                uialert(app.UIFigure, 'Select a region and load data before running the reconstruction.', ...
+                    'No Region Selected', 'Icon', 'warning');
+                return;
+            end
+            rng(app.RandomSeed, 'twister');
+
+            try
+                % ==================== BASIN MASKING ====================
+                fprintf('Applying basin mask...\n');
+
+                % Select GRACE product based on user choice.
+                % FIX: property name is GFSCTWSData (not GSFCTWSData) per app properties.
+                % FIX: product_time now tracks the TIME VECTOR matching whichever
+                % product was selected, instead of always using JPLTWSTime.
+                switch config.graceProduct
+                    case 'JPL'
+                        jpl_tws_masked = 10 * app.JPLTWSData;
+                        lat_masked     = app.JPLTWSLat;
+                        lon_masked     = app.JPLTWSLon;
+                        product_time   = app.JPLTWSTime(:);
+                    case 'CSR'
+                        jpl_tws_masked = 10 * app.CSRTWSData;
+                        lat_masked     = app.CSRTWSLat;
+                        lon_masked     = app.CSRTWSLon;
+                        product_time   = app.CSRTWSTime(:);
+                    case 'GSFC'
+                        jpl_tws_masked = 10 * app.GFSCTWSData;   % GFSC, matches app property
+                        lat_masked     = app.GFSCTWSLat;
+                        lon_masked     = app.GFSCTWSLon;
+                        product_time   = app.GFSCTWSTime(:);
+                    otherwise
+                        error('Unknown GRACE product selected: %s', config.graceProduct);
+                end
+
+                % ==================== NEW: load GLDAS fresh for this region/LSM,
+                % then regrid onto the SELECTED GRACE product's own grid ====================
+                fprintf('\n=== LOADING GLDAS (%s) FOR SELECTED REGION ===\n', config.GldasLSM);
+                [gldas_native_vars, gldas_var_names, gldas_native_lat, gldas_native_lon, gldas_native_time] = ...
+                    app.loadGLDASForReconstruction(basinPolygon, app.SelectedRegionName, config.GldasLSM, config.GldasOverlapChoice);
+
+                fprintf('Regridding GLDAS (%d native points) onto %s grid (%d points)...\n', ...
+                    length(gldas_native_lat), config.graceProduct, length(lat_masked));
+                gldas_data_vars = cell(1, length(gldas_native_vars));
+                for v = 1:length(gldas_native_vars)
+                    gldas_data_vars{v} = app.regridToTargetGrid(gldas_native_vars{v}, gldas_native_lat, gldas_native_lon, lat_masked, lon_masked);
+                end
+
+                % ==================== APPLY DATASET CHOICE ====================
+                if strcmp(config.datasetChoice, 'IMD Precipitation + GLDAS')
+                    fprintf('Substituting IMD observed precipitation for GLDAS precipitation.\n');
+                    if ~isempty(app.IMDData)
+                        imd_regridded = app.regridToTargetGrid(app.IMDData, app.IMDLat, app.IMDLon, lat_masked, lon_masked);
+                        % IMD starts in 1901, GLDAS in 1948: match by calendar month
+                        % (before, IMD columns were indexed with the GLDAS time mask).
+                        gldas_data_vars{1} = app.alignToMonths(imd_regridded, app.IMDTime, gldas_native_time);
+                    else
+                        warning('IMD precipitation not loaded (app.IMDData is empty). Falling back to GLDAS.');
+                    end
+                elseif strcmp(config.datasetChoice, 'ERA5 Precipitation + GLDAS')
+                    fprintf('Substituting ERA5 precipitation for GLDAS precipitation.\n');
+                    paths = app.getGlobalDataPaths();
+                    era5VarName = app.resolveSingleVariableName(paths.ERA5, paths.ERA5);
+                    if isempty(era5VarName)
+                        warning('No ERA5 variable selected. Falling back to GLDAS.');
+                    else
+                        [era5clip, era5t, era5clat, era5clon] = app.loadBasinDataset(paths.ERA5, era5VarName, 'latitude', 'longitude', 'valid_time', basinPolygon, 'ERA5 Precipitation');
+                        if isempty(era5clip)
+                            warning('Could not load ERA5 variable "%s". Falling back to GLDAS.', era5VarName);
+                        else
+                            era5grid = app.regridToTargetGrid(era5clip, era5clat, era5clon, lat_masked, lon_masked);
+                            gldas_data_vars{1} = app.alignToMonths(era5grid, era5t, gldas_native_time);
+                        end
+                    end
+                elseif strcmp(config.datasetChoice, 'Custom Dataset + GLDAS') && ~isempty(config.CustomFilePath)
+                    fprintf('Substituting custom dataset for GLDAS %s...\n', gldas_var_names{config.CustomReplaceIdx});
+                    [cclip, ctime, cclat, cclon] = app.loadBasinDataset(config.CustomFilePath, config.CustomVarName, 'lat', 'lon', 'time', basinPolygon, 'Custom Forcing Dataset');
+                    if isempty(cclip)
+                        warning('Could not load custom dataset. Falling back to GLDAS for this variable.');
+                    else
+                        cgrid = app.regridToTargetGrid(cclip, cclat, cclon, lat_masked, lon_masked);
+                        gldas_data_vars{config.CustomReplaceIdx} = app.alignToMonths(cgrid, ctime, gldas_native_time);
+                    end
+                else
+                    fprintf('Using GLDAS-only forcing (no substitution).\n');
+                end
+
+                gldas_vars_masked = gldas_data_vars;
+
+                n_points_initial = size(jpl_tws_masked, 1);
+                fprintf('Using already masked data. Points in basin: %d\n', n_points_initial);
+                fprintf('Selected reconstruction type: %s\n', reconstructionType);
+                fprintf('Selected method: %s\n', methodType);
+                fprintf('Selected GRACE product: %s\n', config.graceProduct);
+                fprintf('Selected forcing: %s\n', config.datasetChoice);
+
+                % ==================== METHODOLOGICAL CHOICE ====================
+                USE_CURRENT_MONTH_IN_FEATURES = config.useCurrentMonth;
+                fprintf('\n=== METHODOLOGICAL SETTINGS ===\n');
+                if USE_CURRENT_MONTH_IN_FEATURES
+                    fprintf('Using Strategy B: Current month + lags as predictors\n');
+                else
+                    fprintf('Using Strategy A: Lags only as predictors (causal)\n');
+                end
+
+                % ==================== DATA PREPROCESSING ====================
+                all_vals = jpl_tws_masked(:);
+                nonnan = ~isnan(all_vals);
+                if any(nonnan)
+                    fprintf('Original %s data statistics:\n', config.graceProduct);
+                    fprintf('  Min: %.4f, Max: %.4f, Mean: %.4f\n', ...
+                        min(all_vals(nonnan)), max(all_vals(nonnan)), mean(all_vals(nonnan)));
+                    fprintf('  Negative values percentage: %.2f%%\n', ...
+                        sum(all_vals(nonnan) < 0) / numel(all_vals(nonnan)) * 100);
+                else
+                    fprintf('Original %s data is all NaN - aborting.\n', config.graceProduct);
+                    return;
+                end
+
+                % FIX: use product_time (matches selected GRACE product) instead of
+                % always reading app.JPLTWSTime regardless of selection.
+                jpl_time = product_time;
+                gldas_time = gldas_native_time(:);
+
+                % ==================== PROCESS GRACE DATA (2002-2024) ====================
+                fprintf('\n=== PROCESSING %s DATA (2002-2024) ===\n', config.graceProduct);
+
+                jpl_start_year = 2002;
+                jpl_end_year = 2024;
+                jpl_mask = year(jpl_time) >= jpl_start_year & year(jpl_time) <= jpl_end_year;
+                jpl_tws_filtered = jpl_tws_masked(:, jpl_mask);  % Points x Time
+                jpl_time_filtered = jpl_time(jpl_mask);
+
+                if isempty(jpl_time_filtered)
+                    error('No %s timepoints found between %d and %d.', config.graceProduct, jpl_start_year, jpl_end_year);
+                end
+
+                jpl_years = year(jpl_time_filtered);
+                jpl_months = month(jpl_time_filtered);
+                [unique_pairs, ~, ic] = unique([jpl_years jpl_months], 'rows', 'stable');
+
+                n_unique = size(unique_pairs, 1);
+                jpl_tws_processed = zeros(size(jpl_tws_filtered, 1), n_unique);
+
+                for k = 1:n_unique
+                    idxs = find(ic == k);
+                    jpl_tws_processed(:, k) = mean(jpl_tws_filtered(:, idxs), 2, 'omitnan');
+                end
+
+                jpl_time_processed = datetime(unique_pairs(:,1), unique_pairs(:,2), 1);
+
+                fprintf('%s processed time range: %s to %s (%d months)\n', config.graceProduct, ...
+                    datestr(min(jpl_time_processed), 'mmm yyyy'), ...
+                    datestr(max(jpl_time_processed), 'mmm yyyy'), ...
+                    length(jpl_time_processed));
+
+                fprintf('Creating complete monthly series (Jan 2002 - Dec 2024)...\n');
+                jpl_complete_months = (datetime(jpl_start_year,1,1):calmonths(1):datetime(jpl_end_year,12,1))';
+                fprintf('Generated %d months (Jan %d - Dec %d)\n', length(jpl_complete_months), jpl_start_year, jpl_end_year);
+
+                jpl_tws_complete = NaN(size(jpl_tws_processed, 1), length(jpl_complete_months));
+                [lia, locb] = ismember(jpl_time_processed, jpl_complete_months);
+                locb = locb(lia);
+                jpl_tws_complete(:, locb) = jpl_tws_processed(:, lia);
+
+                % FIX: real GRACE gaps (incl. the 2017-2018 inter-mission gap) are
+                % no longer filled with fabricated climatology values. They stay
+                % genuinely NaN here, exactly reflecting reality. createLaggedFeatures2D
+                % only drops rows for NaN FEATURES, never for NaN targets, so these
+                % months still get a feature row (needed so the model can later
+                % PREDICT them) - the training/testing masks further below now
+                % explicitly exclude any row where the target is NaN, so a real
+                % gap month is never used as if it were an observed value.
+                jpl_time_complete = jpl_complete_months;
+                jpl_tws_final = jpl_tws_complete;
+
+                all_vals2 = jpl_tws_final(:);
+                nonnan2 = ~isnan(all_vals2);
+                if any(nonnan2)
+                    fprintf('%s data after processing: Min=%.4f, Max=%.4f, Mean=%.4f\n', config.graceProduct, ...
+                        min(all_vals2(nonnan2)), max(all_vals2(nonnan2)), mean(all_vals2(nonnan2)));
+                else
+                    error('%s processed data is all NaN after filling.', config.graceProduct);
+                end
+
+                % ==================== PROCESS GLDAS DATA (1948-2024) ====================
+                fprintf('\n=== PROCESSING GLDAS DATA (1948-2024) ===\n');
+
+                gldas_start_year = 1948;
+                gldas_end_year = 2024;
+                gldas_mask = year(gldas_time) >= gldas_start_year & year(gldas_time) <= gldas_end_year;
+                gldas_time_filtered = gldas_time(gldas_mask);
+
+                if isempty(gldas_time_filtered)
+                    error('No GLDAS timepoints found between %d and %d.', gldas_start_year, gldas_end_year);
+                end
+
+                gldas_vars_processed = cell(length(gldas_vars_masked), 1);
+
+                for var_idx = 1:length(gldas_vars_masked)
+                    fprintf('Processing variable %d/%d: %s\n', var_idx, length(gldas_vars_masked), gldas_var_names{var_idx});
+
+                    var_data = gldas_vars_masked{var_idx};
+                    var_filtered = var_data(:, gldas_mask);
+
+                    gldas_years = year(gldas_time_filtered);
+                    gldas_months = month(gldas_time_filtered);
+                    [unique_pairs_g, ~, ic_g] = unique([gldas_years gldas_months], 'rows', 'stable');
+                    n_unique_g = size(unique_pairs_g, 1);
+                    var_processed = zeros(size(var_filtered,1), n_unique_g);
+
+                    for k = 1:n_unique_g
+                        idxs = find(ic_g == k);
+                        var_processed(:, k) = mean(var_filtered(:, idxs), 2, 'omitnan');
+                    end
+
+                    gldas_time_processed = datetime(unique_pairs_g(:,1), unique_pairs_g(:,2), 1);
+
+                    fprintf('  Processed time range: %s to %s (%d months)\n', ...
+                        datestr(min(gldas_time_processed), 'mmm yyyy'), ...
+                        datestr(max(gldas_time_processed), 'mmm yyyy'), ...
+                        length(gldas_time_processed));
+
+                    gldas_complete_months = (datetime(gldas_start_year,1,1):calmonths(1):datetime(gldas_end_year,12,1))';
+                    fprintf('  Generated %d months (Jan %d - Dec %d)\n', length(gldas_complete_months), gldas_start_year, gldas_end_year);
+
+                    var_complete = NaN(size(var_processed,1), length(gldas_complete_months));
+                    [lia_g, locb_g] = ismember(gldas_time_processed, gldas_complete_months);
+                    locb_g = locb_g(lia_g);
+                    var_complete(:, locb_g) = var_processed(:, lia_g);
+
+                    % Linear interpolation per point for GLDAS gaps (distinct from
+                    % GRACE's climatological infilling above -- documented deliberately).
+                    for p = 1:size(var_complete,1)
+                        vals = var_complete(p,:);
+                        nan_mask = isnan(vals);
+                        if any(nan_mask) && sum(~nan_mask) >= 2
+                            x = 1:length(vals);
+                            vals(nan_mask) = interp1(x(~nan_mask), vals(~nan_mask), x(nan_mask), 'linear', 'extrap');
+                            var_complete(p,:) = vals;
+                        elseif all(nan_mask)
+                            fprintf('  Warning: variable %s point %d has all NaN.\n', gldas_var_names{var_idx}, p);
+                        end
+                    end
+
+                    gldas_vars_processed{var_idx} = var_complete;
+                end
+
+                gldas_time_complete = gldas_complete_months;
+                gldas_vars_final = gldas_vars_processed;
+
+                fprintf('GLDAS complete time series: %s to %s (%d months)\n', ...
+                    datestr(min(gldas_time_complete), 'mmm yyyy'), ...
+                    datestr(max(gldas_time_complete), 'mmm yyyy'), ...
+                    length(gldas_time_complete));
+
+                % ==================== CREATE ALIGNED DATASETS ====================
+                fprintf('\n=== CREATING ALIGNED DATASETS ===\n');
+
+                overlap_start = datetime(2003, 1, 1);
+                overlap_end = datetime(2024, 12, 1);
+
+                jpl_overlap_idx = jpl_time_complete >= overlap_start & jpl_time_complete <= overlap_end;
+                gldas_overlap_idx = gldas_time_complete >= overlap_start & gldas_time_complete <= overlap_end;
+
+                if ~any(jpl_overlap_idx)
+                    error('No overlapping %s months found within %s - %s', config.graceProduct, datestr(overlap_start), datestr(overlap_end));
+                end
+                if ~any(gldas_overlap_idx)
+                    error('No overlapping GLDAS months found within %s - %s', datestr(overlap_start), datestr(overlap_end));
+                end
+
+                jpl_overlap = jpl_tws_final(:, jpl_overlap_idx);
+                gldas_overlap = cellfun(@(x) x(:, gldas_overlap_idx), gldas_vars_final, 'UniformOutput', false);
+                overlap_time = jpl_time_complete(jpl_overlap_idx);
+
+                n_points = size(jpl_overlap, 1);
+                point_names = arrayfun(@(i) sprintf('Lat_%.3f_Lon_%.3f', ...
+                    lat_masked(i), lon_masked(i)), 1:n_points, 'UniformOutput', false);
+
+                if strcmp(reconstructionType, 'basin_average')
+                    fprintf('Calculating AREA-WEIGHTED basin average across points...\n');
+                    jpl_overlap = app.weightedBasinMean(jpl_overlap, lat_masked);
+                    gldas_overlap = cellfun(@(x) app.weightedBasinMean(x, lat_masked), gldas_overlap, 'UniformOutput', false);
+                    n_points = 1;
+                    point_names = {'Basin_Average'};
+                end
+
+                fprintf('Data prepared: %d time steps, %d points\n', size(jpl_overlap, 2), n_points);
+
+                % ==================== TRAINING PREPARATION ====================
+                fprintf('\n=== PREPARING FOR MODEL TRAINING ===\n');
+
+                lag_months = config.LagMonths;
+                fprintf('Using %d lag month(s) as configured by user.\n', lag_months);
+                jpl_overlap_t = jpl_overlap';
+                gldas_overlap_t = cellfun(@(x) x', gldas_overlap, 'UniformOutput', false);
+
+                models = cell(1, n_points);
+                train_time_global = [];
+                test_time_global = [];
+
+                % ==================== NEW: shared setup for correlation pruning
+                % and LSTM/BiLSTM sequence reshaping ====================
+                n_vars_total = length(gldas_var_names);
+                if USE_CURRENT_MONTH_IN_FEATURES
+                    features_per_var = lag_months + 1;
+                else
+                    features_per_var = lag_months;
+                end
+                corr_threshold = config.CorrThreshold;
+                colMask_by_point = cell(1, n_points); % which columns survive pruning, per point
+                if USE_CURRENT_MONTH_IN_FEATURES
+                    feature_lag_index = repmat(0:lag_months, 1, n_vars_total);
+                else
+                    feature_lag_index = repmat(1:lag_months, 1, n_vars_total);
+                end
+
+                % Output arrays live on the common monthly axis, so every
+                % point writes into the same rows whatever its own NaN mask.
+                ov_years = year(overlap_time);
+                train_time_global = overlap_time(ov_years >= 2003 & ov_years <= 2020);
+                test_time_global  = overlap_time(ov_years >= 2021 & ov_years <= 2024);
+                y_pred_train_global = NaN(numel(train_time_global), n_points);
+                y_pred_test_global  = NaN(numel(test_time_global), n_points);
+                y_train_global      = NaN(numel(train_time_global), n_points);
+                y_test_global       = NaN(numel(test_time_global), n_points);
+
+                % ==================== POINT-WISE MODEL TRAINING ====================
+
+                % ==================== POINT-WISE MODEL TRAINING ====================
+                fprintf('\n=== POINT-WISE MODEL TRAINING (%s) ===\n', upper(methodType));
+
+                for point_idx = 1:n_points
+                    fprintf('\nTraining point %d/%d (%s)...\n', point_idx, n_points, point_names{point_idx});
+
+                    [features_point, target_point, valid_time_point] = app.createLaggedFeatures2D( ...
+                        gldas_overlap_t, jpl_overlap_t, overlap_time, lag_months, point_idx, USE_CURRENT_MONTH_IN_FEATURES);
+
+                    if isempty(features_point) || isempty(target_point)
+                        fprintf('  Warning: No valid features/target for point %d - skipping.\n', point_idx);
+                        models{point_idx} = [];
+                        continue;
+                    end
+
+                    valid_time_years = year(valid_time_point);
+                    % FIX: a real GRACE gap month is now genuinely NaN in
+                    % target_point (Step 2), so excluding ~isnan(target_point)
+                    % keeps fabricated months out of both training and testing.
+                    is_real_grace = ~isnan(target_point);
+                    train_mask = valid_time_years >= 2003 & valid_time_years <= 2020 & is_real_grace;
+                    test_mask = valid_time_years >= 2021 & valid_time_years <= 2024 & is_real_grace;
+
+                    X_train_point = features_point(train_mask, :);
+                    X_test_point = features_point(test_mask, :);
+                    y_train_point = target_point(train_mask, :);
+                    y_test_point = target_point(test_mask, :);
+
+                    fprintf('  Training samples: %d, Testing samples: %d (gap months excluded)\n', ...
+                        size(X_train_point, 1), size(X_test_point, 1));
+
+                    % ==================== NEW: MULTICOLLINEARITY PRUNING ====================
+                    % Decide, from this point's OWN training rows, which physical
+                    % GLDAS variables are too highly correlated with another and
+                    % should be excluded - independently per point, so 'all_points'
+                    % prunes separately per grid cell while 'basin_average' prunes
+                    % once. Whole variables are dropped together (every lag), so a
+                    % kept variable's lag sequence stays intact for LSTM/BiLSTM.
+                    if strcmpi(methodType, 'LSTM') || strcmpi(methodType, 'BiLSTM')
+                        % Sequence models need each kept variable's full lag
+                        % sequence, so pruning is done per variable here.
+                        keepVarMask = app.selectUncorrelatedVariables(X_train_point, y_train_point, ...
+                            n_vars_total, features_per_var, corr_threshold);
+                        colMask = app.expandVarMaskToColumns(keepVarMask, features_per_var);
+                    else
+                        % RF/ANN: per-feature pruning as described in the manuscript
+                        colMask = app.selectUncorrelatedFeatures(X_train_point, y_train_point, ...
+                            feature_lag_index, corr_threshold);
+                        keepVarMask = true(1, n_vars_total);
+                    end
+                    colMask_by_point{point_idx} = colMask;
+
+                    if ~all(colMask)
+                        fprintf('  Point %d: removed %d of %d features with |r| > %.2f\n', ...
+                            point_idx, sum(~colMask), numel(colMask), corr_threshold);
+                    end
+
+                    X_train_point = X_train_point(:, colMask);
+                    X_test_point  = X_test_point(:, colMask);
+                    n_vars_point  = sum(keepVarMask);
+
+                    [~, rowTrain] = ismember(valid_time_point(train_mask), train_time_global);
+                    [~, rowTest]  = ismember(valid_time_point(test_mask), test_time_global);
+                    y_train_global(rowTrain, point_idx) = y_train_point;
+                    y_test_global(rowTest, point_idx) = y_test_point;
+
+                    if size(X_train_point, 1) < 20
+                        fprintf('  Warning: Insufficient training samples (%d) - skipping.\n', size(X_train_point, 1));
+                        models{point_idx} = [];
+                        continue;
+                    end
+
+                    % ==================== METHOD-SPECIFIC TRAINING ====================
+                    if strcmpi(methodType, 'RF')
+                        fprintf('  Training Random Forest...\n');
+
+                        n_features = size(X_train_point, 2);
+                        num_vars_to_sample = max(1, floor(sqrt(n_features)));
+
+                        rf_model = TreeBagger(config.NTrees, X_train_point, y_train_point, ...
+                            'Method', 'regression', ...
+                            'MinLeafSize', config.MinLeafSize, ...
+                            'MaxNumSplits', config.MaxNumSplits, ...
+                            'NumPredictorsToSample', num_vars_to_sample, ...
+                            'OOBPrediction', 'on', ...
+                            'OOBPredictorImportance', 'on', ...
+                            'Reproducible', true, ...
+                            'InBagFraction', 0.8);
+
+                        models{point_idx} = rf_model;
+
+                        train_pred = predict(rf_model, X_train_point);
+                        y_pred_train_global(rowTrain, point_idx) = train_pred;
+
+                        if ~isempty(X_test_point)
+                            test_pred = predict(rf_model, X_test_point);
+                            y_pred_test_global(rowTest, point_idx) = test_pred;
+                        end
+
+                        oob_err = oobError(rf_model);
+                        if ~isempty(oob_err)
+                            fprintf('  Final OOB Error = %.4f\n', oob_err(end));
+                        end
+
+                    elseif strcmpi(methodType, 'ANN')
+                        fprintf('  Training Neural Network...\n');
+
+                        mu_X = mean(X_train_point, 1);
+                        sigma_X = std(X_train_point, 0, 1);
+                        sigma_X(sigma_X == 0) = 1;
+                        X_train_norm = (X_train_point - mu_X) ./ sigma_X;
+
+                        y_min = min(y_train_point);
+                        y_max = max(y_train_point);
+                        y_range = y_max - y_min;
+                        if y_range == 0
+                            y_range = 1;
+                        end
+                        y_train_norm = (y_train_point - y_min) / y_range;
+
+                        hiddenLayerSize = config.HiddenLayers;
+                        net = fitnet(hiddenLayerSize);
+                        % Chronological split (manuscript/supplement): the last
+                        % 20% of the training rows form the validation block.
+                        net.divideFcn = 'divideblock';
+                        net.divideMode = 'sample';
+                        net.divideParam.trainRatio = 0.8;
+                        net.divideParam.valRatio = 0.2;
+                        net.divideParam.testRatio = 0;
+                        net.trainParam.epochs = config.MaxEpochs;
+                        net.trainParam.showWindow = false;
+                        net.trainParam.max_fail = config.MaxFail;
+                        net.trainParam.goal = 1e-5;
+                        % Note: trainlm (Levenberg-Marquardt, MATLAB default for fitnet)
+                        % does not use a learning rate; mu damping is used instead.
+
+                        [net, tr] = train(net, X_train_norm', y_train_norm');
+
+                        models{point_idx} = struct(...
+                            'net', net, ...
+                            'mu_X', mu_X, ...
+                            'sigma_X', sigma_X, ...
+                            'y_min', y_min, ...
+                            'y_range', y_range, ...
+                            'model_type', 'ann');
+
+                        train_pred_norm = net(X_train_norm');
+                        train_pred = (train_pred_norm' * y_range) + y_min;
+                        y_pred_train_global(rowTrain, point_idx) = train_pred;
+
+                        if ~isempty(X_test_point)
+                            X_test_norm = (X_test_point - mu_X) ./ sigma_X;
+                            test_pred_norm = net(X_test_norm');
+                            test_pred = (test_pred_norm' * y_range) + y_min;
+                            y_pred_test_global(rowTest, point_idx) = test_pred;
+                        end
+
+                        if exist('tr','var') && isfield(tr, 'best_perf')
+                            fprintf('  Best validation performance = %.4f\n', tr.best_perf);
+                        end
+
+                    elseif strcmpi(methodType, 'LSTM') || strcmpi(methodType, 'BiLSTM')
+                        fprintf('  Training %s...\n', methodType);
+
+                        mu_X = mean(X_train_point, 1);
+                        sigma_X = std(X_train_point, 0, 1);
+                        sigma_X(sigma_X == 0) = 1;
+                        X_train_norm = (X_train_point - mu_X) ./ sigma_X;
+
+                        y_min = min(y_train_point);
+                        y_max = max(y_train_point);
+                        y_range = y_max - y_min;
+                        if y_range == 0
+                            y_range = 1;
+                        end
+                        y_train_norm = (y_train_point - y_min) / y_range;
+
+                        XTrainSeq = app.buildSequenceCells(X_train_norm, n_vars_point, features_per_var);
+
+                        if strcmpi(methodType, 'LSTM')
+                            layers = [ ...
+                                sequenceInputLayer(n_vars_point)
+                                lstmLayer(config.HiddenUnits, 'OutputMode', 'last')
+                                fullyConnectedLayer(1)
+                                regressionLayer];
+                        else
+                            layers = [ ...
+                                sequenceInputLayer(n_vars_point)
+                                bilstmLayer(config.HiddenUnits, 'OutputMode', 'last')
+                                fullyConnectedLayer(1)
+                                regressionLayer];
+                        end
+
+                        options = trainingOptions('adam', ...
+                            'MaxEpochs', config.MaxEpochs, ...
+                            'MiniBatchSize', min(config.MiniBatchSize, size(X_train_point,1)), ...
+                            'Shuffle', 'every-epoch', ...
+                            'Verbose', false);
+
+                        try
+                            net = trainNetwork(XTrainSeq, y_train_norm, layers, options);
+                        catch netErr
+                            error('TWS:DeepLearningToolboxRequired', ...
+                                'Training %s failed: %s\nThis method needs Deep Learning Toolbox (sequenceInputLayer/lstmLayer/bilstmLayer/trainNetwork). Install/license it, or choose RF or ANN instead.', ...
+                                methodType, netErr.message);
+                        end
+
+                        models{point_idx} = struct( ...
+                            'net', net, 'mu_X', mu_X, 'sigma_X', sigma_X, ...
+                            'y_min', y_min, 'y_range', y_range, ...
+                            'model_type', lower(methodType), ...
+                            'n_vars', n_vars_point, 'features_per_var', features_per_var);
+
+                        train_pred_norm = predict(net, XTrainSeq);
+                        train_pred = train_pred_norm * y_range + y_min;
+                        y_pred_train_global(rowTrain, point_idx) = train_pred;
+
+                        if ~isempty(X_test_point)
+                            X_test_norm = (X_test_point - mu_X) ./ sigma_X;
+                            XTestSeq = app.buildSequenceCells(X_test_norm, n_vars_point, features_per_var);
+                            test_pred_norm = predict(net, XTestSeq);
+                            test_pred = test_pred_norm * y_range + y_min;
+                            y_pred_test_global(rowTest, point_idx) = test_pred;
+                        end
+
+                    else
+                        error('Unknown methodType: %s', methodType);
+                    end
+
+                    if mod(point_idx, 10) == 0
+                        fprintf('Completed %d/%d points\n', point_idx, n_points);
+                    end
+                end
+
+                % ==================== FEATURE IMPORTANCE ANALYSIS FOR ALL POINTS ====================
+                fprintf('\n=== PERFORMING FEATURE IMPORTANCE ANALYSIS ===\n');
+
+                if USE_CURRENT_MONTH_IN_FEATURES
+                    feature_names = {};
+                    for var_idx = 1:length(gldas_var_names)
+                        feature_names{end+1} = sprintf('%s_t', gldas_var_names{var_idx});
+                        for lag = 1:lag_months
+                            feature_names{end+1} = sprintf('%s_lag%d', gldas_var_names{var_idx}, lag);
+                        end
+                    end
+                else
+                    feature_names = {};
+                    for var_idx = 1:length(gldas_var_names)
+                        for lag = 1:lag_months
+                            feature_names{end+1} = sprintf('%s_lag%d', gldas_var_names{var_idx}, lag);
+                        end
+                    end
+                end
+
+                fprintf('Created %d feature names\n', length(feature_names));
+
+                shap_results = struct();
+                shap_results.shap_values = cell(1, n_points);
+                shap_results.feature_importance = zeros(n_points, length(feature_names));
+                shap_results.expected_value = zeros(1, n_points);
+                shap_results.feature_names = feature_names;
+                shap_results.point_names = point_names;
+
+                if ~isempty(models) && n_points > 0
+                    fprintf('\nPerforming feature importance / SHAP analysis...\n');
+                    fprintf('Number of points to analyze: %d\n', n_points);
+
+                    shap_method_used = '';
+                    methods_seen = {};
+                    rng(app.RandomSeed, 'twister');
+
+                    for point_idx = 1:n_points
+                        fprintf('  Analyzing point %d/%d (%s)...\n', point_idx, n_points, point_names{point_idx});
+
+                        if isempty(models{point_idx})
+                            fprintf('    No model for this point - skipping\n');
+                            shap_results.feature_importance(point_idx, :) = NaN(1, length(feature_names));
+                            shap_results.expected_value(point_idx) = NaN;
+                            continue;
+                        end
+
+                        [features_point, target_point, valid_time_point] = app.createLaggedFeatures2D( ...
+                            gldas_overlap_t, jpl_overlap_t, overlap_time, lag_months, point_idx, USE_CURRENT_MONTH_IN_FEATURES);
+
+                        if isempty(features_point) || isempty(target_point)
+                            fprintf('    No valid features/target for this point\n');
+                            shap_results.feature_importance(point_idx, :) = NaN(1, length(feature_names));
+                            shap_results.expected_value(point_idx) = NaN;
+                            continue;
+                        end
+
+                        valid_time_years = year(valid_time_point);
+                        % FIX: same gap-exclusion as training - a fabricated month
+                        % is never treated as real data here either.
+                        train_mask = valid_time_years >= 2003 & valid_time_years <= 2020 & ~isnan(target_point);
+
+                        if sum(train_mask) < 10
+                            fprintf('    Insufficient training samples (%d)\n', sum(train_mask));
+                            shap_results.feature_importance(point_idx, :) = NaN(1, length(feature_names));
+                            shap_results.expected_value(point_idx) = NaN;
+                            continue;
+                        end
+
+                        X_train_point = features_point(train_mask, :);
+                        y_train_point = target_point(train_mask);
+
+                        % Apply the SAME per-point variable pruning used in training.
+                        colMask = colMask_by_point{point_idx};
+                        if isempty(colMask)
+                            colMask = true(1, size(X_train_point, 2));
+                        end
+                        X_train_point = X_train_point(:, colMask);
+                        n_vars_point = sum(colMask) / features_per_var;
+
+                        try
+                            predFcn = app.makePredictFcn(models{point_idx}, methodType, n_vars_point, features_per_var);
+
+                            n_samples_use = min(50, size(X_train_point, 1));
+                            sample_idx = randperm(size(X_train_point, 1), n_samples_use);
+                            X_sample = X_train_point(sample_idx, :);
+
+                            [importance_kept, shapvals_kept, baseline, method_used] = ...
+                                app.computeShapOrFallback(predFcn, X_train_point, y_train_point, X_sample);
+
+                            methods_seen{end+1} = method_used; %#ok<AGROW>
+                            shap_method_used = strjoin(unique(methods_seen), '; ');
+
+                            shap_results.feature_importance(point_idx, :) = NaN(1, length(feature_names));
+                            shap_results.feature_importance(point_idx, colMask) = importance_kept;
+                            shap_results.expected_value(point_idx) = baseline;
+                            shap_results.shap_values{point_idx} = shapvals_kept;
+
+                            kept_names = feature_names(colMask);
+                            [sorted_imp, sorted_idx] = sort(importance_kept, 'descend');
+                            fprintf('    [%s] Top 3 features: ', method_used);
+                            for i = 1:min(3, length(sorted_idx))
+                                fprintf('%s(%.3f) ', kept_names{sorted_idx(i)}, sorted_imp(i));
+                            end
+                            fprintf('\n');
+
+                        catch err
+                            fprintf('    Error analyzing point %d: %s\n', point_idx, err.message);
+                            shap_results.feature_importance(point_idx, :) = NaN(1, length(feature_names));
+                            shap_results.expected_value(point_idx) = NaN;
+                        end
+                    end
+
+                    if ~isempty(shap_method_used)
+                        fprintf('\nFeature-importance method used: %s\n', shap_method_used);
+                    end
+
+                    valid_points = sum(~isnan(shap_results.expected_value));
+                    fprintf('\nFeature importance analysis completed for %d/%d points\n', valid_points, n_points);
+
+                    if valid_points > 0
+                        overall_importance = mean(shap_results.feature_importance, 1, 'omitnan');
+                        [sorted_overall, sorted_idx] = sort(overall_importance, 'descend');
+
+                        fprintf('\n=== OVERALL TOP 5 FEATURES (across all valid points) ===\n');
+                        for i = 1:min(5, length(sorted_idx))
+                            fprintf('  %d. %s: %.4f\n', i, feature_names{sorted_idx(i)}, sorted_overall(i));
+                        end
+                    end
+
+                else
+                    fprintf('No models available for feature importance analysis\n');
+                end
+
+                % ==================== SAVE FEATURE IMPORTANCE RESULTS ====================
+                fprintf('\n=== SAVING FEATURE IMPORTANCE RESULTS ===\n');
+
+                has_shap_results = ~isempty(shap_results) && ...
+                    isfield(shap_results, 'feature_importance') && ...
+                    any(~isnan(shap_results.feature_importance(:)));
+
+                if has_shap_results
+                    timestamp = datestr(now, 'yyyymmdd_HHMMSS');
+
+                    main_results = cell(n_points + 2, length(feature_names) + 2);
+
+                    main_results{1, 1} = 'Point';
+                    for f = 1:length(feature_names)
+                        main_results{1, f+1} = feature_names{f};
+                    end
+                    main_results{1, end} = 'Expected_Value';
+
+                    valid_point_count = 0;
+                    for p = 1:n_points
+                        main_results{p+1, 1} = shap_results.point_names{p};
+
+                        if any(~isnan(shap_results.feature_importance(p, :)))
+                            valid_point_count = valid_point_count + 1;
+                            for f = 1:length(feature_names)
+                                main_results{p+1, f+1} = shap_results.feature_importance(p, f);
+                            end
+                            main_results{p+1, end} = shap_results.expected_value(p);
+                        else
+                            for f = 1:length(feature_names)
+                                main_results{p+1, f+1} = NaN;
+                            end
+                            main_results{p+1, end} = NaN;
+                        end
+                    end
+
+                    main_results{n_points+2, 1} = 'Overall_Average';
+                    if valid_point_count > 0
+                        for f = 1:length(feature_names)
+                            col_vals = zeros(valid_point_count, 1);
+                            idx = 1;
+                            for p = 1:n_points
+                                val = shap_results.feature_importance(p, f);
+                                if ~isnan(val)
+                                    col_vals(idx) = val;
+                                    idx = idx + 1;
+                                end
+                            end
+                            main_results{n_points+2, f+1} = mean(col_vals(1:idx-1));
+                        end
+
+                        exp_vals = shap_results.expected_value(~isnan(shap_results.expected_value));
+                        main_results{n_points+2, end} = mean(exp_vals);
+                    else
+                        for f = 1:length(feature_names)
+                            main_results{n_points+2, f+1} = NaN;
+                        end
+                        main_results{n_points+2, end} = NaN;
+                    end
+
+                    % FIX: filenames now include graceProduct and a sanitized dataset
+                    % tag so different configurations no longer silently overwrite
+                    % each other's output.
+                    try
+                        selectedBasin = app.SelectedRegionName;
+                        datasetTag = strrep(config.datasetChoice, ' ', '');
+                        filename = sprintf('Feature_Importance_%s_%s_%s_%s_%s.xlsx', ...
+                            reconstructionType, methodType, config.graceProduct, datasetTag, selectedBasin);
+
+                        writetable(cell2table(main_results(2:end, :), ...
+                            'VariableNames', main_results(1, :)), filename, 'Sheet', 'Feature_Importance');
+
+                        ranking_table = cell(length(feature_names) + 1, 4);
+                        ranking_table{1, 1} = 'Rank';
+                        ranking_table{1, 2} = 'Feature';
+                        ranking_table{1, 3} = 'Overall_Importance';
+                        ranking_table{1, 4} = 'Std_Across_Points';
+
+                        if valid_point_count > 0
+                            overall_imp = zeros(1, length(feature_names));
+                            std_across = zeros(1, length(feature_names));
+
+                            for f = 1:length(feature_names)
+                                vals = [];
+                                for p = 1:n_points
+                                    val = shap_results.feature_importance(p, f);
+                                    if ~isnan(val)
+                                        vals = [vals; val];
+                                    end
+                                end
+
+                                if ~isempty(vals)
+                                    overall_imp(f) = mean(vals);
+                                    std_across(f) = std(vals);
+                                end
+                            end
+
+                            [sorted_imp, sorted_idx] = sort(overall_imp, 'descend');
+
+                            for i = 1:length(sorted_idx)
+                                f = sorted_idx(i);
+                                ranking_table{i+1, 1} = i;
+                                ranking_table{i+1, 2} = feature_names{f};
+                                ranking_table{i+1, 3} = sorted_imp(i);
+                                ranking_table{i+1, 4} = std_across(f);
+                            end
+                        end
+
+                        writetable(cell2table(ranking_table(2:end, :), ...
+                            'VariableNames', ranking_table(1, :)), filename, 'Sheet', 'Ranking');
+
+                        metadata = cell(16, 2);
+                        metadata{1,1} = 'Analysis Date'; metadata{1,2} = timestamp;
+                        metadata{2,1} = 'Reconstruction Type'; metadata{2,2} = reconstructionType;
+                        metadata{3,1} = 'Method'; metadata{3,2} = methodType;
+                        metadata{4,1} = 'GRACE Product'; metadata{4,2} = config.graceProduct;
+                        metadata{5,1} = 'Forcing Dataset'; metadata{5,2} = config.datasetChoice;
+                        metadata{6,1} = 'Total Points'; metadata{6,2} = n_points;
+                        metadata{7,1} = 'Valid Points Analyzed'; metadata{7,2} = valid_point_count;
+                        metadata{8,1} = 'Lag Months'; metadata{8,2} = lag_months;
+                        metadata{9,1} = 'Training Period'; metadata{9,2} = '2003-2020';
+                        metadata{10,1} = 'Testing Period'; metadata{10,2} = '2021-2024';
+                        metadata{11,1} = 'Feature Strategy';
+                        if USE_CURRENT_MONTH_IN_FEATURES
+                            metadata{11,2} = 'Current month + lags';
+                        else
+                            metadata{11,2} = 'Lags only (causal)';
+                        end
+                        metadata{12,1} = 'GLDAS Variables';
+                        metadata{12,2} = strjoin(gldas_var_names, ', ');
+                        metadata{13,1} = 'Features per variable';
+                        if USE_CURRENT_MONTH_IN_FEATURES
+                            metadata{13,2} = sprintf('t + %d lags', lag_months);
+                        else
+                            metadata{13,2} = sprintf('%d lags', lag_months);
+                        end
+                        metadata{14,1} = 'Total Features'; metadata{14,2} = length(feature_names);
+                        metadata{15,1} = 'Importance Method'; metadata{15,2} = shap_method_used;
+                        metadata{16,1} = 'Correlation Threshold'; metadata{16,2} = corr_threshold;
+
+                        writetable(cell2table(metadata), filename, 'Sheet', 'Metadata');
+
+                        if n_points > 1
+                            summary_table = cell(6, 2);
+                            summary_table{1,1} = 'Statistic'; summary_table{1,2} = 'Value';
+
+                            if valid_point_count > 0
+                                valid_data = shap_results.feature_importance(~all(isnan(shap_results.feature_importance), 2), :);
+                                if size(valid_data, 1) > 1
+                                    corr_matrix = corr(valid_data');
+                                    avg_corr = mean(corr_matrix(:));
+                                    summary_table{2,1} = 'Average Correlation Between Points';
+                                    summary_table{2,2} = avg_corr;
+                                end
+
+                                feature_std = std(shap_results.feature_importance, 0, 1, 'omitnan');
+                                avg_std = mean(feature_std);
+                                summary_table{3,1} = 'Average Feature Std Across Points';
+                                summary_table{3,2} = avg_std;
+
+                                [min_std, min_idx] = min(feature_std);
+                                summary_table{4,1} = 'Most Consistent Feature';
+                                summary_table{4,2} = feature_names{min_idx};
+                                summary_table{5,1} = 'Consistency Score (1/Std)';
+                                summary_table{5,2} = 1/min_std;
+
+                                if size(valid_data, 1) > 0
+                                    top_features = zeros(1, size(valid_data, 1));
+                                    for i = 1:size(valid_data, 1)
+                                        [~, top_idx] = max(valid_data(i, :));
+                                        top_features(i) = top_idx;
+                                    end
+                                    most_common_top = mode(top_features);
+                                    summary_table{6,1} = 'Most Common Top Feature';
+                                    summary_table{6,2} = feature_names{most_common_top};
+                                end
+
+                                writetable(cell2table(summary_table), filename, 'Sheet', 'Summary');
+                            end
+                        end
+
+                        fprintf('Feature importance results saved to: %s\n', filename);
+
+                    catch err
+                        fprintf('Warning: Could not save to Excel: %s\n', err.message);
+
+                        try
+                            selectedBasin = app.SelectedRegionName;
+                            datasetTag = strrep(config.datasetChoice, ' ', '');
+                            csv_filename = sprintf('Feature_Importance_%s_%s_%s_%s_%s.csv', ...
+                                reconstructionType, methodType, config.graceProduct, datasetTag, selectedBasin);
+
+                            data_table = array2table(shap_results.feature_importance, ...
+                                'VariableNames', feature_names, ...
+                                'RowNames', shap_results.point_names);
+
+                            data_table.ExpectedValue = shap_results.expected_value';
+
+                            writetable(data_table, csv_filename, 'WriteRowNames', true);
+                            fprintf('Results saved to CSV: %s\n', csv_filename);
+
+                        catch csv_err
+                            fprintf('Could not save to CSV either: %s\n', csv_err.message);
+                        end
+                    end
+
+                else
+                    fprintf('No valid feature importance results to save\n');
+                end
+
+                % ==================== FULL RECONSTRUCTION (1948-2024) ====================
+                fprintf('\n=== FULL RECONSTRUCTION (1948-2024) ===\n');
+
+                fprintf('GLDAS data for reconstruction: %s to %s (%d months)\n', ...
+                    datestr(min(gldas_time_complete), 'mmm yyyy'), ...
+                    datestr(max(gldas_time_complete), 'mmm yyyy'), ...
+                    length(gldas_time_complete));
+
+                if strcmp(reconstructionType, 'basin_average')
+                    gldas_full_2d = cellfun(@(x) app.weightedBasinMean(x, lat_masked), gldas_vars_final, 'UniformOutput', false);
+                    gldas_full_2d_t = cellfun(@(x) x', gldas_full_2d, 'UniformOutput', false);
+                else
+                    gldas_full_2d_t = cellfun(@(x) x', gldas_vars_final, 'UniformOutput', false);
+                end
+
+                reconstructed_tws = NaN(n_points, length(gldas_time_complete));
+
+                fprintf('Reconstructing for %d time steps across %d points\n', ...
+                    length(gldas_time_complete), n_points);
+                fprintf('Reconstruction period: %s to %s\n', datestr(min(gldas_time_complete), 'mmm yyyy'), datestr(max(gldas_time_complete), 'mmm yyyy'));
+                if USE_CURRENT_MONTH_IN_FEATURES
+                    fprintf('Using current month + %d lags for reconstruction\n', lag_months);
+                else
+                    fprintf('Using %d lags only for reconstruction (causal)\n', lag_months);
+                end
+
+                for point_idx = 1:n_points
+                    if ~isempty(models{point_idx})
+                        fprintf('Reconstructing point %d/%d...\n', point_idx, n_points);
+
+                        [full_features_point, ~, full_valid_time_point] = app.createLaggedFeatures2D( ...
+                            gldas_full_2d_t, [], gldas_time_complete, lag_months, point_idx, USE_CURRENT_MONTH_IN_FEATURES);
+
+                        if isempty(full_features_point)
+                            fprintf('  Warning: No valid features for point %d - skipping.\n', point_idx);
+                            continue;
+                        end
+
+                        % Apply the SAME per-point pruning used in training/SHAP.
+                        colMask = colMask_by_point{point_idx};
+                        if isempty(colMask)
+                            colMask = true(1, size(full_features_point, 2));
+                        end
+                        full_features_point = full_features_point(:, colMask);
+                        n_vars_point = sum(colMask) / features_per_var;
+
+                        valid_full = ~any(isnan(full_features_point), 2);
+
+                        if sum(valid_full) > 0
+                            if strcmpi(methodType, 'RF')
+                                preds = predict(models{point_idx}, full_features_point(valid_full, :));
+                            elseif strcmpi(methodType, 'ANN')
+                                mdl = models{point_idx};
+                                X_full = full_features_point(valid_full, :);
+                                X_full_norm = (X_full - mdl.mu_X) ./ mdl.sigma_X;
+                                preds_norm = mdl.net(X_full_norm')';
+                                preds = preds_norm * mdl.y_range + mdl.y_min;
+                            elseif strcmpi(methodType, 'LSTM') || strcmpi(methodType, 'BiLSTM')
+                                mdl = models{point_idx};
+                                X_full = full_features_point(valid_full, :);
+                                X_full_norm = (X_full - mdl.mu_X) ./ mdl.sigma_X;
+                                seqFull = app.buildSequenceCells(X_full_norm, n_vars_point, features_per_var);
+                                preds_norm = predict(mdl.net, seqFull);
+                                preds = preds_norm * mdl.y_range + mdl.y_min;
+                            else
+                                preds = NaN(sum(valid_full), 1);
+                            end
+
+                            valid_times = full_valid_time_point(valid_full);
+                            [lia, locb] = ismember(valid_times, gldas_time_complete);
+
+                            if any(lia)
+                                valid_indices = locb(lia);
+                                reconstructed_tws(point_idx, valid_indices) = preds(lia)';
+                            end
+                        else
+                            fprintf('  No valid feature rows for point %d\n', point_idx);
+                        end
+                    else
+                        fprintf('  No model for point %d - leaving as NaN\n', point_idx);
+                    end
+
+                    if mod(point_idx, 10) == 0
+                        fprintf('Reconstructed %d/%d points\n', point_idx, n_points);
+                    end
+                end
+
+                rec_vals = reconstructed_tws(:);
+                if any(~isnan(rec_vals))
+                    fprintf('Reconstructed TWSA statistics: Min=%.4f, Max=%.4f, Mean=%.4f\n', ...
+                        min(rec_vals(~isnan(rec_vals))), ...
+                        max(rec_vals(~isnan(rec_vals))), ...
+                        mean(rec_vals(~isnan(rec_vals))));
+                else
+                    fprintf('Warning: Reconstructed TWSA is all NaN.\n');
+                end
+
+                % ==================== POST-PROCESSING CHECK ====================
+                reconstructed_min = min(rec_vals(~isnan(rec_vals)));
+                if ~isempty(reconstructed_min) && reconstructed_min > 0
+                    fprintf('Warning: All reconstructed values are positive. Applying bias correction using training residual mean...\n');
+
+                    for point_idx = 1:n_points
+                        if ~isempty(models{point_idx})
+                            if ~all(isnan(y_train_global(:, point_idx))) && ~all(isnan(y_pred_train_global(:, point_idx)))
+                                train_mean = mean(y_train_global(:, point_idx), 'omitnan');
+                                train_pred_mean = mean(y_pred_train_global(:, point_idx), 'omitnan');
+                                if ~isnan(train_mean) && ~isnan(train_pred_mean)
+                                    bias = train_mean - train_pred_mean;
+                                    reconstructed_tws(point_idx, :) = reconstructed_tws(point_idx, :) + bias;
+                                end
+                            end
+                        end
+                    end
+
+                    rec_vals2 = reconstructed_tws(:);
+                    fprintf('After bias correction: Min=%.4f, Max=%.4f\n', min(rec_vals2(~isnan(rec_vals2))), max(rec_vals2(~isnan(rec_vals2))));
+                end
+
+                % ==================== NEW: RESTORE REAL GRACE VALUES ====================
+                % reconstructed_tws above is the model's prediction for every
+                % month, including months where a genuine GRACE observation
+                % already exists. This splices the real observations (jpl_tws_final,
+                % never climatology-filled any more - see Step 2) back over the
+                % model output, so the saved product uses the model ONLY for
+                % genuinely missing months (pre-2002, or real gaps like 2017-2018).
+                reconstructed_tws_model = reconstructed_tws; % pure model output, used for benchmarking
+                fprintf('\nRestoring real %s observations over model predictions where available...\n', config.graceProduct);
+                [lia_real, locb_real] = ismember(jpl_time_complete, gldas_time_complete);
+                n_restored = 0;
+                for c = find(lia_real)'
+                    target_col = locb_real(c);
+                    if strcmp(reconstructionType, 'basin_average')
+                        real_vals = app.weightedBasinMean(jpl_tws_final(:, c), lat_masked);
+                    else
+                        real_vals = jpl_tws_final(:, c);
+                    end
+                    has_real = ~isnan(real_vals);
+                    if any(has_real)
+                        reconstructed_tws(has_real, target_col) = real_vals(has_real);
+                        n_restored = n_restored + sum(has_real);
+                    end
+                end
+                fprintf('Restored %d real observed values (model predictions kept for genuinely missing months only).\n', n_restored);
+
+                % ==================== SAVE RESULTS ====================
+
+                % ==================== SAVE RESULTS ====================
+                fprintf('\n=== SAVING RESULTS ===\n');
+
+                if length(gldas_time_complete) ~= size(reconstructed_tws, 2)
+                    fprintf('Adjusting time vector to match data...\n');
+                    min_length = min(length(gldas_time_complete), size(reconstructed_tws, 2));
+                    full_valid_time = gldas_time_complete(1:min_length);
+                    reconstructed_tws = reconstructed_tws(:, 1:min_length);
+                    reconstructed_tws_model = reconstructed_tws_model(:, 1:min_length);
+                else
+                    full_valid_time = gldas_time_complete;
+                end
+
+                % FIX: filename tag now includes graceProduct and datasetChoice so
+                % different configurations no longer overwrite each other's saved
+                % reconstruction output.
+                method_note = '';
+                if USE_CURRENT_MONTH_IN_FEATURES
+                    method_note = '_withCurrentMonth';
+                end
+                datasetTag = strrep(config.datasetChoice, ' ', '');
+                full_method_tag = sprintf('%s_%s_%s%s', methodType, config.graceProduct, datasetTag, method_note);
+
+                % Two products: model output only (use this to benchmark
+                % against GRACE) and the GRACE-filled series (GRACE where
+                % observed, model elsewhere).
+                try
+                    app.saveReconstructedTWSToExcel2D(reconstructed_tws_model, full_valid_time, point_names, ...
+                        reconstructionType, lat_masked, lon_masked, [full_method_tag '_ModelOnly']);
+                    app.saveReconstructedTWSToExcel2D(reconstructed_tws, full_valid_time, point_names, ...
+                        reconstructionType, lat_masked, lon_masked, [full_method_tag '_GRACEfilled']);
+                    fprintf('Reconstruction results saved (ModelOnly and GRACEfilled).\n');
+                catch err
+                    warning('TWS:SaveFailed', 'Saving the reconstruction failed: %s', err.message);
+                end
+
+                % ==================== DISPLAY RESULTS ====================
+                train_rmse = [];
+                test_rmse = [];
+                train_corr = [];
+                test_corr = [];
+
+                if exist('y_train_global', 'var') && exist('y_pred_train_global', 'var')
+                    train_rmse = zeros(1, n_points);
+                    train_corr = zeros(1, n_points);
+                    for p = 1:n_points
+                        valid = ~isnan(y_train_global(:, p)) & ~isnan(y_pred_train_global(:, p));
+                        if sum(valid) > 5
+                            train_rmse(p) = sqrt(mean((y_train_global(valid, p) - y_pred_train_global(valid, p)).^2));
+                            train_corr(p) = corr(y_train_global(valid, p), y_pred_train_global(valid, p));
+                        else
+                            train_rmse(p) = NaN;
+                            train_corr(p) = NaN;
+                        end
+                    end
+                end
+
+                if exist('y_test_global', 'var') && exist('y_pred_test_global', 'var')
+                    test_rmse = zeros(1, n_points);
+                    test_corr = zeros(1, n_points);
+                    for p = 1:n_points
+                        valid = ~isnan(y_test_global(:, p)) & ~isnan(y_pred_test_global(:, p));
+                        if sum(valid) > 5
+                            test_rmse(p) = sqrt(mean((y_test_global(valid, p) - y_pred_test_global(valid, p)).^2));
+                            test_corr(p) = corr(y_test_global(valid, p), y_pred_test_global(valid, p));
+                        else
+                            test_rmse(p) = NaN;
+                            test_corr(p) = NaN;
+                        end
+                    end
+                end
+
+                fprintf('\n=== FINAL RESULTS ===\n');
+                fprintf('Method: %s\n', upper(methodType));
+                fprintf('GRACE Product: %s\n', config.graceProduct);
+                fprintf('Forcing: %s\n', config.datasetChoice);
+                fprintf('Reconstruction Type: %s\n', reconstructionType);
+                if USE_CURRENT_MONTH_IN_FEATURES
+                    fprintf('Feature Strategy: Current month + %d lags\n', lag_months);
+                else
+                    fprintf('Feature Strategy: %d lags only (causal)\n', lag_months);
+                end
+                if ~isempty(train_time_global)
+                    fprintf('Training Period: %s to %s\n', datestr(min(train_time_global), 'mmm yyyy'), datestr(max(train_time_global), 'mmm yyyy'));
+                end
+                if ~isempty(test_time_global)
+                    fprintf('Testing Period: %s to %s\n', datestr(min(test_time_global), 'mmm yyyy'), datestr(max(test_time_global), 'mmm yyyy'));
+                end
+                fprintf('Reconstruction Period: %s to %s\n', datestr(min(full_valid_time), 'mmm yyyy'), datestr(max(full_valid_time), 'mmm yyyy'));
+
+                if ~isempty(train_rmse)
+                    fprintf('Training RMSE: %.4f +/- %.4f\n', nanmean(train_rmse), nanstd(train_rmse));
+                end
+                if ~isempty(test_rmse)
+                    fprintf('Testing RMSE: %.4f +/- %.4f\n', nanmean(test_rmse), nanstd(test_rmse));
+                end
+                if ~isempty(train_corr)
+                    fprintf('Training Correlation: %.4f +/- %.4f\n', nanmean(train_corr), nanstd(train_corr));
+                end
+                if ~isempty(test_corr)
+                    fprintf('Testing Correlation: %.4f +/- %.4f\n', nanmean(test_corr), nanstd(test_corr));
+                end
+
+                if exist('test_corr','var') && ~isempty(test_corr)
+                    valid_test_corr = test_corr(~isnan(test_corr));
+                    if ~isempty(valid_test_corr)
+                        success_rate = sum(valid_test_corr > 0.3) / length(valid_test_corr) * 100;
+                        fprintf('Success rate (testing correlation > 0.3): %.1f%%\n', success_rate);
+                    end
+                end
+
+                uialert(app.UIFigure, sprintf('%s Reconstruction Completed!\nGRACE: %s | Forcing: %s\nTesting correlation: %.3f\nReconstruction: %s to %s', ...
+                    upper(methodType), config.graceProduct, config.datasetChoice, nanmean(test_corr), ...
+                    datestr(min(full_valid_time), 'mmm yyyy'), ...
+                    datestr(max(full_valid_time), 'mmm yyyy')), 'Success', 'Icon', 'success');
+
+            catch ME
+                fprintf('Error in TWSA reconstruction: %s\n', ME.message);
+                for i = 1:length(ME.stack)
+                    fprintf('  File: %s, Function: %s, Line: %d\n', ...
+                        ME.stack(i).file, ME.stack(i).name, ME.stack(i).line);
+                end
+                uialert(app.UIFigure, sprintf('Reconstruction Failed: %s', ME.message), 'Error', 'Icon', 'error');
+            end
+        end
+        function wmean = weightedBasinMean(app, data, lat)
+            % Area-weighted mean: weights each grid point by cos(latitude),
+            % since a fixed-size lat/lon cell covers less real ground area
+            % closer to the poles. data: [n_points x n_time]; lat: [n_points x 1].
+            w = cosd(lat(:));
+            w(w <= 0) = eps;
+            wmean = NaN(1, size(data, 2));
+            for t = 1:size(data, 2)
+                col = data(:, t);
+                valid = ~isnan(col);
+                if any(valid)
+                    wmean(t) = sum(col(valid) .* w(valid)) / sum(w(valid));
+                end
+            end
+        end
+        function result = showListPickerDialog(app, items, titleStr, promptStr)
+            % Generic modal "pick one item from a dropdown" dialog, used
+            % by pickRegionFromShapefile for every selection step (basin
+            % name, country name, shapefile attribute field, or
+            % shapefile attribute value). Returns the chosen item as
+            % char, or '' if the user cancels.
+            result = '';
+            items = cellstr(items);
+            if isempty(items)
+                uialert(app.UIFigure, 'There is nothing to select from.', 'Nothing Found', 'Icon', 'warning');
+                return;
+            end
+
+            d = uifigure('Name', titleStr, 'Position', [500 350 420 160], 'WindowStyle', 'modal');
+
+            uilabel(d, 'Text', promptStr, 'Position', [20 108 380 22], 'FontWeight', 'bold');
+
+            dd = uidropdown(d, 'Position', [20 72 380 26], ...
+                'Items', items, 'Value', items{1});
+
+            btnOK = uibutton(d, 'push', 'Text', 'OK', ...
+                'Position', [240 20 160 32], 'BackgroundColor', [0.2 0.6 0.3], ...
+                'FontColor', 'white', 'FontWeight', 'bold', ...
+                'ButtonPushedFcn', @(btn,event) okPressed());
+            btnCancel = uibutton(d, 'push', 'Text', 'Cancel', ...
+                'Position', [20 20 160 32], ...
+                'ButtonPushedFcn', @(btn,event) cancelPressed());
+
+            uiwait(d);
+
+            function okPressed()
+                result = dd.Value;
+                delete(d);
+            end
+            function cancelPressed()
+                result = '';
+                delete(d);
+            end
+        end
+
+        function keepVarMask = selectUncorrelatedVariables(app, X, y, n_vars, features_per_var, corr_threshold)
+            % Greedy multicollinearity pruning at the VARIABLE level (not
+            % per-lag-column), using this point's own training rows only.
+            % Of any two variables correlated above corr_threshold, the one
+            % less correlated with the target is dropped entirely (all its
+            % lags), so a kept variable's lag sequence always stays whole.
+            keepVarMask = true(1, n_vars);
+            if n_vars < 2 || size(X, 1) < 5
+                return;
+            end
+
+            rep_cols = ((0:n_vars-1) * features_per_var) + 1;
+            Xrep = X(:, rep_cols);
+
+            C = corr(Xrep, 'rows', 'pairwise');
+            r_target = abs(corr(Xrep, y, 'rows', 'pairwise'));
+            r_target(isnan(r_target)) = 0;
+
+            changed = true;
+            while changed
+                changed = false;
+                active = find(keepVarMask);
+                for ii = 1:length(active)
+                    for jj = ii+1:length(active)
+                        vi = active(ii);
+                        vj = active(jj);
+                        if ~keepVarMask(vi) || ~keepVarMask(vj)
+                            continue;
+                        end
+                        if abs(C(vi, vj)) > corr_threshold
+                            if r_target(vi) >= r_target(vj)
+                                keepVarMask(vj) = false;
+                            else
+                                keepVarMask(vi) = false;
+                            end
+                            changed = true;
+                        end
+                    end
+                end
+            end
+        end
+
+        function colMask = expandVarMaskToColumns(app, keepVarMask, features_per_var)
+            % Expands a per-variable keep/drop decision into a per-column
+            % mask over the flattened lagged-feature matrix.
+            n_vars = length(keepVarMask);
+            colMask = false(1, n_vars * features_per_var);
+            for v = 1:n_vars
+                if keepVarMask(v)
+                    colMask(((v-1)*features_per_var + 1):(v*features_per_var)) = true;
+                end
+            end
+        end
+
+        function seqCell = buildSequenceCells(app, X_flat, n_vars, features_per_var)
+            % Reshapes a flat lagged-feature matrix (columns grouped per
+            % variable, each group ordered [current month(optional), lag1,
+            % lag2, ...] exactly as createLaggedFeatures2D builds it) into
+            % a cell array of [n_vars x seq_len] sequences ordered oldest
+            % month first, newest last - what sequenceInputLayer/lstmLayer/
+            % bilstmLayer/trainNetwork require.
+            n_samples = size(X_flat, 1);
+            seqCell = cell(n_samples, 1);
+            for s = 1:n_samples
+                block = reshape(X_flat(s, :), features_per_var, n_vars);
+                seqCell{s} = fliplr(block');
+            end
+        end
+
+        function predFcn = makePredictFcn(app, model, methodType, n_vars_point, features_per_var)
+            % Wraps any of the 4 trained model types behind one common
+            % interface: predFcn(X) takes a [n_samples x n_features]
+            % numeric matrix (already restricted to this point's surviving
+            % variables) and returns predictions in original TWSA units.
+            % This lets SHAP / permutation importance treat RF, ANN, LSTM
+            % and BiLSTM identically.
+            if strcmpi(methodType, 'RF')
+                predFcn = @(X) predict(model, X);
+            elseif strcmpi(methodType, 'ANN')
+                predFcn = @(X) app.annPredictHelper(model, X);
+            elseif strcmpi(methodType, 'LSTM') || strcmpi(methodType, 'BiLSTM')
+                predFcn = @(X) app.seqPredictHelper(model, X, n_vars_point, features_per_var);
+            else
+                error('makePredictFcn: unknown methodType %s', methodType);
+            end
+        end
+
+        function yp = annPredictHelper(app, mdl, X)
+            Xn = (X - mdl.mu_X) ./ mdl.sigma_X;
+            yp_n = mdl.net(Xn')';
+            yp = yp_n * mdl.y_range + mdl.y_min;
+        end
+
+        function yp = seqPredictHelper(app, mdl, X, n_vars_point, features_per_var)
+            Xn = (X - mdl.mu_X) ./ mdl.sigma_X;
+            seqCell = app.buildSequenceCells(Xn, n_vars_point, features_per_var);
+            yp_n = predict(mdl.net, seqCell);
+            yp = yp_n * mdl.y_range + mdl.y_min;
+        end
+
+        function importance = permutationImportance(app, predFcn, X, y)
+            % Model-agnostic importance: shuffle each predictor column,
+            % re-predict, measure the increase in MSE vs. the unshuffled
+            % baseline, averaged over a few shuffles. Works identically for
+            % any model via predFcn, so it is a fair "suitable substitute"
+            % for SHAP across RF/ANN/LSTM/BiLSTM.
+            n_feat = size(X, 2);
+            n_repeats = 3;
+            importance = zeros(1, n_feat);
+
+            base_pred = predFcn(X);
+            base_err = mean((base_pred - y).^2, 'omitnan');
+
+            for f = 1:n_feat
+                errs = zeros(1, n_repeats);
+                for r = 1:n_repeats
+                    Xp = X;
+                    perm = randperm(size(X, 1));
+                    Xp(:, f) = Xp(perm, f);
+                    pred_p = predFcn(Xp);
+                    errs(r) = mean((pred_p - y).^2, 'omitnan');
+                end
+                importance(f) = max(0, mean(errs) - base_err);
+            end
+        end
+
+        function [importance, shapvals, baseline, method_used] = computeShapOrFallback(app, predFcn, Xback, yback, Xquery)
+            % Tries MATLAB's real Shapley-value explainer (Statistics and
+            % Machine Learning Toolbox shapley(), R2021a+, used with a
+            % black-box function handle so it works identically for all 4
+            % methods). If shapley() is unavailable or errors for any
+            % reason, falls back to permutation importance.
+            n_feat = size(Xback, 2);
+            n_query = size(Xquery, 1);
+            shapvals = zeros(n_query, n_feat);
+            baseline = mean(predFcn(Xback), 'omitnan');
+            method_used = '';
+
+            try
+                varNames = matlab.lang.makeValidName( ...
+                    arrayfun(@(k) sprintf('V%d', k), 1:n_feat, 'UniformOutput', false));
+                backTbl = array2table(Xback, 'VariableNames', varNames);
+                tblPredFcn = @(t) predFcn(table2array(t));
+
+                explainer = shapley(tblPredFcn, backTbl);
+
+                for q = 1:n_query
+                    qTbl = array2table(Xquery(q, :), 'VariableNames', varNames);
+                    explainer = fit(explainer, qTbl);
+                    shapvals(q, :) = explainer.Shapley.Value';
+                end
+
+                importance = mean(abs(shapvals), 1, 'omitnan');
+                baseline = explainer.Intercept;
+                method_used = 'shapley (Statistics and Machine Learning Toolbox)';
+
+            catch shapErr
+                fprintf('    shapley() unavailable or failed (%s) - using permutation importance instead.\n', shapErr.message);
+
+                importance = app.permutationImportance(predFcn, Xback, yback);
+                shapvals = repmat(importance, n_query, 1);
+                baseline = mean(predFcn(Xback), 'omitnan');
+                method_used = 'permutation importance (fallback)';
+            end
+        end
+        function pickRegionFromShapefile(app, shpPath, attrField, regionType, dialogTitle)
+            % Shared implementation behind the "Select Polygon
+            % (Basin/Country/etc.)" button. Loads a shapefile, works out
+            % (or asks) which attribute field identifies its features,
+            % lets the user pick one feature, and stores the result on
+            % the app (SelectedRegionName / SelectedRegionPolygon / ...)
+            % for every plotting and data-loading function to use -
+            % whether the shapefile is the bundled basin or country
+            % shapefile, or one the user supplied themselves.
+            try
+                S = shaperead(char(shpPath));
+            catch ME
+                uialert(app.UIFigure, ...
+                    sprintf('Could not read shapefile:\n%s\n\n%s', shpPath, ME.message), ...
+                    'Shapefile Error', 'Icon', 'error');
+                return;
+            end
+
+            if isempty(S)
+                uialert(app.UIFigure, 'The shapefile contains no features.', 'Shapefile Error', 'Icon', 'error');
+                return;
+            end
+
+            % Work out which attribute field identifies each feature.
+            % Basin/Country already know theirs; a user-supplied
+            % shapefile needs to be asked (unless there is only one
+            % usable field to begin with).
+            if isempty(attrField)
+                excludedFields = {'Geometry', 'BoundingBox', 'X', 'Y', 'Lon', 'Lat', 'Z', 'M'};
+                candidateFields = setdiff(fieldnames(S), excludedFields, 'stable');
+
+                if isempty(candidateFields)
+                    uialert(app.UIFigure, 'No usable attribute fields were found in this shapefile.', ...
+                        'Shapefile Error', 'Icon', 'error');
+                    return;
+                end
+
+                if numel(S) > 1 && numel(candidateFields) > 1
+                    attrField = app.showListPickerDialog(candidateFields, 'Select Attribute', ...
+                        'Select the attribute field that identifies each feature:');
+                    if isempty(attrField)
+                        return; % cancelled
+                    end
+                else
+                    attrField = candidateFields{1};
+                end
+            end
+
+            if ~isfield(S, attrField)
+                uialert(app.UIFigure, sprintf('Attribute "%s" was not found in the shapefile.', attrField), ...
+                    'Shapefile Error', 'Icon', 'error');
+                return;
+            end
+
+            try
+                if numel(S) == 1
+                    idx = 1;
+                    regionName = strtrim(string(S(1).(attrField)));
+                    if regionName == ""
+                        regionName = "Feature 1";
+                    end
+                else
+                    values = arrayfun(@(s) strtrim(string(s.(attrField))), S);
+                    uniqueValues = sort(unique(values));
+
+                    selectedValue = app.showListPickerDialog(cellstr(uniqueValues), dialogTitle, ...
+                        sprintf('Select a %s:', regionType));
+                    if isempty(selectedValue)
+                        return; % cancelled
+                    end
+
+                    idx = find(values == string(selectedValue), 1, 'first');
+                    regionName = string(selectedValue);
+                end
+
+                polygon = app.cleanPolygon([S(idx).X(:), S(idx).Y(:)]);
+            catch ME
+                uialert(app.UIFigure, ...
+                    sprintf('Could not extract a polygon from this shapefile:\n%s', ME.message), ...
+                    'Shapefile Error', 'Icon', 'error');
+                return;
+            end
+
+            if isempty(polygon)
+                uialert(app.UIFigure, 'The selected feature has no valid polygon geometry.', ...
+                    'Shapefile Error', 'Icon', 'error');
+                return;
+            end
+
+            app.SelectedRegionName      = char(regionName);
+            app.SelectedRegionPolygon   = polygon;
+            app.SelectedRegionType      = regionType;
+            app.SelectedRegionAttribute = attrField;
+
+            if strcmpi(regionType, 'Basin')
+                % Keep legacy behaviour: a couple of overview plots read
+                % app.Basins directly to draw the Godavari boundary.
+                app.Basins = S;
+            end
+
+            uialert(app.UIFigure, sprintf('%s "%s" selected.', regionType, app.SelectedRegionName), ...
+                'Polygon Selected', 'Icon', 'success');
+        end
+        function validation1Clicked(app)
+            % Delete dynamic axes if exists
+            if ~isempty(app.DynamicAxes) && isvalid(app.DynamicAxes)
+                delete(app.DynamicAxes);
+                %app.DynamicAxes = []; % Clear the reference
+            end
+
+            % Restore main axes to original position if we have it stored
+            if ~isempty(app.MainAxesOriginalPosition)
+                currentUnits = app.UIAxes.Units;
+                app.UIAxes.Units = app.MainAxesOriginalUnits;
+                app.UIAxes.Position = app.MainAxesOriginalPosition;
+                app.UIAxes.Units = currentUnits;
+            end
+        end
+
+        function createDynamicAxes(app)
+            % Store original position ONLY if not already stored
+            if isempty(app.MainAxesOriginalPosition)
+                app.MainAxesOriginalPosition = app.UIAxes.Position;
+                app.MainAxesOriginalUnits = app.UIAxes.Units;
+            end
+
+            % Ensure we have valid figure dimensions
+            drawnow;
+
+            % Convert to pixels for consistent calculations
+            originalAxesUnits = app.UIAxes.Units;
+            originalFigureUnits = app.UIFigure.Units;
+
+            app.UIAxes.Units = 'pixels';
+            app.UIFigure.Units = 'pixels';
+
+            % Get current layout information
+            figPos = app.UIFigure.Position;
+            figWidth = figPos(3);
+            currentMainPos = app.UIAxes.Position;
+
+            % Calculate new positions
+            padding = 15;
+            availableSpace = figWidth - currentMainPos(1) - padding;
+
+            % Split available space: 60% for main, 40% for dynamic
+            mainWidth = round(availableSpace * 0.60);
+            dynamicWidth = round(availableSpace * 0.40);
+
+            % Enforce minimum sizes
+            minMainWidth = 400;
+            minDynamicWidth = 250;
+
+            if mainWidth < minMainWidth
+                mainWidth = minMainWidth;
+                dynamicWidth = availableSpace - mainWidth - padding;
+            end
+
+            if dynamicWidth < minDynamicWidth
+                dynamicWidth = minDynamicWidth;
+                mainWidth = availableSpace - dynamicWidth - padding;
+                if mainWidth < minMainWidth
+                    mainWidth = minMainWidth;
+                    totalNeeded = minMainWidth + minDynamicWidth + padding;
+                    if availableSpace < totalNeeded
+                        scale = availableSpace / totalNeeded;
+                        mainWidth = round(minMainWidth * scale);
+                        dynamicWidth = round(minDynamicWidth * scale);
+                    end
+                end
+            end
+
+            % Position main axes
+            newMainPos = [currentMainPos(1), currentMainPos(2), mainWidth, currentMainPos(4)];
+            app.UIAxes.Position = newMainPos;
+
+            % Create or update dynamic axes
+            xPos = currentMainPos(1) + mainWidth + padding;
+            yPos = currentMainPos(2);
+            axHeight = currentMainPos(4);
+
+            if isempty(app.DynamicAxes) || ~isvalid(app.DynamicAxes)
+                app.DynamicAxes = uiaxes(app.UIFigure);
+            end
+
+            app.DynamicAxes.Units = 'pixels';
+            app.DynamicAxes.Position = [xPos, yPos, dynamicWidth, axHeight];
+            app.DynamicAxes.Visible = 'on';
+            app.DynamicAxes.Parent = app.UIAxes.Parent;
+
+            % Configure dynamic axes appearance
+            title(app.DynamicAxes, 'Validation Results');
+            xlabel(app.DynamicAxes, 'Time');
+            ylabel(app.DynamicAxes, 'Value');
+            app.DynamicAxes.Box = 'on';
+
+            % Restore original units
+            app.UIAxes.Units = originalAxesUnits;
+            app.UIFigure.Units = originalFigureUnits;
+        end
+        % end
+        %
+        % methods (Access = private)
+
+
+
+        function pr_seasonal_anom = computeIMDSeasonalAnomalies(app, IMD_masked, IMD_datetime)
+            % computeIMDSeasonalAnomalies
+            % -------------------------------------------------------------------------
+            % Compute basin-averaged, seasonal precipitation anomalies (2002-2018)
+            % Optimized version with vectorized operations
+            %
+            % INPUTS:
+            %   IMD_masked   - Precipitation data masked to basin (lat×lon×time or pts×time)
+            %   IMD_datetime - datetime vector for the time dimension
+            %
+            % OUTPUT:
+            %   pr_seasonal_anom - Table with columns: Date, Year, Season, Anomaly
+            % -------------------------------------------------------------------------
+
+            try
+                % --- Step 1: Compute basin mean (vectorized) ---
+                IMD_basin_mean = mean(IMD_masked, 1, 'omitnan');
+                IMD_basin_mean = squeeze(IMD_basin_mean); % Remove singleton dimensions
+
+                % --- Step 2: Select period (2002-2024) ---
+                startDate = datetime(2002,1,1);
+                endDate   = datetime(2024,12,31);
+                selIdx = IMD_datetime >= startDate & IMD_datetime <= endDate;
+                IMD_sel = IMD_basin_mean(selIdx);
+                time_sel = IMD_datetime(selIdx);
+
+                % --- Step 3: Climatology (2004-2009) ---
+                climIdx = time_sel >= datetime(2004,1,1) & time_sel <= datetime(2009,12,31);
+                clim_mean = mean(IMD_sel(climIdx), 'omitnan');
+
+                % --- Step 4: Anomalies ---
+                IMD_anom = IMD_sel - clim_mean;
+
+                % --- Step 5: Shift December to next year's January (vectorized) ---
+                time_shifted = time_sel;
+                dec_months = month(time_sel) == 12;
+                time_shifted(dec_months) = dateshift(time_sel(dec_months), 'start', 'month', 1);
+
+                % --- Step 6: Map to Seasons (vectorized) ---
+                months = month(time_shifted);
+                seasons = strings(size(months));
+
+                % Vectorized season assignment
+                seasons(ismember(months, [1, 12])) = "JAN";
+                seasons(ismember(months, [2, 3, 4, 5])) = "MAY";
+                seasons(ismember(months, [6, 7, 8])) = "AUG";
+                seasons(ismember(months, [9, 10, 11])) = "NOV";
+
+                years = year(time_shifted);
+
+                % --- Step 7: Group by Year + Season ---
+                T = table(years(:), seasons(:), IMD_anom(:), time_shifted(:), ...
+                    'VariableNames', {'Year','Season','Anomaly','Time'});
+                seasonalSummary = groupsummary(T, {'Year','Season'}, 'mean', 'Anomaly');
+
+                % --- Step 8: Create chronological season date (vectorized) ---
+                season_map = containers.Map({'JAN','MAY','AUG','NOV'}, [1, 5, 8, 11]);
+                months_vector = zeros(height(seasonalSummary), 1);
+
+                for i = 1:height(seasonalSummary)
+                    months_vector(i) = season_map(seasonalSummary.Season{i});
+                end
+
+                seasonalSummary.Date = datetime(seasonalSummary.Year, months_vector, 1);
+
+                % --- Step 9: Sort chronologically ---
+                seasonalSummary = sortrows(seasonalSummary, 'Date');
+                seasonalSummary.Date.Format = 'MM-yyyy';
+
+                % --- Step 10: Final output table ---
+                pr_seasonal_anom = table(seasonalSummary.Date, seasonalSummary.Year, ...
+                    seasonalSummary.Season, seasonalSummary.mean_Anomaly, ...
+                    'VariableNames', {'Date','Year','Season','Anomaly'});
+
+            catch ME
+                warning(ME.identifier,'Error in computeIMDSeasonalAnomalies: %s', ME.message);
+                % Return empty table on error
+                pr_seasonal_anom = table('Size', [0, 4], ...
+                    'VariableTypes', {'datetime', 'double', 'string', 'double'}, ...
+                    'VariableNames', {'Date', 'Year', 'Season', 'Anomaly'});
+            end
+        end
+
+
+
+
+
+        function plotOnDynamicAxes(app, checkedTexts)
+            if isempty(app.DynamicAxes) || ~isvalid(app.DynamicAxes)
+                return;
+            end
+
+            % Clear previous plots (both y sides; the right side holds the
+            % in-situ depth to water and is shown only when it is used)
+            if numel(app.DynamicAxes.YAxis) > 1
+                yyaxis(app.DynamicAxes, 'right');
+                cla(app.DynamicAxes);
+                ylabel(app.DynamicAxes, '');
+                app.DynamicAxes.YAxis(2).Visible = 'off';
+                yyaxis(app.DynamicAxes, 'left');
+            end
+            cla(app.DynamicAxes);
+            hold(app.DynamicAxes, 'on');
+
+            colors = lines(3); % Get different colors for each dataset
+            plotType = app.PlotTypeDropDown.Value;
+
+            hasPlots = false;
+
+            % Plot CGWB data
+            if any(strcmp(checkedTexts, 'CGWB'))
+                hasPlots = plotCGWBData(app, plotType) || hasPlots;
+            end
+
+            % Plot GRACE data
+            if any(strcmp(checkedTexts, 'GRACE'))
+                hasPlots = plotGRACEData(app, plotType) || hasPlots;
+            end
+
+            % Plot Precipitation data
+            if any(strcmp(checkedTexts, 'Precipitation'))
+                hasPlots = plotPrecipitationData(app, plotType) || hasPlots;
+            end
+
+            hold(app.DynamicAxes, 'off');
+
+            % Add legend only if we have plots
+            if hasPlots
+                legend(app.DynamicAxes, 'show', 'Location', 'best');
+            else
+                legend(app.DynamicAxes, 'off');
+            end
+        end
+
+        function loadCGWBWells(app, excelFile, basinPolygon)
+            % CGWB wells: columns POMRB_yyyy (Jan), PREMON_yyyy (May),
+            % MONSOON_yyyy (Aug), POMKH_yyyy (Nov) hold depth to water
+            % level in m below ground. In-situ GWSA (mm):
+            %   GWSA = -Sy * (d - mean d over 2004-2009) * 1000
+            % so a falling water table (larger depth) gives a storage loss.
+            if strlength(string(excelFile)) == 0 || ~isfile(excelFile)
+                error('TWS:CGWBMissing', 'CGWB well file not found (expected CGWB\OB_Wells_Godavari.xlsx).');
+            end
+            T = readtable(excelFile, 'VariableNamingRule', 'preserve');
+            names = T.Properties.VariableNames;
+            seasonKeys = {'POMRB', 'PREMON', 'MONSOON', 'POMKH'};
+            seasonMonth = [1, 5, 8, 11];
+            cols = []; t = datetime.empty(0, 1);
+            for i = 1:numel(names)
+                tok = regexp(names{i}, '^(POMRB|PREMON|MONSOON|POMKH)[_\s-]*(\d{4})$', 'tokens', 'once', 'ignorecase');
+                if ~isempty(tok)
+                    k = find(strcmpi(seasonKeys, tok{1}), 1);
+                    cols(end+1) = i; %#ok<AGROW>
+                    t(end+1, 1) = datetime(str2double(tok{2}), seasonMonth(k), 1); %#ok<AGROW>
+                end
+            end
+            if isempty(cols)
+                error('TWS:CGWBColumns', 'No POMRB/PREMON/MONSOON/POMKH_<year> columns found in %s.', excelFile);
+            end
+            [t, ord] = sort(t);
+            cols = cols(ord);
+            depth = T{:, cols};
+            if iscell(depth)
+                depth = str2double(depth);
+            end
+
+            latCol = find(strcmpi(names, 'LAT') | strcmpi(names, 'LATITUDE'), 1);
+            lonCol = find(strcmpi(names, 'LON') | strcmpi(names, 'LONGITUDE'), 1);
+            wLat = T{:, latCol};
+            wLon = T{:, lonCol};
+            inRegion = true(size(wLat));
+            if ~isempty(basinPolygon)
+                inRegion = inpolygon(wLon, wLat, basinPolygon(:,1), basinPolygon(:,2));
+            end
+            if ~any(inRegion)
+                app.LoadWarnings{end+1} = 'CGWB wells: none of the wells fall inside the selected region';
+            end
+
+            syCol = find(strcmpi(names, 'Sy') | strcmpi(names, 'Specific_Yield') | strcmpi(names, 'SpecificYield'), 1);
+            Sy = repmat(app.CGWBSpecificYield, height(T), 1);
+            if ~isempty(syCol)
+                syVals = double(T{:, syCol});
+                Sy(~isnan(syVals)) = syVals(~isnan(syVals));
+            end
+
+            baseIdx = year(t) >= 2004 & year(t) <= 2009;
+            dRef = mean(depth(:, baseIdx), 2, 'omitnan');
+            gwsa = -1000 * Sy .* (depth - dRef);
+
+            app.CGWBData = T(inRegion, :);
+            app.CGWBAnomalies = gwsa(inRegion, :);
+            app.CGWBAvg = mean(app.CGWBAnomalies, 1, 'omitnan');
+            app.CGWBLat = wLat(inRegion);
+            app.CGWBLon = wLon(inRegion);
+            app.CGWBTime = t;
+            app.CGWBDepthMean = mean(depth(inRegion, :), 1, 'omitnan');
+        end
+
+        function polygon = cleanPolygon(~, polygon)
+            % Keeps the NaN rows that separate the parts of a multipart
+            % polygon (islands, enclaves) and drops only leading,
+            % trailing and repeated NaN rows.
+            isSep = any(isnan(polygon), 2);
+            polygon(isSep, :) = NaN;
+            keep = true(size(isSep));
+            keep(2:end) = ~(isSep(2:end) & isSep(1:end-1));
+            polygon = polygon(keep, :);
+            while ~isempty(polygon) && any(isnan(polygon(1, :)))
+                polygon(1, :) = [];
+            end
+            while ~isempty(polygon) && any(isnan(polygon(end, :)))
+                polygon(end, :) = [];
+            end
+        end
+
+        function success = plotCGWBData(app, plotType)
+            success = false;
+            try
+                if isempty(app.CGWBAnomalies)
+                    uialert(app.UIFigure, ...
+                        sprintf('No CGWB well data inside %s. Load data first, or check the well file.', app.SelectedRegionName), ...
+                        'CGWB', 'Icon', 'info');
+                    return;
+                end
+                switch plotType
+                    case 'Temporal'
+                        % Values = Absolute: in-situ mean depth to water (m bgl,
+                        % right axis, reversed). Anomaly: CGWB GWSA (mm) as the
+                        % deviation from the long-term (or seasonal) mean, with
+                        % positive and negative anomalies marked.
+                        [mode, ~] = app.displayMode();
+                        cc = [0.62, 0.482, 0.71];
+                        tt = app.CGWBTime(:);
+                        if strcmp(mode, 'none')
+                            yyaxis(app.DynamicAxes, 'right');
+                            plot(app.DynamicAxes, tt, app.CGWBDepthMean(:), '-s', 'Color', cc, 'MarkerSize', 4, ...
+                                'LineWidth', 1.2, 'DisplayName', sprintf('CGWB depth to water, in situ (%d wells)', size(app.CGWBAnomalies, 1)));
+                            ylabel(app.DynamicAxes, 'Depth to water (m bgl)');
+                            app.DynamicAxes.YAxis(2).Direction = 'reverse';
+                            app.DynamicAxes.YAxis(2).Visible = 'on';
+                            yyaxis(app.DynamicAxes, 'left');
+                            ylabel(app.DynamicAxes, 'GWSA (mm)');
+                        else
+                            gwa = app.anomalyByTime(app.CGWBAvg(:)', tt);
+                            gwa = gwa(:);
+                            plot(app.DynamicAxes, tt, gwa, '-', 'Color', cc, 'LineWidth', 1.5, 'DisplayName', 'GWSA CGWB (anomaly)');
+                            pos = gwa >= 0;
+                            neg = gwa < 0;
+                            scatter(app.DynamicAxes, tt(pos), gwa(pos), 28, [0.17 0.45 0.80], 'filled', 'DisplayName', 'Positive anomaly');
+                            scatter(app.DynamicAxes, tt(neg), gwa(neg), 28, [0.84 0.19 0.15], 'filled', 'DisplayName', 'Negative anomaly');
+                            yline(app.DynamicAxes, 0, 'k:', 'HandleVisibility', 'off');
+                            ylabel(app.DynamicAxes, 'GWSA anomaly (mm)');
+                        end
+                        success = true;
+                    case 'Spatial'
+                        % Trend per well in mm/yr (time in years)
+                        tYears = years(app.CGWBTime(:) - min(app.CGWBTime));
+                        numPoints = size(app.CGWBAnomalies, 1);
+                        trendValues = NaN(numPoints, 1);
+                        for i = 1:numPoints
+                            y = app.CGWBAnomalies(i, :)';
+                            validIdx = ~isnan(y);
+                            if sum(validIdx) > 2
+                                pfit = polyfit(tYears(validIdx), y(validIdx), 1);
+                                trendValues(i) = pfit(1);
+                            end
+                        end
+
+                        scatter(app.DynamicAxes, app.CGWBLon, app.CGWBLat, 40, trendValues, ...
+                            'filled', 'MarkerEdgeColor', 'k', 'LineWidth', 0.5);
+                        redBlueMap = [linspace(1,0,64)' zeros(64,1) linspace(0,1,64)'];
+                        colormap(app.DynamicAxes, redBlueMap);
+                        c = colorbar(app.DynamicAxes, 'southoutside');
+                        c.Label.String = 'GWSA CGWB trend (mm/yr)';
+                        maxAbs = max(abs(trendValues), [], 'omitnan');
+                        if ~isempty(maxAbs) && maxAbs > 0
+                            clim(app.DynamicAxes, [-maxAbs, maxAbs]);
+                        end
+
+                        basinPolygon = app.SelectedRegionPolygon;
+                        hold(app.DynamicAxes, 'on');
+                        if ~isempty(basinPolygon)
+                            plot(app.DynamicAxes, basinPolygon(:,1), basinPolygon(:,2), ...
+                                'k-', 'LineWidth', 2, 'DisplayName', app.SelectedRegionName);
+                        end
+                        hold(app.DynamicAxes, 'off');
+
+                        xlabel(app.DynamicAxes, 'Longitude');
+                        ylabel(app.DynamicAxes, 'Latitude');
+                        title(app.DynamicAxes, 'CGWB GWSA trends');
+                        grid(app.DynamicAxes, 'on');
+                        axis(app.DynamicAxes, 'equal');
+                        axis(app.DynamicAxes, 'tight');
+                        success = true;
+                end
+            catch ME
+                warning(ME.identifier, 'Failed to plot CGWB data: %s', ME.message);
+            end
+        end
+
+        function success = plotGRACEData(app, plotType)
+            % GRACE-derived GWSA, Eq. (3): GWSA = TWSA - SMSA - SWEA - SWSA.
+            % TWSA comes from the product chosen in "GWSA from" (JPL, CSR,
+            % GSFC or their mean). SM, SWE and surface-water storage come
+            % from GLDAS NOAH 2.1, regridded to the GRACE points. Anomalies
+            % are relative to 2004-2009, as in the manuscript.
+            success = false;
+            try
+                if isempty(app.GLDAS_SMData)
+                    uialert(app.UIFigure, ['GRACE-derived GWSA needs the GLDAS NOAH 2.1 storage components. ' ...
+                        'Load data first and check the load report for missing files.'], ...
+                        'GWSA not available', 'Icon', 'warning');
+                    return;
+                end
+                [tw, tT, tLat, tLon, srcName] = app.selectedTWSA();
+                gT = dateshift(app.GLDAS_SMTime(:), 'start', 'month');
+                t0 = max(min(tT), min(gT));
+                t1 = min(max(tT), max(gT));
+                if t1 < t0
+                    error('TWS:noOverlap', 'GRACE (%s) and GLDAS do not overlap in time.', srcName);
+                end
+                common_time = (t0:calmonths(1):t1)';
+                twsa = app.alignToMonths(tw, tT, common_time);
+                storage = app.GLDAS_SMData + app.GLDAS_SWEData + app.GLDAS_SWSData;
+                storage = app.alignToMonths(storage, gT, common_time);
+                storage = app.regridToTargetGrid(storage, app.GLDAS_SMLat, app.GLDAS_SMLon, tLat, tLon);
+                GWSA = app.anomalyFromBaseline(twsa, common_time) - app.anomalyFromBaseline(storage, common_time);
+                app.LastGWSA = struct('time', common_time, 'basin', app.weightedBasinMean(GWSA, tLat), 'source', srcName);
+
+                switch plotType
+                    case 'Temporal'
+                        gw = app.LastGWSA.basin;
+                        [mode, ~] = app.displayMode();
+                        if ~strcmp(mode, 'none')
+                            gw = app.anomalyByTime(gw, common_time);
+                        end
+                        % Months of the CGWB campaigns (Jan, May, Aug, Nov)
+                        selIdx = ismember(month(common_time), [1, 5, 8, 11]);
+                        plot(app.DynamicAxes, common_time(selIdx), gw(selIdx), ...
+                            'Color', 'black', 'DisplayName', sprintf('GWSA GRACE (%s)', srcName), ...
+                            'LineWidth', 1.5, 'LineStyle', '--');
+                        success = true;
+
+                    case 'Spatial'
+                        tYears = years(common_time - common_time(1));
+                        nPoints = size(GWSA, 1);
+                        trend = NaN(nPoints, 1);
+                        for pnt = 1:nPoints
+                            y = GWSA(pnt, :)';
+                            validIdx = ~isnan(y);
+                            if sum(validIdx) >= 3
+                                coeffs = polyfit(tYears(validIdx), y(validIdx), 1);
+                                trend(pnt) = coeffs(1);
+                            end
+                        end
+                        plotSpatialBasinMapDynamic(app, tLon, tLat, trend, ...
+                            app.SelectedRegionPolygon, sprintf('GWSA GRACE (%s) trend', srcName), 'GWSA trend (mm/yr)');
+                        success = true;
+                end
+            catch ME
+                uialert(app.UIFigure, sprintf('GRACE GWSA could not be computed: %s', ME.message), ...
+                    'GWSA', 'Icon', 'warning');
+            end
+        end
+
+        function success = plotPrecipitationData(app, plotType)
+            success = false;
+            try
+                switch plotType
+                    case 'Temporal'
+
+                        IMD_masked= app.IMDData;
+                        latIMD= app.IMDLat;
+                        lonIMD = app.IMDLon;
+
+                        pr_seasonal_anom = computeIMDSeasonalAnomalies(app, IMD_masked, app.IMD_datetime);
+
+                        % Make sure the target axes is active
+                        axes(app.DynamicAxes);
+                        hold(app.DynamicAxes, 'on');
+
+                        xVals = pr_seasonal_anom.Date;
+                        yVals = pr_seasonal_anom.Anomaly;
+
+                        % Plot bars with different colors for positive and negative anomalies
+                        for i = 1:length(xVals)
+                            if yVals(i) >= 0
+                                bar(app.DynamicAxes, xVals(i), yVals(i), ...
+                                    'FaceColor', [0.627, 0.80, 0.91], 'EdgeColor', 'none', 'BarWidth', 75);
+                            else
+                                bar(app.DynamicAxes, xVals(i), yVals(i), ...
+                                    'FaceColor', [0.949, 0.733, 0.733], 'EdgeColor', 'none', 'BarWidth', 75);
+                            end
+                        end
+
+                        % Add zero reference line
+                        yline(app.DynamicAxes, 0, 'k--', 'LineWidth', 1);
+
+                        % Format axes for datetime
+                        datetick(app.DynamicAxes, 'x', 'mmm-yyyy', 'keeplimits');
+                        set(app.DynamicAxes, 'XTickLabelRotation', 45);
+                        grid(app.DynamicAxes, 'on');
+
+                        % Create legend manually
+                        hPos = bar(app.DynamicAxes, NaT, 0, 'FaceColor', [0.627, 0.80, 0.91], 'EdgeColor', 'none', 'Visible', 'off');
+                        hNeg = bar(app.DynamicAxes, NaT, 0, 'FaceColor', [0.949, 0.733, 0.733], 'EdgeColor', 'none', 'Visible', 'off');
+                        legend(app.DynamicAxes, [hPos, hNeg], {'Positive', 'Negative'}, 'Location', 'best');
+
+                        hold(app.DynamicAxes, 'off');
+                        success = true;
+
+                    case 'Spatial'
+                        uialert(app.UIFigure, 'Please use other precipitation option', "Invalid Selection", "Icon", "error");
+                end
+            catch ME
+                warning(ME.identifier,'Failed to plot Precipitation data: %s', ME.message);
+            end
+        end
+
+        function readAndPlotSensitivityAnalysis(app, analysisType, methodType)
+            % Read Excel file and create tornado plot for sensitivity analysis
+            % based on the analysis type and method type
+
+            try
+                selectedBasin = app.SelectedRegionName;
+                % Determine the file path based on analysis type and method type
+                if strcmpi(methodType, 'RF')
+                    method_str = 'RF';
+                elseif strcmpi(methodType, 'ANN') || strcmpi(methodType, 'ann')
+                    method_str = 'ANN';
+                else
+                    method_str = upper(methodType);
+                end
+
+                % Construct filename based on analysis type and method
+                if strcmp(analysisType, 'basin_average')
+                    plotTitle = sprintf('Sensitivity Analysis - Basin Average (%s)', method_str);
+                    plotType = 'basin_average';
+                else
+                    plotTitle = sprintf('Sensitivity Analysis - All Points (%s)', method_str);
+                    plotType = 'all_points';
+                end
+                % Writer: Feature_Importance_<type>_<method>_<GRACE>_<forcing>_<region>.xlsx
+                % Older runs: Feature_Importance_<type>_<method>_<region>.xlsx
+                hits = dir(sprintf('Feature_Importance_%s_%s_*_%s.xlsx', analysisType, method_str, selectedBasin));
+                if isempty(hits)
+                    hits = dir(sprintf('Feature_Importance_%s_%s_%s.xlsx', analysisType, method_str, selectedBasin));
+                end
+                if isempty(hits)
+                    filename = sprintf('Feature_Importance_%s_%s_*_%s.xlsx', analysisType, method_str, selectedBasin);
+                else
+                    [~, newest] = max([hits.datenum]);
+                    filename = fullfile(hits(newest).folder, hits(newest).name);
+                    fprintf('Reading feature importance from %s\n', filename);
+                end
+
+                % Check if file exists
+                if ~isfile(filename)
+                    error('Sensitivity analysis file not found: %s', filename);
+                end
+
+                % Read the Feature_Importance sheet from Excel file
+                % =================================================
+                % First, get the sheet names to check if 'Feature_Importance' exists
+                [~, sheetNames] = xlsfinfo(filename);
+
+                if ~any(strcmp(sheetNames, 'Feature_Importance'))
+                    error('Feature_Importance sheet not found in file: %s', filename);
+                end
+
+                % Read the Feature_Importance sheet
+                % Use detectImportOptions to better handle the data structure
+                opts = detectImportOptions(filename, 'Sheet', 'Feature_Importance');
+
+                % Read the table from the Feature_Importance sheet
+                data = readtable(filename, opts);
+
+                % Display the column names for debugging
+                fprintf('Available columns in Feature_Importance sheet:\n');
+                disp(data.Properties.VariableNames);
+
+                % Check if we have the expected columns
+                if ~any(strcmp(data.Properties.VariableNames, 'Point')) || ...
+                        ~any(strcmp(data.Properties.VariableNames, 'Expected_Value'))
+                    warning('Expected columns not found. Using first column as Point names.');
+                end
+                % =================================================
+
+                % Process the data based on analysis type
+                if strcmp(plotType, 'basin_average')
+                    % For basin_average: Filter out Overall_Average and get basin data
+                    if any(strcmp(data.Properties.VariableNames, 'Point'))
+                        % Find Basin_Average row
+                        basinRowIdx = strcmp(data.Point, 'Basin_Average');
+                        overallRowIdx = strcmp(data.Point, 'Overall_Average');
+
+                        if any(basinRowIdx)
+                            % Extract Basin_Average data
+                            pointNames = {'Basin_Average'};
+                            featureData = data{basinRowIdx, 2:end-1}; % Exclude Point and Expected_Value
+                            expectedValue = data{basinRowIdx, 'Expected_Value'};
+
+                            % Get feature names (exclude Point and Expected_Value)
+                            allVars = data.Properties.VariableNames;
+                            featureNames = allVars(2:end-1); % Exclude first (Point) and last (Expected_Value)
+                        else
+                            error('Basin_Average row not found in Feature_Importance sheet');
+                        end
+                    else
+                        % Fallback: use first row as basin data
+                        pointNames = {'Basin_Average'};
+                        featureData = data{1, 1:end-1}; % First row, all columns except last
+                        expectedValue = data{1, end}; % Last column is Expected_Value
+                        featureNames = data.Properties.VariableNames(1:end-1);
+                    end
+
+                else
+                    % For all_points: Filter out Overall_Average
+                    if any(strcmp(data.Properties.VariableNames, 'Point'))
+                        % Filter out Overall_Average
+                        validRows = ~strcmp(data.Point, 'Overall_Average');
+                        pointNames = data.Point(validRows);
+
+                        % Extract feature data (all columns except Point and Expected_Value)
+                        featureColumns = ~strcmp(data.Properties.VariableNames, 'Point') & ...
+                            ~strcmp(data.Properties.VariableNames, 'Expected_Value');
+                        featureData = data{validRows, featureColumns};
+
+                        % Get expected values
+                        expectedValues = data{validRows, 'Expected_Value'};
+
+                        % Get feature names
+                        allVars = data.Properties.VariableNames;
+                        featureNames = allVars(featureColumns);
+                    else
+                        % Fallback: use all rows except last (Overall_Average)
+                        % and last column is Expected_Value
+                        validRows = 1:height(data)-1; % Exclude last row (Overall_Average)
+                        pointNames = arrayfun(@(x) sprintf('Point_%d', x), 1:length(validRows), 'UniformOutput', false)';
+                        featureData = data{validRows, 1:end-1}; % All columns except last
+                        expectedValues = data{validRows, end}; % Last column
+                        featureNames = data.Properties.VariableNames(1:end-1);
+                    end
+                end
+
+                % Ensure featureData is numeric
+                if ~isnumeric(featureData)
+                    featureData = table2array(featureData);
+                end
+
+                % Display data summary for debugging
+                fprintf('\nData Summary for %s analysis:\n', plotType);
+                fprintf('Number of points: %d\n', length(pointNames));
+                fprintf('Number of features: %d\n', length(featureNames));
+                fprintf('Feature data size: %d x %d\n', size(featureData, 1), size(featureData, 2));
+                fprintf('First few feature names:\n');
+                disp(featureNames(1:min(5, length(featureNames))));
+
+                % Store data in app for plotting
+                app.SensitivityData = struct();
+                app.SensitivityData.pointNames = pointNames;
+                app.SensitivityData.featureData = featureData;
+                app.SensitivityData.featureNames = featureNames;
+                app.SensitivityData.plotTitle = plotTitle;
+                app.SensitivityData.plotType = plotType;
+
+                if strcmp(plotType, 'basin_average')
+                    app.SensitivityData.expectedValue = expectedValue;
+                else
+                    app.SensitivityData.expectedValues = expectedValues;
+                end
+                app.SensitivityData.currentPointIndex = 1;
+                app.SensitivityData.totalPoints = length(pointNames);
+
+                % Create appropriate plot based on analysis type
+                if strcmp(plotType, 'basin_average')
+                    % Create tornado plot directly
+                    createTornadoPlot(app);
+                else
+                    % Create interactive plot with navigation controls
+                    createInteractiveTornadoPlot(app);
+                end
+
+                fprintf('Sensitivity analysis plot created for: %s (%s)\n', analysisType, method_str);
+
+            catch ME
+                errorMsg = sprintf('Error reading sensitivity analysis file: %s', ME.message);
+                uialert(app.UIFigure, errorMsg, 'File Read Error');
+                rethrow(ME);
+            end
+        end
+
+        function createTornadoPlot(app)
+            % Create tornado plot for single point (basin_average case) with enhanced visualization
+
+            try
+                data = app.SensitivityData;
+
+                % Create a new figure
+                fig = figure('Name', data.plotTitle, ...
+                    'NumberTitle', 'off', ...
+                    'Position', [100, 50, 1200, 700]);
+
+                % For single point, use the feature data directly
+                featureValues = data.featureData(1, :); % Single row for basin_average
+
+                % Calculate absolute values for sorting
+                absValues = abs(featureValues);
+
+                % Sort features by absolute value (descending)
+                [sortedAbsValues, sortIdx] = sort(absValues, 'descend');
+                sortedValues = featureValues(sortIdx);
+                sortedFeatureNames = data.featureNames(sortIdx);
+
+                % Clean feature names (remove underscores and capitalize)
+                cleanFeatureNames = cell(size(sortedFeatureNames));
+                for i = 1:length(sortedFeatureNames)
+                    name = sortedFeatureNames{i};
+                    % Replace underscores with spaces
+                    name = strrep(name, '_', ' ');
+                    % Capitalize first letter of each word
+                    nameParts = split(name);
+                    for j = 1:length(nameParts)
+                        if ~isempty(nameParts{j})
+                            nameParts{j} = [upper(nameParts{j}(1)), lower(nameParts{j}(2:end))];
+                        end
+                    end
+                    cleanFeatureNames{i} = strjoin(nameParts);
+                end
+
+                % Create main tornado plot (full figure)
+                ax = axes('Parent', fig, 'Position', [0.15, 0.15, 0.75, 0.75]);
+
+                % Determine how many features to show (top 20 or all if less)
+                if length(sortedValues) > 20
+                    topN = 20;
+                    barhValues = sortedValues(1:topN);
+                    barhFeatures = cleanFeatureNames(1:topN);
+                    y = 1:topN;
+                else
+                    barhValues = sortedValues;
+                    barhFeatures = cleanFeatureNames;
+                    topN = length(sortedValues);
+                    y = 1:topN;
+                end
+
+                % Create gradient colors from deep to light (blue gradient)
+                colors = zeros(length(barhValues), 3);
+
+                % Calculate normalized importance (0 to 1)
+                if max(sortedAbsValues) > 0
+                    normValues = sortedAbsValues(1:topN) / max(sortedAbsValues(1:topN));
+                else
+                    normValues = ones(1, topN);
+                end
+
+                % Create blue gradient (darker for higher importance)
+                for i = 1:length(barhValues)
+                    if barhValues(i) >= 0
+                        % Blue gradient: darker blue for higher importance
+                        intensity = 0.2 + 0.6 * normValues(i);  % 0.2 to 0.8
+                        colors(i, :) = [0, 0.4 * intensity, intensity];
+                    else
+                        % For negative values
+                        colors(i, :) = [0.8, 0.2, 0.2];
+                    end
+                end
+
+                % Create horizontal bars (SHAP-style, positive only)
+                positiveIdx = barhValues > 0;
+                if any(positiveIdx)
+                    posY = y(positiveIdx);
+                    posValues = barhValues(positiveIdx);
+                    posColors = colors(positiveIdx, :);
+                    posFeatures = barhFeatures(positiveIdx);
+
+                    h = barh(ax, posY, posValues);
+                    h.FaceColor = 'flat';
+                    h.CData = posColors;
+                    h.EdgeColor = [0.2, 0.2, 0.4];
+                    h.LineWidth = 0.8;
+
+                    % Update y labels for positive features only
+                    set(ax, 'YTick', posY, 'YTickLabel', posFeatures);
+                else
+                    h = barh(ax, y, barhValues);
+                    h.FaceColor = 'flat';
+                    h.CData = colors;
+                    h.EdgeColor = [0.2, 0.2, 0.4];
+                    h.LineWidth = 0.8;
+
+                    set(ax, 'YTick', y, 'YTickLabel', barhFeatures);
+                end
+
+                ylabel(ax, 'Features', 'FontSize', 11, 'FontWeight', 'bold');
+                xlabel(ax, 'Feature Importance Value', 'FontSize', 11, 'FontWeight', 'bold');
+                % title(ax, sprintf('Tornado Plot - %s', data.pointNames{1}), ...
+                %     'FontSize', 12, 'FontWeight', 'bold');
+
+                % Set Y-axis properties
+                set(ax, 'YDir', 'reverse'); % Highest values at top
+                set(ax, 'FontSize', 10);
+                grid(ax, 'on');
+                grid(ax, 'minor');
+
+                % Set x-axis to start at 0 (no negative part)
+                xlim(ax, [0, max(barhValues) * 1.15]);
+
+                % Add value labels
+                for i = 1:length(posY)
+                    value = posValues(i);
+                    textPos = value + max(posValues) * 0.005;
+                    text(ax, textPos, posY(i), sprintf('%.4f', value), ...
+                        'FontSize', 9, ...
+                        'VerticalAlignment', 'middle', ...
+                        'HorizontalAlignment', 'left', ...
+                        'BackgroundColor', [1, 1, 1, 0.7], ...
+                        'EdgeColor', 'none', ...
+                        'Margin', 1, ...
+                        'FontWeight', 'bold');
+                end
+
+                % Beautify the axes
+                ax.Box = 'on';
+                ax.LineWidth = 1.5;
+                ax.TickLength = [0.01, 0.01];
+                ax.XGrid = 'on';
+                ax.GridAlpha = 0.3;
+                ax.GridLineStyle = '--';
+
+                % % Add color bar
+                % if any(positiveIdx)
+                %     colormap(ax, winter(256));
+                %     c = colorbar(ax, 'Location', 'eastoutside');
+                %     c.Label.String = 'Relative Importance';
+                %     c.Label.FontSize = 10;
+                %     c.Label.FontWeight = 'bold';
+                %     c.Ticks = [0, 0.25, 0.5, 0.75, 1];
+                %     c.TickLabels = {'Low', '', 'Medium', '', 'High'};
+                % end
+
+                % % Add statistics panel on the right
+                % statsPanel = uipanel('Parent', fig, ...
+                %     'Title', 'Statistics', ...
+                %     'Position', [0.75, 0.15, 0.22, 0.75], ...
+                %     'FontSize', 11, ...
+                %     'FontWeight', 'bold', ...
+                %     'BackgroundColor', [0.95, 0.95, 0.95]);
+                %
+                % % Prepare statistics text
+                % statsText = {
+                %     sprintf('Point: %s', data.pointNames{1});
+                %     sprintf('Expected Value: %.4f', data.expectedValue);
+                %     sprintf('Total Features: %d', length(data.featureNames));
+                %     '';
+                %     'Most Important Feature:';
+                %     sprintf('  %s: %.4f', cleanFeatureNames{1}, sortedValues(1));
+                %     '';
+                %     'Top 5 Features:';
+                %     sprintf('  1. %s: %.4f', cleanFeatureNames{1}, sortedValues(1));
+                %     sprintf('  2. %s: %.4f', cleanFeatureNames{2}, sortedValues(2));
+                %     sprintf('  3. %s: %.4f', cleanFeatureNames{3}, sortedValues(3));
+                %     sprintf('  4. %s: %.4f', cleanFeatureNames{4}, sortedValues(4));
+                %     sprintf('  5. %s: %.4f', cleanFeatureNames{5}, sortedValues(5));
+                %     '';
+                %     'Summary Statistics:';
+                %     sprintf('  Average: %.4f', mean(featureValues));
+                %     sprintf('  Maximum: %.4f', max(featureValues));
+                %     sprintf('  Minimum: %.4f', min(featureValues));
+                %     sprintf('  Std Dev: %.4f', std(featureValues));
+                % };
+                %
+                % uicontrol('Parent', statsPanel, ...
+                %     'Style', 'text', ...
+                %     'String', statsText, ...
+                %     'Position', [10, 10, 200, 500], ...
+                %     'FontSize', 9, ...
+                %     'HorizontalAlignment', 'left', ...
+                %     'BackgroundColor', [0.95, 0.95, 0.95]);
+                %
+                % Add main title
+                annotation(fig, 'textbox', [0.05, 0.88, 0.9, 0.1], ...
+                    'String', data.plotTitle, ...
+                    'FontSize', 14, ...
+                    'FontWeight', 'bold', ...
+                    'HorizontalAlignment', 'center', ...
+                    'VerticalAlignment', 'middle', ...
+                    'EdgeColor', 'none', ...
+                    'BackgroundColor', 'none');
+
+                % Display in command window
+                fprintf('\n=== Basin Average Sensitivity Analysis ===\n');
+                fprintf('Point: %s\n', data.pointNames{1});
+                fprintf('Expected Value: %.4f\n', data.expectedValue);
+                fprintf('Top 5 Features:\n');
+                for i = 1:min(5, topN)
+                    fprintf('  %d. %s: %.4f\n', i, barhFeatures{i}, barhValues(i));
+                end
+
+            catch ME
+                errorMsg = sprintf('Error creating tornado plot: %s', ME.message);
+                uialert(app.UIFigure, errorMsg, 'Plot Error');
+                rethrow(ME);
+            end
+        end
+
+        function createInteractiveTornadoPlot(app)
+            % Create tornado plot with navigation buttons for all_points case
+
+            try
+                data = app.SensitivityData;
+
+                % Create a new figure with navigation buttons
+                fig = figure('Name', data.plotTitle, ...
+                    'NumberTitle', 'off', ...
+                    'Position', [100, 50, 1400, 800]); % Larger figure
+
+                % Create axes first (this is the main plot area)
+                ax = axes('Parent', fig, 'Position', [0.12, 0.25, 0.75, 0.65]);
+
+                % Create navigation panel at the bottom
+                navPanel = uipanel('Parent', fig, ...
+                    'Title', 'Point Navigation', ...
+                    'Position', [0.05, 0.02, 0.9, 0.15], ...
+                    'FontSize', 11, ...
+                    'FontWeight', 'bold', ...
+                    'BackgroundColor', [0.95, 0.95, 0.95], ...
+                    'BorderType', 'etchedin');
+
+                % Create navigation controls with better layout
+                prevBtn = uicontrol('Parent', navPanel, ...
+                    'Style', 'pushbutton', ...
+                    'String', '⏪ Previous', ...
+                    'Position', [20, 45, 100, 30], ...
+                    'FontSize', 10, ...
+                    'FontWeight', 'bold', ...
+                    'BackgroundColor', [0.3, 0.6, 0.9], ...
+                    'ForegroundColor', 'white');
+
+                % Point number edit field with label
+                uicontrol('Parent', navPanel, ...
+                    'Style', 'text', ...
+                    'String', 'Point Number:', ...
+                    'Position', [120, 45, 100, 25], ...
+                    'FontSize', 10, ...
+                    'FontWeight', 'bold', ...
+                    'HorizontalAlignment', 'right', ...
+                    'BackgroundColor', [0.95, 0.95, 0.95]);
+
+                pointEdit = uicontrol('Parent', navPanel, ...
+                    'Style', 'edit', ...
+                    'String', '1', ...
+                    'Position', [235, 45, 60, 25], ...
+                    'FontSize', 10, ...
+                    'FontWeight', 'bold', ...
+                    'HorizontalAlignment', 'center', ...
+                    'BackgroundColor', 'white');
+
+                uicontrol('Parent', navPanel, ...
+                    'Style', 'text', ...
+                    'String', sprintf('of %d', data.totalPoints), ...
+                    'Position', [300, 45, 60, 25], ...
+                    'FontSize', 10, ...
+                    'FontWeight', 'bold', ...
+                    'HorizontalAlignment', 'left', ...
+                    'BackgroundColor', [0.95, 0.95, 0.95]);
+
+                % Dropdown for point selection
+                uicontrol('Parent', navPanel, ...
+                    'Style', 'text', ...
+                    'String', 'Select Point:', ...
+                    'Position', [350, 45, 100, 25], ...
+                    'FontSize', 10, ...
+                    'FontWeight', 'bold', ...
+                    'HorizontalAlignment', 'right', ...
+                    'BackgroundColor', [0.95, 0.95, 0.95]);
+
+                pointDropdown = uicontrol('Parent', navPanel, ...
+                    'Style', 'popupmenu', ...
+                    'String', data.pointNames, ...
+                    'Position', [465, 45, 200, 25], ...
+                    'FontSize', 9, ...
+                    'BackgroundColor', 'white');
+
+                nextBtn = uicontrol('Parent', navPanel, ...
+                    'Style', 'pushbutton', ...
+                    'String', 'Next ⏩', ...
+                    'Position', [680, 45, 100, 30], ...
+                    'FontSize', 10, ...
+                    'FontWeight', 'bold', ...
+                    'BackgroundColor', [0.3, 0.6, 0.9], ...
+                    'ForegroundColor', 'white');
+
+                % Point info display (current point and expected value)
+                pointInfo = uicontrol('Parent', navPanel, ...
+                    'Style', 'text', ...
+                    'String', sprintf('Point 1/%d', data.totalPoints), ...
+                    'Position', [800, 45, 350, 25], ...
+                    'FontSize', 10, ...
+                    'FontWeight', 'bold', ...
+                    'HorizontalAlignment', 'left', ...
+                    'BackgroundColor', [0.95, 0.95, 0.95]);
+
+                % Instructions label
+                uicontrol('Parent', navPanel, ...
+                    'Style', 'text', ...
+                    'String', 'Use buttons, dropdown, or type point number to navigate', ...
+                    'Position', [20, 75, 600, 20], ...
+                    'FontSize', 9, ...%'FontStyle', 'italic', ...
+                    'ForegroundColor', [0.4, 0.4, 0.4], ...
+                    'HorizontalAlignment', 'left', ...
+                    'BackgroundColor', [0.95, 0.95, 0.95]);
+
+                % Store all handles in app structure
+                app.SensitivityNavHandles = struct();
+                app.SensitivityNavHandles.figure = fig;
+                app.SensitivityNavHandles.axes = ax;
+                app.SensitivityNavHandles.prevBtn = prevBtn;
+                app.SensitivityNavHandles.nextBtn = nextBtn;
+                app.SensitivityNavHandles.pointEdit = pointEdit;
+                app.SensitivityNavHandles.pointDropdown = pointDropdown;
+                app.SensitivityNavHandles.pointInfo = pointInfo;
+                app.SensitivityNavHandles.expectedText = pointInfo; % For backward compatibility
+
+                % Set callbacks with direct function definitions
+                set(prevBtn, 'Callback', @(src, event) navigatePointCallback(app, -1));
+                set(nextBtn, 'Callback', @(src, event) navigatePointCallback(app, 1));
+                set(pointEdit, 'Callback', @(src, event) selectPointFromNumberCallback(app, src));
+                set(pointDropdown, 'Callback', @(src, event) selectPointFromDropdownCallback(app, src));
+
+                % Plot initial point (first point)
+                updatePointPlot(app, 1);
+
+                % Add a title to the figure
+                annotation(fig, 'textbox', [0.05, 0.88, 0.9, 0.1], ...
+                    'String', data.plotTitle, ...
+                    'FontSize', 14, ...
+                    'FontWeight', 'bold', ...
+                    'HorizontalAlignment', 'center', ...
+                    'VerticalAlignment', 'middle', ...
+                    'EdgeColor', 'none', ...
+                    'BackgroundColor', 'none');
+
+            catch ME
+                errorMsg = sprintf('Error creating interactive plot: %s', ME.message);
+                uialert(app.UIFigure, errorMsg, 'Plot Error');
+                rethrow(ME);
+            end
+        end
+
+        function navigatePointCallback(app, direction)
+            % Navigate to next/previous point
+            try
+                % Get current point index from the edit field
+                currentIndex = str2double(app.SensitivityNavHandles.pointEdit.String);
+                if isnan(currentIndex)
+                    currentIndex = 1;
+                end
+
+                % Calculate new index
+                newIndex = currentIndex + direction;
+
+                % Get total points
+                data = app.SensitivityData;
+
+                % Check bounds and wrap around
+                if newIndex < 1
+                    newIndex = data.totalPoints;  % Wrap to last point
+                elseif newIndex > data.totalPoints
+                    newIndex = 1;  % Wrap to first point
+                end
+
+                % Update current point index in app
+                app.SensitivityData.currentPointIndex = newIndex;
+
+                % Update navigation controls
+                app.SensitivityNavHandles.pointDropdown.Value = newIndex;
+                app.SensitivityNavHandles.pointEdit.String = num2str(newIndex);
+
+                % Update plot
+                updatePointPlot(app, newIndex);
+
+            catch ME
+                errorMsg = sprintf('Error navigating to point: %s', ME.message);
+                uialert(app.UIFigure, errorMsg, 'Navigation Error');
+            end
+        end
+
+        function selectPointFromDropdownCallback(app, src)
+            % Select point from dropdown
+            try
+                newIndex = src.Value;
+
+                % Get total points from app data
+                data = app.SensitivityData;
+
+                if newIndex >= 1 && newIndex <= data.totalPoints
+                    % Update current point index in app
+                    app.SensitivityData.currentPointIndex = newIndex;
+
+                    % Update navigation controls
+                    app.SensitivityNavHandles.pointEdit.String = num2str(newIndex);
+
+                    % Update plot
+                    updatePointPlot(app, newIndex);
+                end
+
+            catch ME
+                errorMsg = sprintf('Error selecting point from dropdown: %s', ME.message);
+                uialert(app.UIFigure, errorMsg, 'Selection Error');
+            end
+        end
+
+        function selectPointFromNumberCallback(app, src)
+            % Select point from number input
+            try
+                pointNum = str2double(src.String);
+
+                % Get data from app
+                data = app.SensitivityData;
+
+                % Check if valid number
+                if isnan(pointNum)
+                    src.String = num2str(data.currentPointIndex);
+                    return;
+                end
+
+                % Check bounds
+                pointNum = round(pointNum);
+                if pointNum < 1
+                    pointNum = 1;
+                elseif pointNum > data.totalPoints
+                    pointNum = data.totalPoints;
+                end
+
+                src.String = num2str(pointNum);
+
+                % Update current point index in app
+                app.SensitivityData.currentPointIndex = pointNum;
+
+                app.SensitivityNavHandles.pointDropdown.Value = pointNum;
+
+                updatePointPlot(app, pointNum);
+
+            catch ME
+                errorMsg = sprintf('Error selecting point from number: %s', ME.message);
+                uialert(app.UIFigure, errorMsg, 'Selection Error');
+            end
+        end
+
+        function updatePointPlot(app, pointIndex)
+            % Update plot for current point with enhanced visualization
+            try
+                data = app.SensitivityData;
+
+                % Get current point data
+                pointName = data.pointNames{pointIndex};
+                featureValues = data.featureData(pointIndex, :);
+
+                % Get expected value if available
+                if isfield(data, 'expectedValues')
+                    expectedValue = data.expectedValues(pointIndex);
+                elseif isfield(data, 'expectedValue')
+                    expectedValue = data.expectedValue;
+                else
+                    expectedValue = NaN;
+                end
+
+                % Calculate absolute values for sorting
+                absValues = abs(featureValues);
+
+                % Sort features by absolute value (descending)
+                [sortedAbsValues, sortIdx] = sort(absValues, 'descend');
+                sortedValues = featureValues(sortIdx);
+                sortedFeatureNames = data.featureNames(sortIdx);
+
+                % Clean feature names (remove underscores and capitalize)
+                cleanFeatureNames = cell(size(sortedFeatureNames));
+                for i = 1:length(sortedFeatureNames)
+                    name = sortedFeatureNames{i};
+                    % Replace underscores with spaces
+                    name = strrep(name, '_', ' ');
+                    % Capitalize first letter of each word
+                    nameParts = split(name);
+                    for j = 1:length(nameParts)
+                        if ~isempty(nameParts{j})
+                            nameParts{j} = [upper(nameParts{j}(1)), lower(nameParts{j}(2:end))];
+                        end
+                    end
+                    cleanFeatureNames{i} = strjoin(nameParts);
+                end
+
+                % Clear and update plot
+                ax = app.SensitivityNavHandles.axes;
+                cla(ax);
+                hold(ax, 'on');
+
+                % Show top 20 features
+                topN = min(20, length(sortedValues));
+                barhValues = sortedValues(1:topN);
+                barhFeatures = cleanFeatureNames(1:topN);
+                y = 1:topN;
+
+                % Create gradient colors from deep to light (blue gradient for positive)
+                % We'll use a gradient from dark blue to light blue based on rank
+                colors = zeros(length(barhValues), 3);
+
+                % Calculate normalized importance (0 to 1)
+                if max(sortedAbsValues) > 0
+                    normValues = sortedAbsValues(1:topN) / max(sortedAbsValues(1:topN));
+                else
+                    normValues = ones(1, topN);
+                end
+
+                % Create blue gradient (darker for higher importance)
+                for i = 1:length(barhValues)
+                    if barhValues(i) >= 0
+                        % Blue gradient: darker blue for higher importance
+                        intensity = 0.2 + 0.6 * normValues(i);  % 0.2 to 0.8
+                        colors(i, :) = [0, 0.4 * intensity, intensity];
+                    else
+                        % For negative values (shouldn't exist in SHAP style, but keep as backup)
+                        colors(i, :) = [0.8, 0.2, 0.2]; % Red as fallback
+                    end
+                end
+
+                % Create horizontal bars (only positive values for SHAP style)
+                % Filter only positive values for SHAP-style tornado plot
+                positiveIdx = barhValues > 0;
+                if any(positiveIdx)
+                    posY = y(positiveIdx);
+                    posValues = barhValues(positiveIdx);
+                    posColors = colors(positiveIdx, :);
+                    posFeatures = barhFeatures(positiveIdx);
+
+                    h = barh(ax, posY, posValues);
+                    h.FaceColor = 'flat';
+                    h.CData = posColors;
+                    h.EdgeColor = [0.2, 0.2, 0.4]; % Dark blue edges
+                    h.LineWidth = 0.8;
+
+                    % Update y labels for positive features only
+                    set(ax, 'YTick', posY, 'YTickLabel', posFeatures);
+                else
+                    % If all values are negative (unlikely in SHAP), plot all
+                    h = barh(ax, y, barhValues);
+                    h.FaceColor = 'flat';
+                    h.CData = colors;
+                    h.EdgeColor = [0.2, 0.2, 0.4];
+                    h.LineWidth = 0.8;
+
+                    set(ax, 'YTick', y, 'YTickLabel', barhFeatures);
+                end
+
+                ylabel(ax, 'Features', 'FontSize', 11, 'FontWeight', 'bold');
+                xlabel(ax, 'Feature Importance Value', 'FontSize', 11, 'FontWeight', 'bold');
+                % title(ax, sprintf('Tornado Plot - %s', pointName), ...
+                %     'FontSize', 12, 'FontWeight', 'bold');
+
+                % Set Y-axis properties
+                set(ax, 'YDir', 'reverse'); % Highest values at top
+                set(ax, 'FontSize', 10);
+                grid(ax, 'on');
+                grid(ax, 'minor');
+
+                % Set x-axis to start at 0 (no negative part)
+                xlim(ax, [0, max(barhValues) * 1.15]);
+
+                % Remove x-axis negative ticks
+                ax.XTick(ax.XTick < 0) = [];
+
+                % Add value labels inside or at the end of bars
+                for i = 1:length(posY)
+                    value = posValues(i);
+                    % Position label at the end of the bar with slight offset
+                    textPos = value + max(posValues) * 0.005;
+                    text(ax, textPos, posY(i), sprintf('%.4f', value), ...
+                        'FontSize', 9, ...
+                        'VerticalAlignment', 'middle', ...
+                        'HorizontalAlignment', 'left', ...
+                        'BackgroundColor', [1, 1, 1, 0.7], ... % Semi-transparent white
+                        'EdgeColor', 'none', ...
+                        'Margin', 1, ...
+                        'FontWeight', 'bold');
+                end
+
+                % Add a subtle vertical grid for better readability
+                ax.XGrid = 'on';
+                ax.GridAlpha = 0.3;
+                ax.GridLineStyle = '--';
+
+                % Beautify the axes
+                ax.Box = 'on';
+                ax.LineWidth = 1.5;
+                ax.TickLength = [0.01, 0.01];
+
+                % % Add color bar to show importance gradient
+                % if any(positiveIdx)
+                %     colormap(ax, winter(256)); % Blue gradient colormap
+                %     c = colorbar(ax, 'Location', 'eastoutside');
+                %     c.Label.String = 'Relative Importance';
+                %     c.Label.FontSize = 10;
+                %     c.Label.FontWeight = 'bold';
+                %     c.Ticks = [0, 0.25, 0.5, 0.75, 1];
+                %     c.TickLabels = {'Low', '', 'Medium', '', 'High'};
+                % end
+
+                hold(ax, 'off');
+
+                % Update expected value display if available
+                if isfield(app.SensitivityNavHandles, 'expectedText')
+                    app.SensitivityNavHandles.expectedText.String = sprintf('Expected Value: %.4f', expectedValue);
+                end
+
+                % Update point info in navigation panel
+                if isfield(app.SensitivityNavHandles, 'pointInfo')
+                    app.SensitivityNavHandles.pointInfo.String = ...
+                        sprintf('Point %d/%d | Expected Value: %.4f', pointIndex, data.totalPoints, expectedValue);
+                end
+
+                % Display in command window
+                fprintf('\n=== Point %d/%d: %s ===\n', pointIndex, data.totalPoints, pointName);
+                fprintf('Expected Value: %.4f\n', expectedValue);
+                fprintf('Top 5 Features:\n');
+                for i = 1:min(5, topN)
+                    fprintf('  %d. %s: %.4f\n', i, cleanFeatureNames{i}, sortedValues(i));
+                end
+
+                % Force redraw
+                drawnow;
+
+            catch ME
+                errorMsg = sprintf('Error updating plot for point %d: %s', pointIndex, ME.message);
+                uialert(app.UIFigure, errorMsg, 'Plot Update Error');
+            end
+        end
+
+        % ================= v2: options panel, display modes, uncertainty =================
+        function ensureOptionsPanel(app)
+            % Builds the display and analysis controls once, in the strip
+            % below the selection trees. Called at the start of updateAllPlots.
+            if isfield(app.OptsUI, 'Panel') && isvalid(app.OptsUI.Panel)
+                return;
+            end
+            if isempty(which('tws.dataPaths'))
+                appDir = fileparts(which('TWS100'));
+                if ~isempty(appDir)
+                    addpath(appDir);
+                end
+            end
+            p = uipanel(app.UIFigure, 'Position', [181 4 975 52], 'BorderType', 'none');
+            app.OptsUI.Panel = p;
+            uilabel(p, 'Position', [0 28 45 22], 'Text', 'Values', 'FontWeight', 'bold');
+            app.OptsUI.Mode = uidropdown(p, 'Position', [45 28 175 22], ...
+                'Items', {'Absolute', 'Anomaly (long-term mean)', 'Anomaly (seasonal)'}, 'Value', 'Absolute', ...
+                'Tooltip', 'Absolute values, or deviations from the mean of the baseline years (seasonal: from the calendar-month mean)', ...
+                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
+            uilabel(p, 'Position', [0 3 55 22], 'Text', 'Baseline');
+            app.OptsUI.Base = uieditfield(p, 'text', 'Position', [55 3 85 22], 'Value', '', ...
+                'Placeholder', 'full record', ...
+                'Tooltip', 'Reference years for anomalies, e.g. 2004-2009. Empty = full record of each series.', ...
+                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
+            app.OptsUI.Mean = uicheckbox(p, 'Position', [230 28 130 22], 'Text', 'Mean of selected', ...
+                'Tooltip', 'Plot the mean and the min-max range of all checked TWSA series', ...
+                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
+            uilabel(p, 'Position', [365 28 70 22], 'Text', 'GWSA from');
+            app.OptsUI.GWSrc = uidropdown(p, 'Position', [432 28 125 22], ...
+                'Items', {'JPL', 'CSR', 'GSFC', 'Mean of GRACE'}, 'Value', 'JPL', ...
+                'Tooltip', 'GRACE product used for TWSA in GWSA = TWSA - SM - SWE - SW, and for the uncertainty method', ...
+                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
+            app.OptsUI.Unc = uicheckbox(p, 'Position', [567 28 170 22], 'Text', 'Uncertainty (GRACE-REC)', ...
+                'Tooltip', 'Show the ensemble band of the last run (Humphrey and Gudmundsson 2019, ESSD 11, 1153)', ...
+                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
+            app.OptsUI.RunUnc = uibutton(p, 'push', 'Position', [740 28 95 22], 'Text', 'Run method', ...
+                'Tooltip', 'Calibrate GRACE-REC on the loaded data and build a 100-member ensemble', ...
+                'ButtonPushedFcn', @(~, ~) app.runUncertainty());
+            app.OptsUI.Report = uibutton(p, 'push', 'Position', [845 28 95 22], 'Text', 'Load report', ...
+                'Tooltip', 'Which files were loaded, their periods and any problems', ...
+                'ButtonPushedFcn', @(~, ~) app.showLoadReport());
+            app.OptsUI.Status = uilabel(p, 'Position', [150 3 820 22], 'Text', 'No data loaded yet.', ...
+                'FontAngle', 'italic', 'FontColor', [0.3 0.3 0.3]);
+            % Slider: the labels follow the thumbs while dragging; plots
+            % are redrawn once, when the thumb is released.
+            app.TimeSpan19012025Slider.ValueChangingFcn = @(~, e) app.updateSliderLabels(e.Value);
+            % Right-click on the region button: plot any NetCDF variable
+            cm = uicontextmenu(app.UIFigure);
+            uimenu(cm, 'Text', 'Plot a NetCDF variable over this region...', ...
+                'MenuSelectedFcn', @(~, e) app.LoadCustomPlotDataButtonPushed(e));
+            app.SelectPolygonBasinCountryetcButton.ContextMenu = cm;
+            app.updateSliderRange();
+        end
+
+        function setStatus(app, msg)
+            if isfield(app.OptsUI, 'Status') && isvalid(app.OptsUI.Status)
+                app.OptsUI.Status.Text = msg;
+            end
+        end
+
+        function onOptionChanged(app)
+            if ~isempty(app.validation1.CheckedNodes)
+                validation1CheckedNodesChanged(app, []);
+            else
+                updateAllPlots(app);
+            end
+        end
+
+        function [mode, base] = displayMode(app)
+            % mode: 'none' | 'longterm' | 'seasonal'; base: [y1 y2] or []
+            mode = 'none';
+            base = [];
+            if ~isfield(app.OptsUI, 'Mode') || ~isvalid(app.OptsUI.Mode)
+                return;
+            end
+            switch app.OptsUI.Mode.Value
+                case 'Anomaly (long-term mean)'
+                    mode = 'longterm';
+                case 'Anomaly (seasonal)'
+                    mode = 'seasonal';
+            end
+            tok = regexp(app.OptsUI.Base.Value, '(\d{4})\D+(\d{4})', 'tokens', 'once');
+            if ~isempty(tok)
+                base = sort(str2double(tok));
+            end
+        end
+
+        function y = anomalyByTime(app, y, t)
+            % Anomaly of y [rows x time] on datetime axis t, following the
+            % Values option. Standard definition: deviation from the mean of
+            % the baseline years (full record when no baseline is given).
+            [mode, base] = app.displayMode();
+            if strcmp(mode, 'none') || isempty(y) || all(isnan(y(:)))
+                return;
+            end
+            try
+                y = tws.anomaly(y, t, mode, base);
+            catch
+                y = tws.anomaly(y, t, mode, []);
+                app.setStatus(sprintf('No data in the baseline %d-%d for one series; its full record was used.', base(1), base(end)));
+            end
+        end
+
+        function REC = prepSeries(app, REC, name)
+            % Applies the Values option to one plotted group [min; max; mean]
+            % (all rows share the reference of the mean row, so the range
+            % stays around its line) and records the series for the
+            % "Mean of selected" line.
+            if isempty(REC)
+                return;
+            end
+            n = size(REC, 2);
+            if n == app.NMonths
+                t = datetime(1901, 1, 1) + calmonths(0:n-1);
+            elseif n == app.NYears
+                t = datetime(1901:1900+n, 7, 1);
+            else
+                t = [];
+            end
+            m = REC(end, :);
+            [mode, ~] = app.displayMode();
+            if ~strcmp(mode, 'none')
+                if isempty(t)
+                    ref = repmat(mean(m, 'omitnan'), 1, n);   % decadal bins
+                else
+                    ref = m - app.anomalyByTime(m, t);
+                end
+                REC = REC - ref;
+            end
+            app.SelSeries{end+1} = REC(end, :);
+            app.SelNames{end+1} = char(string(name));
+        end
+
+        function runs = contiguousRuns(~, mask)
+            d = diff([0, mask(:)', 0]);
+            runs = [find(d == 1)', find(d == -1)' - 1];
+        end
+
+        function plotSelectionMean(app, x)
+            % Mean (bold black) and min-max range of all checked series.
+            if ~isfield(app.OptsUI, 'Mean') || ~isvalid(app.OptsUI.Mean) || ~app.OptsUI.Mean.Value
+                return;
+            end
+            if numel(app.SelSeries) < 2
+                app.setStatus('Mean of selected: check two or more TWSA series.');
+                return;
+            end
+            n = min(cellfun(@numel, app.SelSeries));
+            Y = cell2mat(cellfun(@(s) s(1:n), app.SelSeries(:), 'UniformOutput', false));
+            x = x(x >= 1 & x <= n);
+            if isempty(x)
+                return;
+            end
+            if numel(app.UIAxes.YAxis) > 1
+                yyaxis(app.UIAxes, 'left');
+            end
+            hold(app.UIAxes, 'on');
+            lo = min(Y(:, x), [], 1, 'omitnan');
+            hi = max(Y(:, x), [], 1, 'omitnan');
+            nAv = sum(~isnan(Y(:, x)), 1);
+            mu = mean(Y(:, x), 1, 'omitnan');
+            % The mean and range are shown only where two or more series overlap
+            mu(nAv < 2) = NaN;
+            lo(nAv < 2) = NaN;
+            hi(nAv < 2) = NaN;
+            runs = app.contiguousRuns(~isnan(lo) & ~isnan(hi));
+            for k = 1:size(runs, 1)
+                ii = runs(k, 1):runs(k, 2);
+                h = fill(app.UIAxes, [x(ii), fliplr(x(ii))], [hi(ii), fliplr(lo(ii))], [0.4 0.4 0.4], ...
+                    'FaceAlpha', 0.15, 'EdgeColor', 'none', 'DisplayName', 'Range of selected');
+                if k > 1
+                    h.HandleVisibility = 'off';
+                end
+            end
+            plot(app.UIAxes, x, mu, 'k-', 'LineWidth', 2.5, ...
+                'DisplayName', sprintf('Mean of %d selected', size(Y, 1)));
+            app.setStatus(sprintf('Mean of selected: %s.', strjoin(app.SelNames, ', ')));
+        end
+
+        function drawUncertaintyBand(app, x)
+            % Ensemble band of the last GRACE-REC run on the main axes.
+            if ~isfield(app.OptsUI, 'Unc') || ~isvalid(app.OptsUI.Unc) || ~app.OptsUI.Unc.Value
+                return;
+            end
+            R = app.UncertaintyResult;
+            if isempty(R)
+                app.setStatus('Uncertainty: press "Run method" first.');
+                return;
+            end
+            if ~strcmp(app.TimescaleDropDown.Value, 'Monthly')
+                app.setStatus('The uncertainty band is drawn on the Monthly time scale.');
+                return;
+            end
+            mn = R.mn(:)';
+            md = R.summary.med;
+            A = app.anomalyByTime(md, tws.mnToDate(mn));
+            ref = md - A;
+            lo = R.summary.lo - ref;
+            hi = R.summary.hi - ref;
+            keep = ismember(mn, x) & ~isnan(lo) & ~isnan(hi);
+            if ~any(keep)
+                return;
+            end
+            if numel(app.UIAxes.YAxis) > 1
+                yyaxis(app.UIAxes, 'left');
+            end
+            hold(app.UIAxes, 'on');
+            c = [0.85 0.33 0.10];
+            runs = app.contiguousRuns(keep);
+            for k = 1:size(runs, 1)
+                ii = runs(k, 1):runs(k, 2);
+                h = fill(app.UIAxes, [mn(ii), fliplr(mn(ii))], [hi(ii), fliplr(lo(ii))], c, ...
+                    'FaceAlpha', 0.2, 'EdgeColor', 'none', ...
+                    'DisplayName', sprintf('%s %g%% band', R.label, R.summary.ci));
+                if k > 1
+                    h.HandleVisibility = 'off';
+                end
+            end
+            plot(app.UIAxes, mn(keep), A(keep), '-', 'Color', c, 'LineWidth', 1.2, ...
+                'DisplayName', sprintf('%s ensemble median', R.label));
+            app.setStatus(sprintf(['%s band: deseasonalised anomaly (%s). Compare with Values = Anomaly (seasonal). ' ...
+                'Trend %d-%d: %.2f mm/yr (%g%% CI %.2f to %.2f).'], R.label, R.inputs, R.trendYears(1), R.trendYears(2), ...
+                R.summary.trendMed, R.summary.ci, R.summary.trendLo, R.summary.trendHi));
+        end
+
+        function updateSliderRange(app)
+            % Slider limits follow the months covered by the loaded data,
+            % so the axis extends past 2025 when the files do. Month index
+            % 1 = Jan 1901 throughout the app.
+            mns = [];
+            mc = metaclass(app);
+            names = {mc.PropertyList.Name};
+            names = names(endsWith(names, 'MN'));
+            for k = 1:numel(names)
+                try
+                    v = app.(names{k});
+                catch
+                    continue;
+                end
+                if isnumeric(v) && ~isempty(v) && any(~isnan(v(:)))
+                    mns = [mns, min(v(:)), max(v(:))]; %#ok<AGROW>
+                end
+            end
+            if ~isempty(app.CGWBTime)
+                mns = [mns, tws.monthIndex(app.CGWBTime([1 end]))'];
+            end
+            if isempty(mns)
+                lo = 1;
+                hi = 1500;
+            else
+                lo = max(1, min(mns));
+                hi = max(mns);
+            end
+            app.DataStartMN = lo;
+            app.DataEndMN = hi;
+            app.NMonths = max(1500, 12 * ceil(hi / 12));
+            app.NYears = app.NMonths / 12;
+            app.DataEndDate = datetime(1901, 1, 1) + calmonths(app.NMonths - 1);
+            y1 = year(tws.mnToDate(lo));
+            y2 = year(tws.mnToDate(hi));
+            span = y2 - y1;
+            if span > 40
+                step = 10;
+            elseif span > 15
+                step = 5;
+            elseif span > 6
+                step = 2;
+            else
+                step = 1;
+            end
+            yrs = ceil(y1 / step) * step : step : y2;
+            ticks = (yrs - 1901) * 12 + 1;
+            keepT = ticks >= lo & ticks <= hi;
+            s = app.TimeSpan19012025Slider;
+            s.Limits = [lo hi];
+            s.Step = 1;
+            s.MajorTicks = ticks(keepT);
+            s.MajorTickLabels = cellstr(string(yrs(keepT)));
+            s.MinorTicks = [];
+            s.Value = [lo hi];
+            app.updateSliderLabels(s.Value);
+        end
+
+        function updateSliderLabels(app, v)
+            if nargin < 2
+                v = app.TimeSpan19012025Slider.Value;
+            end
+            v = max(round(v), 1);
+            app.selectedStartTime = char(string(tws.mnToDate(v(1)), 'MMM yyyy'));
+            app.selectedEndTime = char(string(tws.mnToDate(v(2)), 'MMM yyyy'));
+            app.TimeSpan19012025SliderLabel.Text = {'Time span'; app.selectedStartTime; app.selectedEndTime};
+        end
+
+        function idx = sliderYearIdx(app)
+            % Slider positions are month indices; Annual and Decadal plots
+            % index years (1 = 1901).
+            v = round(app.TimeSpan19012025Slider.Value);
+            idx = floor((max(v, 1) - 1) / 12) + 1;
+        end
+
+        function addReport(app, S)
+            keys = {'name', 'file', 'var', 'units', 'ok', 'msg', 'tStart', 'tEnd', 'nPoints', 'gainApplied'};
+            defs = {'', "", '', '', false, '', NaT, NaT, 0, false};
+            r = struct();
+            for k = 1:numel(keys)
+                if isfield(S, keys{k})
+                    r.(keys{k}) = S.(keys{k});
+                else
+                    r.(keys{k}) = defs{k};
+                end
+            end
+            if isempty(app.LoadReport)
+                app.LoadReport = r;
+            else
+                app.LoadReport(end+1) = r;
+            end
+        end
+
+        function showLoadSummary(app, regionName)
+            % Checks that the variables the app needs were found and tells
+            % the user what is missing, in plain words.
+            hasP = ~isempty(app.IMDData) || ~isempty(app.ERA5Data) || ~isempty(app.GPCPData);
+            hasG = ~isempty(app.JPLTWSData) || ~isempty(app.CSRTWSData) || ~isempty(app.GFSCTWSData);
+            hasW = ~isempty(app.CGWBAnomalies);
+            hasL = ~isempty(app.GLDAS_SMData);
+            yn = {'MISSING', 'yes'};
+            R = app.LoadReport;
+            nOk = 0;
+            late = {};
+            if ~isempty(R)
+                nOk = nnz([R.ok]);
+                for k = 1:numel(R)
+                    if R(k).ok && ~isnat(R(k).tEnd) && R(k).tEnd > datetime(2025, 12, 31)
+                        late{end+1} = sprintf('%s (to %s)', R(k).name, string(R(k).tEnd, 'MMM yyyy')); %#ok<AGROW>
+                    end
+                end
+            end
+            lines = {
+                sprintf('Region: %s', regionName)
+                sprintf('Time axis: %s to %s', string(tws.mnToDate(app.DataStartMN), 'MMM yyyy'), string(tws.mnToDate(app.DataEndMN), 'MMM yyyy'))
+                sprintf('Precipitation (IMD/ERA5/GPCP): %s', yn{hasP + 1})
+                sprintf('GRACE TWSA (JPL/CSR/GSFC): %s', yn{hasG + 1})
+                sprintf('GLDAS storage for GRACE GWSA: %s', yn{hasL + 1})
+                sprintf('Groundwater in situ (CGWB wells): %s', yn{hasW + 1})
+                sprintf('Datasets loaded: %d of %d', nOk, numel(R))};
+            if ~isempty(late)
+                lines{end+1} = sprintf('Data after 2025: %s', strjoin(late, ', '));
+            end
+            if ~isempty(app.LoadWarnings)
+                lines{end+1} = sprintf('%d item(s) skipped. Press "Load report" for details.', numel(app.LoadWarnings));
+            end
+            if hasP && hasG && isempty(app.LoadWarnings)
+                icon = 'success';
+            else
+                icon = 'warning';
+            end
+            app.setStatus(sprintf('%s: %d of %d datasets, %s to %s.', regionName, nOk, numel(R), ...
+                string(tws.mnToDate(app.DataStartMN), 'MMM yyyy'), string(tws.mnToDate(app.DataEndMN), 'MMM yyyy')));
+            uialert(app.UIFigure, strjoin(lines, newline), 'Data loaded', 'Icon', icon);
+        end
+
+        function showLoadReport(app)
+            R = app.LoadReport;
+            if isempty(R)
+                uialert(app.UIFigure, 'Nothing has been loaded yet. Select a region and press Load Data.', ...
+                    'Load report', 'Icon', 'info');
+                return;
+            end
+            n = numel(R);
+            ds = strings(n, 1); st = ds; t1 = ds; t2 = ds; un = ds; ms = ds; np = zeros(n, 1);
+            for k = 1:n
+                ds(k) = string(R(k).name);
+                if R(k).ok
+                    st(k) = "loaded";
+                else
+                    st(k) = "NOT loaded";
+                end
+                if ~isnat(R(k).tStart)
+                    t1(k) = string(R(k).tStart, 'MMM yyyy');
+                    t2(k) = string(R(k).tEnd, 'MMM yyyy');
+                end
+                un(k) = string(R(k).units);
+                ms(k) = string(R(k).msg);
+                np(k) = R(k).nPoints;
+            end
+            T = table(ds, st, t1, t2, np, un, ms, ...
+                'VariableNames', {'Dataset', 'Status', 'From', 'To', 'Points', 'Units', 'Message'});
+            f = uifigure('Name', sprintf('Load report: %s', app.CurrentBasin), 'Position', [150 150 1000 460]);
+            g = uigridlayout(f, [1 1]);
+            uit = uitable(g, 'Data', T, 'ColumnWidth', {170, 80, 75, 75, 55, 70, 'auto'});
+            bad = find(~[R.ok]);
+            if ~isempty(bad)
+                addStyle(uit, uistyle('FontColor', [0.75 0 0]), 'row', bad);
+            end
+        end
+
+        function names = checkedLeafTexts(~, tree)
+            names = {};
+            nodes = tree.CheckedNodes;
+            for i = 1:numel(nodes)
+                if isempty(nodes(i).Children)
+                    names{end+1} = nodes(i).Text; %#ok<AGROW>
+                end
+            end
+        end
+
+        function [tw, t, la, lo, name] = selectedTWSA(app)
+            % GRACE TWSA (mm) of the product chosen in "GWSA from". "Mean of
+            % GRACE" puts CSR and GSFC on the JPL points and averages the
+            % products available in each month.
+            src = 'JPL';
+            if isfield(app.OptsUI, 'GWSrc') && isvalid(app.OptsUI.GWSrc)
+                src = app.OptsUI.GWSrc.Value;
+            end
+            P = struct('name', {'JPL', 'CSR', 'GSFC'}, ...
+                'data', {app.JPLTWSData, app.CSRTWSData, app.GFSCTWSData}, ...
+                'time', {app.JPLTWSTime, app.CSRTWSTime, app.GFSCTWSTime}, ...
+                'lat', {app.JPLTWSLat, app.CSRTWSLat, app.GFSCTWSLat}, ...
+                'lon', {app.JPLTWSLon, app.CSRTWSLon, app.GFSCTWSLon});
+            has = ~cellfun(@isempty, {P.data});
+            if ~any(has)
+                error('TWS:noGRACE', 'No GRACE product is loaded.');
+            end
+            if ~strcmp(src, 'Mean of GRACE')
+                k = find(strcmp({P.name}, src), 1);
+                if ~has(k)
+                    k = find(has, 1);
+                    app.setStatus(sprintf('%s is not loaded; %s is used instead.', src, P(k).name));
+                end
+                tw = 10 * P(k).data;
+                t = dateshift(P(k).time(:), 'start', 'month');
+                la = P(k).lat;
+                lo = P(k).lon;
+                name = P(k).name;
+                return;
+            end
+            ks = find(has);
+            k0 = ks(1);
+            la = P(k0).lat;
+            lo = P(k0).lon;
+            allT = [];
+            for k = ks
+                allT = [allT; dateshift(P(k).time(:), 'start', 'month')]; %#ok<AGROW>
+            end
+            t = unique(allT);
+            S = zeros(numel(la), numel(t));
+            N = S;
+            for k = ks
+                X = app.alignToMonths(10 * P(k).data, dateshift(P(k).time(:), 'start', 'month'), t);
+                if k ~= k0
+                    X = app.regridToTargetGrid(X, P(k).lat, P(k).lon, la, lo);
+                end
+                ok = ~isnan(X);
+                S(ok) = S(ok) + X(ok);
+                N = N + ok;
+            end
+            tw = S ./ N;
+            tw(N == 0) = NaN;
+            name = sprintf('mean of %s', strjoin({P(ks).name}, '/'));
+        end
+
+        function [P, t, name] = basinPrecip(app)
+            % Basin precipitation (mm/month): mean of the checked products,
+            % IMD when none is checked.
+            C = struct('key', {'imd', 'era5', 'gpcp'}, ...
+                'data', {app.IMDData, app.ERA5Data, app.GPCPData}, ...
+                'lat', {app.IMDLat, app.ERA5Lat, app.GPCPLat}, ...
+                'time', {app.IMDTime, app.ERA5Time, app.GPCPTime});
+            loaded = ~cellfun(@isempty, {C.data});
+            checked = lower(strtrim(app.checkedLeafTexts(app.Precipitation)));
+            use = loaded & ismember({C.key}, checked);
+            if ~any(use)
+                use = loaded & strcmp({C.key}, 'imd');
+            end
+            if ~any(use)
+                use = loaded;
+            end
+            P = []; t = []; name = '';
+            if ~any(use)
+                return;
+            end
+            ks = find(use);
+            ser = struct('mn', {}, 'y', {});
+            for k = ks
+                tk = dateshift(C(k).time(:), 'start', 'month');
+                ser(end+1) = struct('mn', tws.monthIndex(tk)', 'y', app.weightedBasinMean(C(k).data, C(k).lat)); %#ok<AGROW>
+            end
+            M = tws.seriesMean(ser, min([ser.mn]):max([ser.mn]));
+            P = M.mean;
+            t = tws.mnToDate(M.mn);
+            name = upper(strjoin({C(ks).key}, '+'));
+        end
+
+        function [T, t] = basinTemperature(app)
+            % GLDAS NOAH air temperature (degC), basin mean. GLDAS 2.0
+            % (1948-2014) and 2.1 (2000 onward) are joined; 2.1 is used in
+            % the overlap. Read on demand and cached per region.
+            if ~isempty(app.TairCache) && strcmp(app.TairCache.region, app.SelectedRegionName)
+                T = app.TairCache.T;
+                t = app.TairCache.t;
+                return;
+            end
+            paths = app.getGlobalDataPaths();
+            files = {paths.GLDAS_NOAH_v20, paths.GLDAS_NOAH_v21};
+            ser = struct('mn', {}, 'y', {});
+            for k = 1:2
+                if strlength(string(files{k})) == 0
+                    continue;
+                end
+                [d, ~, la, ~, mn, S] = tws.loadBasinDataset(files{k}, 'Tair_f_inst', 'lat', 'lon', 'time', ...
+                    app.SelectedRegionPolygon, sprintf('GLDAS NOAH air temperature (file %d)', k));
+                app.addReport(S);
+                if S.ok
+                    ser(end+1) = struct('mn', mn, 'y', app.weightedBasinMean(d, la) - 273.15); %#ok<AGROW>
+                end
+            end
+            if isempty(ser)
+                error('TWS:noTair', 'GLDAS air temperature (Tair_f_inst) could not be read from the GLDAS NOAH files.');
+            end
+            mnAx = min([ser.mn]):max([ser.mn]);
+            T = NaN(1, numel(mnAx));
+            for k = 1:numel(ser)
+                [tf, loc] = ismember(ser(k).mn, mnAx);
+                T(loc(tf)) = ser(k).y(tf);
+            end
+            t = tws.mnToDate(mnAx);
+            app.TairCache = struct('region', app.SelectedRegionName, 'T', T, 't', t);
+        end
+
+        function runUncertainty(app)
+            % GRACE-REC method (Humphrey and Gudmundsson 2019, ESSD 11,
+            % 1153-1170): a linear water store driven by precipitation, with
+            % a temperature-dependent residence time, calibrated against
+            % deseasonalised and detrended GRACE TWSA (MCMC over a, b, beta).
+            % A spatial autoregressive error model adds correlated residuals,
+            % giving 100 ensemble members, a 90% band and a trend distribution.
+            if isempty(app.SelectedRegionPolygon) || (isempty(app.JPLTWSData) && isempty(app.CSRTWSData) && isempty(app.GFSCTWSData))
+                uialert(app.UIFigure, 'Load data for a region first. The method needs GRACE TWSA and precipitation.', ...
+                    'Uncertainty', 'Icon', 'warning');
+                return;
+            end
+            d = uiprogressdlg(app.UIFigure, 'Title', 'GRACE-REC uncertainty', 'Message', 'Preparing inputs...', 'Indeterminate', 'on');
+            try
+                [P, tP, pName] = app.basinPrecip();
+                if isempty(P)
+                    error('TWS:noP', 'No precipitation product is loaded (IMD, ERA5 or GPCP).');
+                end
+                d.Message = 'Reading GLDAS air temperature (first run per region only)...';
+                [T, tT] = app.basinTemperature();
+                [tw, tG, gLat, gLon, gName] = app.selectedTWSA();
+                obsB = app.weightedBasinMean(tw, gLat);
+                t0 = max(min(tP), min(tT));
+                t1 = min(max(tP), max(tT));
+                if t1 < t0 + calmonths(60)
+                    error('TWS:overlap', 'Precipitation and temperature overlap for less than five years.');
+                end
+                tAx = (t0:calmonths(1):t1)';
+                Pb = app.alignToMonths(P, tP, tAx);
+                Tb = app.alignToMonths(T, tT, tAx);
+                Ob = app.alignToMonths(obsB, tG, tAx);
+                if nnz(~isnan(Ob)) < 36
+                    error('TWS:fewGRACE', 'Fewer than 36 GRACE months fall inside %s to %s.', ...
+                        string(t0, 'MMM yyyy'), string(t1, 'MMM yyyy'));
+                end
+                gy = year(tAx(~isnan(Ob)));
+                opts = struct('calYears', [min(gy) max(gy)], 'nSamples', 100, ...
+                    'trendYears', [year(tAx(1)) year(tAx(end))], 'ci', 90);
+                d.Message = sprintf('Calibrating on %s, %d-%d, and building 100 members...', gName, opts.calYears);
+                rng(app.RandomSeed);
+                c = mean(app.SelectedRegionPolygon, 1, 'omitnan');
+                R = tws.grecRun(Pb, Tb, Ob, c(2), c(1), tAx, opts);
+                R.label = 'GRACE-REC';
+                R.inputs = sprintf('P: %s, T: GLDAS, GRACE: %s', pName, gName);
+                R.trendYears = opts.trendYears;
+                R.calYears = opts.calYears;
+                R.summaryGRACE = tws.ensembleSummary(R.sar.basin, tAx, opts.calYears, opts.ci);
+                R.obsDeseas = tws.anomaly(Ob, tAx, 'seasonal', opts.calYears);
+                R.rf = [];
+                if ~isempty(app.ThisStudyRFData)
+                    d.Message = 'SAR error ensemble for This Study RF_G...';
+                    try
+                        tR = dateshift(app.ThisStudyRFTime(:), 'start', 'month');
+                        tAx2 = (min(tR):calmonths(1):max(tR))';
+                        pred = app.alignToMonths(app.ThisStudyRFData, tR, tAx2);
+                        obsG = app.alignToMonths(tw, tG, tAx2);
+                        obsG = tws.regridPoints(obsG, gLat, gLon, app.ThisStudyRFLat, app.ThisStudyRFLon);
+                        R.rf = tws.reconUncertainty(pred, obsG, app.ThisStudyRFLat, app.ThisStudyRFLon, tAx2, ...
+                            struct('nMembers', 100, 'trendYears', [year(tAx2(1)) year(tAx2(end))]));
+                    catch ME2
+                        app.setStatus(sprintf('RF_G ensemble skipped: %s', ME2.message));
+                    end
+                end
+                app.UncertaintyResult = R;
+            catch ME
+                delete(d);
+                uialert(app.UIFigure, sprintf('The uncertainty method could not run: %s', ME.message), ...
+                    'Uncertainty', 'Icon', 'error');
+                return;
+            end
+            delete(d);
+            app.OptsUI.Unc.Value = true;
+            app.showUncertaintyPanel();
+            app.onOptionChanged();
+        end
+
+        function showUncertaintyPanel(app)
+            R = app.UncertaintyResult;
+            if isempty(R)
+                return;
+            end
+            C = R.calib{1};
+            f = uifigure('Name', 'Uncertainty and trends: GRACE-REC method', 'Position', [120 120 760 640]);
+            g = uigridlayout(f, [3 1]);
+            g.RowHeight = {70, 190, '1x'};
+            uilabel(g, 'WordWrap', 'on', 'Text', sprintf([ ...
+                'Method: Humphrey and Gudmundsson (2019), ESSD 11, 1153-1170. %s.\n' ...
+                'Calibration %d-%d: a = %.2f, b = %.2f (residence time tau = a + b*TZ months), beta = %.3f, r = %.2f.\n' ...
+                'Band: %g%% central interval of %d members (parameter samples plus SAR residuals: phi = %.2f, sigma = %.1f mm).'], ...
+                R.inputs, R.calYears, C.best(1), C.best(2), C.best(3), C.r, R.summary.ci, size(R.sar.basin, 1), ...
+                mean(R.sar.phi), mean(R.sar.sigEps)));
+            V = @(S) string(cellfun(@(v) char(string(v)), S.table.Value, 'UniformOutput', false));
+            Tb = table(string(R.summary.table.Quantity), V(R.summary), V(R.summaryGRACE), ...
+                'VariableNames', {'Quantity', 'GRACE-REC, full period', 'GRACE-REC, GRACE period'});
+            if ~isempty(R.rf)
+                Tb.('This Study RF_G (SAR errors)') = V(R.rf.summary);
+            end
+            uitable(g, 'Data', Tb, 'ColumnWidth', 'auto');
+            ax = uiaxes(g);
+            hold(ax, 'on');
+            ty = year(R.time) + (month(R.time) - 0.5) / 12;
+            ty = ty(:)';
+            c = [0.85 0.33 0.10];
+            ok = ~isnan(R.summary.lo) & ~isnan(R.summary.hi);
+            runs = app.contiguousRuns(ok);
+            for k = 1:size(runs, 1)
+                ii = runs(k, 1):runs(k, 2);
+                h = fill(ax, [ty(ii), fliplr(ty(ii))], [R.summary.hi(ii), fliplr(R.summary.lo(ii))], c, ...
+                    'FaceAlpha', 0.25, 'EdgeColor', 'none', 'DisplayName', sprintf('%g%% band', R.summary.ci));
+                if k > 1
+                    h.HandleVisibility = 'off';
+                end
+            end
+            plot(ax, ty, R.summary.med, '-', 'Color', c, 'LineWidth', 1.2, 'DisplayName', 'Ensemble median');
+            plot(ax, ty, R.obsDeseas, 'k.', 'MarkerSize', 8, 'DisplayName', 'GRACE (deseasonalised)');
+            xlabel(ax, 'Year');
+            ylabel(ax, 'TWSA anomaly (mm)');
+            title(ax, sprintf('%s, basin mean', app.CurrentBasin));
+            legend(ax, 'Location', 'southoutside', 'Orientation', 'horizontal');
+            grid(ax, 'on');
+            box(ax, 'on');
+        end
+    end
+    % Scripted use: batch runs and tests without the dialogs
+    methods (Access = public)
+        function selectRegion(app, regionName, polygon)
+            % app.selectRegion('Godavari') looks the name up in the river-
+            % basin shapefile; app.selectRegion(name, [lon lat]) uses your
+            % own polygon (NaN rows separate parts).
+            if nargin < 3 || isempty(polygon)
+                paths = app.getGlobalDataPaths();
+                S = shaperead(char(paths.BasinShp));
+                i = find(strcmpi(string({S.RIVER_BASI}), regionName), 1);
+                if isempty(i)
+                    error('TWS:region', 'Basin "%s" not found in %s.', regionName, paths.BasinShp);
+                end
+                polygon = [S(i).X(:), S(i).Y(:)];
+                app.Basins = S;
+                app.SelectedRegionType = 'Basin';
+                app.SelectedRegionAttribute = 'RIVER_BASI';
+            end
+            app.SelectedRegionName = char(regionName);
+            app.SelectedRegionPolygon = app.cleanPolygon(polygon);
+        end
+
+        function loadData(app)
+            LoadDataButtonValueChanged(app, []);
+        end
+
+        function setOptions(app, varargin)
+            % Name-value pairs: 'Values' ('Absolute' | 'Anomaly (long-term
+            % mean)' | 'Anomaly (seasonal)'), 'Baseline' ('2004-2009'),
+            % 'Mean' (true/false), 'GWSASource' ('JPL' | 'CSR' | 'GSFC' |
+            % 'Mean of GRACE'), 'Uncertainty' (true/false). Redraws once.
+            app.ensureOptionsPanel();
+            map = struct('Values', 'Mode', 'Baseline', 'Base', 'Mean', 'Mean', ...
+                'GWSASource', 'GWSrc', 'Uncertainty', 'Unc');
+            for k = 1:2:numel(varargin)
+                app.OptsUI.(map.(varargin{k})).Value = varargin{k+1};
+            end
+            app.onOptionChanged();
+        end
+
+        function runUncertaintyMethod(app)
+            app.runUncertainty();
+        end
+
+        function refresh(app)
+            app.onOptionChanged();
+        end
+
+        function s = status(app)
+            % Snapshot of the state, for tests.
+            s = struct('region', app.SelectedRegionName, 'dataStart', tws.mnToDate(app.DataStartMN), ...
+                'dataEnd', tws.mnToDate(app.DataEndMN), 'nMonths', app.NMonths, ...
+                'sliderLimits', app.TimeSpan19012025Slider.Limits, 'sliderValue', app.TimeSpan19012025Slider.Value, ...
+                'selected', {app.SelNames}, 'loadReport', app.LoadReport, 'warnings', {app.LoadWarnings}, ...
+                'uncertainty', app.UncertaintyResult, 'gwsa', app.LastGWSA, ...
+                'statusText', '');
+            if isfield(app.OptsUI, 'Status') && isvalid(app.OptsUI.Status)
+                s.statusText = app.OptsUI.Status.Text;
+            end
+        end
+    end
+
+    % Callbacks that handle component events
+    methods (Access = private)
+
+        % Code that executes after component creation
+        function updateAllPlots(app)
+            % % Get dropdown selection
+            screenSize = get(0,'ScreenSize');
+
+            % Design size (from your UIFigure in Design View)
+            designWidth = 1212;
+            designHeight = 764;
+
+            % Compute scale factor relative to screen size
+            scale = min(screenSize(3)/designWidth, screenSize(4)/designHeight);
+            %
+            % % Apply new scaled size (use 85% of available screen for safety)
+            % newWidth = round(designWidth * scale* 0.85);% * 0.85
+            % newHeight = round(designHeight * scale* 0.85);
+            %
+            % % Update UIFigure size
+            % app.UIFigure.Position = [50 50 newWidth newHeight];
+            app.ensureOptionsPanel();
+            app.SelSeries = {};
+            app.SelNames = {};
+            cla(app.UIAxes, 'reset');
+            legendItems = {};
+            plotType = app.PlotTypeDropDown.Value;  % 'Temporal' or 'Spatial'
+
+
+            switch plotType
+
+                case 'Temporal'
+                    % ===== Temporal Plot =====
+
+                    timescales = app.TimescaleDropDown.Value;
+                    switch timescales
+                        %case 'Daily'
+                        case 'Monthly'
+                            cla(app.UIAxes, 'reset');
+                            hold(app.UIAxes,'on'); % clear axes before plotting anything
+                            % Define the starting and ending dates for the slider scale
+                            startDate = datetime(1901, 1, 1); % Start date (01-1901)
+                            endDate = app.DataEndDate;  % End date (12-2025)
+                            % Generate all months between the start and end dates
+                            allTimeDates = startDate:calmonths(1):endDate;
+                            % Get selected time range from slider
+                            sIdx = round(app.TimeSpan19012025Slider.Value(1));
+                            eIdx = round(app.TimeSpan19012025Slider.Value(2));
+                            sIdx = max(sIdx,1);
+                            eIdx = min(eIdx, numel(allTimeDates));
+                            selectedTimeRange = allTimeDates(sIdx:eIdx);
+                            x = sIdx:eIdx;
+                            % Get start & end years of current visible time range
+                            tStart = year(selectedTimeRange(1));
+                            tEnd   = year(selectedTimeRange(end));
+                            xlim(app.UIAxes, [sIdx eIdx]);
+                            % Calculate total span in years
+                            spanYears = tEnd - tStart;
+
+                            % Choose a step size dynamically (prevent overlap)
+                            if spanYears > 40
+                                step = 10;   % e.g., large range → coarser ticks
+                            elseif spanYears > 20
+                                step = 5;
+                            elseif spanYears > 10
+                                step = 2;
+                            else
+                                step = 1;    % short range → finer ticks
+                            end
+
+                            % Define ticks
+                            tickYears = tStart:step:tEnd;
+
+                            % % Axis ticks every 2 years
+                            % tickYears = year(selectedTimeRange(1)) : 2 : year(selectedTimeRange(end));
+                            xt = datetime(tickYears, 1, 1);
+                            % Convert datetime to indices relative to allTimeDates
+                            [~, idxTicks] = ismember(xt, allTimeDates);
+                            % Apply ticks and labels
+                            app.UIAxes.XTick = idxTicks;
+                            app.UIAxes.XTickLabel = cellstr(datestr(xt, 'yyyy'));
+                            % Set axis limits (numeric)
+                            xlim(app.UIAxes, [sIdx eIdx]);
+                            timescales = app.TimescaleDropDown.Value;
+                            legendItems = {};
+
+                            %% ==================== RECONSTRUCTED TREE ====================
+                            selectedNodes = app.RTWSA.CheckedNodes;
+                            % Colors for different reconstructions (normalized keys)
+                            colors = struct('hg19', [0.0 0.60 0.50], ...   % teal
+                                'p25',[0.95 0.60 0.20], ...  % golden orange
+                                'l21',       [0.35 0.70 0.90], ...  % light blue
+                                'd23',     [0.90 0.10 0.15], ...  % red
+                                'm25',   [0.60 0.40 0.20]);     % brown
+
+                            for i = 1:numel(selectedNodes)
+                                % Skip parent nodes
+                                if ~isempty(selectedNodes(i).Children), continue; end
+
+                                rawName = strtrim(selectedNodes(i).Text); % clean up
+                                nodeKey = lower(rawName); % normalize to lowercase
+
+                                REC = [];
+                                switch nodeKey
+                                    %% HUMPHREY (6 datasets)
+                                    case 'hg19'
+                                        Hp_REC = NaN(6,app.NMonths);
+                                        Hp_REC(1,[app.Hp_GERECMN]) = app.weightedBasinMean(app.Hp_GERECData, app.Hp_GERECLat);
+                                        Hp_REC(2,[app.Hp_GGRECMN]) = app.weightedBasinMean(app.Hp_GGRECData, app.Hp_GGRECLat);
+                                        Hp_REC(3,[app.Hp_GMRECMN]) = app.weightedBasinMean(app.Hp_GMRECData, app.Hp_GMRECLat);
+                                        Hp_REC(4,[app.Hp_JERECMN]) = app.weightedBasinMean(app.Hp_JERECData, app.Hp_JERECLat);
+                                        Hp_REC(5,[app.Hp_JGRECMN]) = app.weightedBasinMean(app.Hp_JGRECData, app.Hp_JGRECLat);
+                                        Hp_REC(6,[app.Hp_JMRECMN]) = app.weightedBasinMean(app.Hp_JMRECData, app.Hp_JMRECLat);
+
+                                        REC = [
+                                            min(Hp_REC, [], 1,'omitnan');
+                                            max(Hp_REC, [], 1,'omitnan');
+                                            mean(Hp_REC, 1,'omitnan')
+                                            ];
+
+                                        %% PALAZZOLI (4 datasets)
+                                    case 'p25'
+                                        Pl_REC = NaN(4,app.NMonths);
+                                        Pl_REC(1,[app.PalazzoliLSTMMN])        = 10*app.weightedBasinMean(app.PalazzoliLSTMData, app.PalazzoliLSTMLat);
+                                        Pl_REC(2,[app.PalazzoliLSTMnoLCSIFMN]) = 10*app.weightedBasinMean(app.PalazzoliLSTMnoLCSIFData, app.PalazzoliLSTMnoLCSIFLat);
+                                        Pl_REC(3,[app.PalazzoliBiLSTMMN])      = 10*app.weightedBasinMean(app.PalazzoliBiLSTMData, app.PalazzoliBiLSTMLat);
+                                        Pl_REC(4,[app.PalazzoliBiLSTMnoLCSIFMN]) = 10*app.weightedBasinMean(app.PalazzoliBiLSTMnoLCSIFData, app.PalazzoliBiLSTMnoLCSIFLat);
+
+                                        REC = [
+                                            min(Pl_REC, [], 1,'omitnan');
+                                            max(Pl_REC, [], 1,'omitnan');
+                                            mean(Pl_REC, 1,'omitnan')
+                                            ];
+
+                                        %% LI (single)
+                                    case 'l21'
+                                        Li_BA = 10*app.weightedBasinMean(app.LiRECData, app.LiRECLat);
+                                        Li_REC = NaN(1,app.NMonths);
+                                        Li_REC(1,[app.LiRECMN]) = Li_BA;
+                                        REC = repmat(Li_REC,3,1);
+
+                                        %% DENG (single)
+                                    case 'd23'
+                                        Deng_BA = app.weightedBasinMean(app.DengRECData, app.DengRECLat);
+                                        Deng_REC = NaN(1,app.NMonths);
+                                        Deng_REC(1,[app.DengRECMN]) = Deng_BA;
+                                        REC = repmat(Deng_REC,3,1);
+
+                                        %% MANDAL (single)
+                                    case 'm25'
+                                        Mandal_BA = app.weightedBasinMean(app.MandalRECData, app.MandalRECLat);
+                                        Mandal_REC = NaN(1,app.NMonths);
+                                        Mandal_REC(1,[app.MandalRECMN]) = Mandal_BA;
+                                        REC = repmat(Mandal_REC,3,1);
+                                end
+
+                                REC = app.prepSeries(REC, rawName);
+                                % Pick color safely
+                                if isfield(colors,nodeKey)
+                                    c = colors.(nodeKey);
+                                else
+                                    c = [0.5 0.5 0.5];
+                                end
+
+                                % Fill band (flat since single dataset)
+                                hold(app.UIAxes, 'on');  % Hold once at the beginning
+
+                                if strcmp(nodeKey, 'hg19') || strcmp(nodeKey, 'p25')
+                                    % Plot filled area
+                                    fill(app.UIAxes, [x fliplr(x)], [REC(2, x) fliplr(REC(1, x))],c, 'FaceAlpha', 0.2, 'EdgeColor', 'none','DisplayName', strcat(rawName," Range"));
+                                end
+
+                                % Plot main line
+                                plot(app.UIAxes, x, REC(3, x), 'Color', c, 'LineWidth',1.5,'LineStyle','--','DisplayName', strcat(rawName));
+
+                            end
+
+
+                            % Get selected GRACE datasets
+                            selectedNodes = app.TWSA.CheckedNodes;
+                            hold(app.UIAxes,'on');
+                            % Colors for GRACE datasets (normalized keys)
+                            colors = struct( ...
+                                'jpl',  [0.2 0.2 0.2], ...  % dark gray
+                                'csr',  [0.5 0.5 0.5], ...  % medium gray
+                                'gsfc', [0.8 0.8 0.8]);     % light gray
+                            markers= struct( ...
+                                'jpl',  "o", ...  % dark gray
+                                'csr',  "+", ...  % medium gray
+                                'gsfc', '*' );     % light gray
+
+                            for i = 1:numel(selectedNodes)
+                                % Skip non-leaf nodes
+                                if ~isempty(selectedNodes(i).Children), continue; end
+
+                                rawName = strtrim(selectedNodes(i).Text);  % remove spaces
+                                nodeKey = lower(rawName);
+
+                                REC = [];
+                                switch nodeKey
+                                    case 'jpl'
+                                        JPL_BA = 10*app.weightedBasinMean(app.JPLTWSData, app.JPLTWSLat);
+                                        REC = NaN(3,app.NMonths);
+                                        REC(:,app.JPLTWSMN) = [JPL_BA; JPL_BA; JPL_BA];
+
+                                    case 'csr'
+                                        CSR_BA = 10*app.weightedBasinMean(app.CSRTWSData, app.CSRTWSLat);
+                                        REC = NaN(3,app.NMonths);
+                                        REC(:,app.CSRTWSMN) = [CSR_BA; CSR_BA; CSR_BA];
+
+                                    case 'gsfc'
+                                        GSFC_BA = 10*app.weightedBasinMean(app.GFSCTWSData, app.GFSCTWSLat);
+                                        REC = NaN(3,app.NMonths);
+                                        REC(:,app.GFSCTWSMN) = [GSFC_BA; GSFC_BA; GSFC_BA];
+
+                                    otherwise
+                                        disp(['[TWSA] Skipping unhandled node: "', rawName, '"']);
+                                        continue;
+                                end
+
+                                if isempty(REC), continue; end
+                                REC = app.prepSeries(REC, rawName);
+                                eIdx = min(eIdx, size(REC,2));
+                                x = sIdx:eIdx;
+
+                                % Choose dataset color (fallback if missing)
+                                if isfield(colors, nodeKey)
+                                    c = colors.(nodeKey);
+                                else
+                                    c = [0.5 0.5 0.5];
+                                end
+
+                                if isfield(markers, nodeKey)
+                                    d = markers.(nodeKey);
+                                else
+                                    d = 'square';
+                                end
+
+                                plot(app.UIAxes, x, REC(3,x), 'Color', c, 'LineWidth', 2,'Marker',d, 'DisplayName', strcat(upper(nodeKey)));%," TWSA"
+                            end
+
+                            % Use one of these values: '+' | 'o' | '*' | '.' | 'x' | 'square' | 'diamond' | 'v' | '^' | '>' | '<' | 'pentagram' |
+                            % 'hexagram' | '|' | '_' | 'none'.
+                            %% ==================== THIS STUDY TREE ====================
+                            selectedNodes = app.This_Study.CheckedNodes;
+                            hold(app.UIAxes,'on');
+                            % Colors for each of your models
+                            colors = struct( ...
+                                'rf_imd',     [0.0 0.45 0.70], ...   % strong blue
+                                'ann_g',      [0.85 0.33 0.10], ...  % bright orange
+                                'ann_imd',     [0.93 0.69 0.13], ...  % yellow
+                                'rf_g',       [0.49 0.18 0.56]);     % purple
+
+                            for i = 1:numel(selectedNodes)
+                                % Skip parent nodes
+                                if ~isempty(selectedNodes(i).Children), continue; end
+
+                                rawName = strtrim(selectedNodes(i).Text); % "Best", "ANN", etc.
+                                nodeKey = lower(rawName);                 % normalize to lowercase
+
+                                REC = [];
+                                switch nodeKey
+                                    %% BEST
+                                    case 'rf_imd'
+                                        Best_BA = app.weightedBasinMean(app.ThisStudyBestData, app.ThisStudyBestLat);
+                                        Best_REC = NaN(1,app.NMonths);
+                                        Best_REC(1,[app.ThisStudyBestMN]) = Best_BA;
+                                        REC = repmat(Best_REC,3,1);
+
+                                        %% ANN
+                                    case 'ann_g'
+                                        ANN_BA = app.weightedBasinMean(app.ThisStudyANNData, app.ThisStudyANNLat);
+                                        ANN_REC = NaN(1,app.NMonths);
+                                        ANN_REC(1,[app.ThisStudyANNMN]) = ANN_BA;
+                                        REC = repmat(ANN_REC,3,1);
+
+                                        %% LSTM
+                                    case 'ann_imd'
+                                        LSTM_BA = app.weightedBasinMean(app.ThisStudyLSTMData, app.ThisStudyLSTMLat);
+                                        LSTM_REC = NaN(1,app.NMonths);
+                                        LSTM_REC(1,[app.ThisStudyLSTMMN]) = LSTM_BA;
+                                        REC = repmat(LSTM_REC,3,1);
+
+                                        %% RF
+                                    case 'rf_g'
+                                        RF_BA = app.weightedBasinMean(app.ThisStudyRFData, app.ThisStudyRFLat);
+                                        RF_REC = NaN(1,app.NMonths);
+                                        RF_REC(1,[app.ThisStudyRFMN]) = RF_BA;
+                                        REC = repmat(RF_REC,3,1);
+                                end
+
+                                if isempty(REC), continue; end
+                                REC = app.prepSeries(REC, rawName);
+                                % Pick dataset color safely
+                                if isfield(colors,nodeKey)
+                                    c = colors.(nodeKey);
+                                else
+                                    c = [0.5 0.5 0.5]; % fallback gray
+                                end
+
+                                % Fill band (flat since single dataset)
+                                % fill(app.UIAxes, [x fliplr(x)], [REC(2,x) fliplr(REC(1,x))], ...
+                                %     c, 'FaceAlpha',0.2, 'EdgeColor','none');
+                                hold(app.UIAxes,'on');
+
+                                % Mean line
+                                plot(app.UIAxes, x, REC(3,x), 'Color', c, 'LineWidth',1.5,'DisplayName', strcat(rawName));%," RTWSA"
+
+                            end
+                            % Axes settings
+                            grid(app.UIAxes,'on');
+                            app.UIAxes.FontName = 'Times New Roman';
+                            app.UIAxes.FontSize = 14;
+                            app.UIAxes.XLabel.String = 'Time (Years)';
+                            app.UIAxes.XLabel.FontName = 'Times New Roman';
+                            app.UIAxes.XLabel.FontWeight = 'bold';
+                            app.UIAxes.XLabel.FontSize = 18;
+                            app.UIAxes.YLabel.String = '(R)TWSA (mm)';   % left axis label
+                            app.UIAxes.YLabel.FontName = 'Times New Roman';
+                            app.UIAxes.YLabel.FontWeight = 'bold';
+                            app.UIAxes.YLabel.FontSize = 18;
+                            % Lyticks = 0:round(max(REC,2)/5):max(REC,2);   % adjust step as needed
+                            % app.UIAxes.YTick = Lyticks;
+                            hold(app.UIAxes,'off');
+                            %% ==================== PRECIPITATION (inverted, on right axis, with gap to TWS) ====================
+                            selectedNodes = app.Precipitation.CheckedNodes;
+                            yyaxis(app.UIAxes,'right');
+                            yl = ylabel(app.UIAxes,'Precipitation (mm)');  % get handle
+                            yl.FontSize = 18;
+                            yl.FontName = 'Times New Roman';
+                            yl.FontWeight = 'bold';
+                            set(app.UIAxes,'YDir','reverse');  % invert the axis so bars grow downward
+
+                            precipData = []; precipLabels = {};
+                            for i = 1:numel(selectedNodes)
+                                if ~isempty(selectedNodes(i).Children), continue; end
+                                rawName = strtrim(selectedNodes(i).Text);
+                                nodeKey = lower(rawName);
+                                clear data
+
+                                switch nodeKey
+                                    case 'imd'
+                                        % IMD (already in mm monthly)
+                                        app.IMD_BA = app.weightedBasinMean(app.IMDData, app.IMDLat);
+                                        data = NaN(1,app.NMonths); data(1,app.IMDMN) = app.IMD_BA;
+
+                                    case 'gpcp'
+                                        % GPCP (mm/month)
+                                        app.GPCP_BA = app.weightedBasinMean(app.GPCPData, app.GPCPLat);
+                                        data = NaN(1,app.NMonths); data(1,app.GPCPMN) = app.GPCP_BA;
+
+                                    case 'era5'
+                                        % ERA5 'tp' is meters; convert to mm
+                                        app.ERA5_BA = app.weightedBasinMean(app.ERA5Data, app.ERA5Lat);
+                                        data = NaN(1,app.NMonths); data(1,app.ERA5MN) = app.ERA5_BA;
+                                end
+
+                                if exist('data','var')
+                                    precipData   = [precipData; data];    %#ok<AGROW>
+                                    precipLabels = [precipLabels; nodeKey]; %#ok<AGROW>
+                                end
+                            end
+
+                            if ~isempty(precipData)
+                                % What’s selected?
+                                nSel      = size(precipData,1);
+                                hasIMD    = any(strcmpi(precipLabels,'imd'));
+                                % Stats in window
+                                p_min  = min(precipData(:,x),[],1,'omitnan');
+                                p_max  = max(precipData(:,x),[],1,'omitnan');
+                                p_mean = mean(precipData(:,x),1,'omitnan');
+                                Pmax   = max(p_max,[],'omitnan');
+
+                                % ---- Plot according to selection rules ----
+                                if nSel == 1
+                                    % Only one dataset selected
+                                    ydata = precipData(1,x);
+                                    if strcmpi(precipLabels{1},'imd')
+                                        hold(app.UIAxes,'on');
+                                        % IMD as open circles (inverted)
+                                        bar(app.UIAxes, x, ydata, 0.4, 'FaceColor','none','EdgeColor',[0.2 0.7 0.9],'LineWidth',1.2, 'DisplayName','IMD Precip');
+                                        plot(app.UIAxes, x, ydata, 'o', 'Color','k', 'MarkerFaceColor','w','MarkerSize',4,'DisplayName','IMD Precip');
+                                    elseif strcmpi(precipLabels{1},'gpcp')
+                                        bar(app.UIAxes, x, ydata, 0.4, 'FaceColor','none','EdgeColor',[0.2 0.7 0.9],'LineWidth',1.2, 'DisplayName','GPCP Precip');
+                                    else % ERA5
+                                        bar(app.UIAxes, x, ydata, 0.4, 'FaceColor','none','EdgeColor',[0.2 0.7 0.9],'LineWidth',1.2, 'DisplayName','ERA5 Precip');
+                                    end
+                                elseif nSel == 2
+                                    % Multiple selected
+                                    % (Only IMD points + whiskers + hollow mean bar in blue tones)
+                                    % Hollow mean bar (blue edge)
+                                    hold(app.UIAxes,'on');
+                                    bar(app.UIAxes, x, p_mean, 0.45, 'FaceColor','none','EdgeColor',[0.2 0.7 0.9],'LineWidth',1.2, 'DisplayName','Mean Precip');
+                                    % Whiskers (min–max) behind mean
+                                    legendAdded = false;  % flag to ensure legend appears only once
+
+                                    for k = 1:numel(x)
+                                        if ~legendAdded
+                                            % First whisker line with legend
+                                            line(app.UIAxes, [x(k) x(k)], [p_max(k) p_min(k)],'Color',[0.35 0.35 0.35], 'LineWidth',1.0,'LineStyle','-', 'Marker','none', 'DisplayName','Precip Range');
+                                            legendAdded = true;  % next lines won’t have legend
+                                        else
+                                            % Other lines: no legend
+                                            line(app.UIAxes, [x(k) x(k)], [p_max(k) p_min(k)],'Color',[0.35 0.35 0.35], 'LineWidth',1.0,'LineStyle','-', 'Marker','none', 'HandleVisibility','off');
+                                        end
+                                    end
+
+                                    if hasIMD
+                                        % Plot IMD as “o” markers
+                                        j = find(strcmpi(precipLabels,'imd'),1);
+                                        plot(app.UIAxes, x, precipData(j,x), 'o', 'Color','k', 'MarkerFaceColor','w','MarkerSize',4,'DisplayName','IMD Precip');
+                                    end
+                                else
+                                    hold(app.UIAxes,'on');
+                                    bar(app.UIAxes, x, p_mean, 0.45, 'FaceColor','none','EdgeColor',[0.2 0.7 0.9],'LineWidth',1.2, 'DisplayName','Mean Precip');
+                                    j = find(strcmpi(precipLabels,'imd'),1);
+                                    plot(app.UIAxes, x, precipData(j,x), 'o', 'Color','k', 'MarkerFaceColor','w','MarkerSize',4,'DisplayName','IMD Precip');
+                                    legendAdded = false;  % flag to ensure legend appears only once
+
+                                    for k = 1:numel(x)
+                                        if ~legendAdded
+                                            % First whisker line with legend
+                                            line(app.UIAxes, [x(k) x(k)], [p_max(k) p_min(k)],'Color',[0.35 0.35 0.35], 'LineWidth',1.0,'LineStyle','-', 'Marker','none', 'DisplayName','Precip Range');
+                                            legendAdded = true;  % next lines won’t have legend
+                                        else
+                                            % Other lines: no legend
+                                            line(app.UIAxes, [x(k) x(k)], [p_max(k) p_min(k)],'Color',[0.35 0.35 0.35], 'LineWidth',1.0,'LineStyle','-', 'Marker','none', 'HandleVisibility','off');
+                                        end
+                                    end
+
+
+                                end
+
+                                % ---------- Dynamic Axis coordination (TWSA + Precip Gap) ----------
+                                yyaxis(app.UIAxes,'left');
+
+                                % Collect ALL TWSA data from plotted series in the selected window
+                                allTWSA = [];
+                                h = findall(app.UIAxes,'Type','Line'); % get plotted lines
+                                for k = 1:numel(h)
+                                    ydata = h(k).YData;
+                                    xdata = h(k).XData;
+                                    % only keep values within the sIdx:eIdx window
+                                    mask = (xdata >= sIdx & xdata <= eIdx);
+                                    if any(mask)
+                                        allTWSA = [allTWSA, ydata(mask)];
+                                    end
+                                end
+
+                                if ~isempty(allTWSA)
+                                    % Dynamic limits based on selected time window
+                                    twsMin = min(allTWSA, [], 'omitnan');
+                                    twsMax = max(allTWSA, [], 'omitnan');
+
+                                    % Add padding for readability
+                                    pad = 0.15 * (twsMax - twsMin);
+                                    twsLimits = [twsMin , twsMax + pad];
+
+                                    % Apply limits to left axis
+                                    ylim(app.UIAxes, twsLimits);
+
+                                    % Dynamic ticks
+                                    step = round((twsMax - twsMin) / 5);
+                                    if step == 0, step = 1; end
+                                    app.UIAxes.YTick = round(twsMin):step:round(twsMax);
+
+                                    % -------- Right axis (precipitation, inverted, with gap) --------
+                                    yyaxis(app.UIAxes,'right');
+                                    Pmax = max(p_max,[],'omitnan');   % already computed from precip data
+                                    gap  = 1.2 * (twsLimits(2) - twsLimits(1)); % proportional gap
+                                    ylim(app.UIAxes, [0 Pmax + gap]);
+                                    yticks(app.UIAxes, 0:round(Pmax/5):Pmax);
+                                end
+
+                            end
+
+                            app.plotSelectionMean(x);
+                            app.drawUncertaintyBand(x);
+                            % Ensure grid and axis font
+                            grid(app.UIAxes, 'on');
+                            app.UIAxes.FontName = 'Times New Roman';
+                            app.UIAxes.FontSize = 18* scale;
+
+                            % Axis labels
+                            app.UIAxes.XLabel.String = 'Time (Years)';
+                            app.UIAxes.XLabel.FontName = 'Times New Roman';
+                            app.UIAxes.XLabel.FontWeight = 'bold';
+                            app.UIAxes.XLabel.FontSize = 18* scale;
+                            % Create legend AFTER plotting
+                            lg = legend(app.UIAxes, 'show');
+                            % Legend configuration
+                            % if exist('newWidth','var') && ~isempty(newWidth)
+                            lg.NumColumns =9;% min(9, floor(newWidth/150));
+                            % else
+                            %     lg.NumColumns = 3; % fallback
+                            % end
+                            lg.Location    = 'southoutside';
+                            lg.Orientation = 'horizontal';
+                            lg.Box         = 'on';
+                            lg.Interpreter = 'none';
+                            lg.AutoUpdate  = 'off';
+                            lg.FontName    = 'Times New Roman';
+                            lg.FontWeight  = 'bold';
+
+                            if exist('scale','var') && ~isempty(scale)
+                                lg.FontSize = 10* scale;
+                            else
+                                lg.FontSize = 12; % fallback
+                            end
+
+                            hold(app.UIAxes, 'off');
+
+                        case 'Annual'
+                            cla(app.UIAxes, 'reset');
+                            hold(app.UIAxes,'on'); % clear axes before plotting anything
+                            % Define the starting and ending years for the slider scale
+                            startYr = 1901;
+                            endYr = year(app.DataEndDate);
+                            allYrs = startYr:endYr;
+                            % Get selected time range from slider (months -> years)
+                            yIdx = app.sliderYearIdx();
+                            sIdx = yIdx(1);
+                            eIdx = yIdx(2);
+                            sIdx = max(sIdx,1);
+                            eIdx = min(eIdx, numel(allYrs));
+                            selectedTimeRange = allYrs(sIdx:eIdx);
+                            x = sIdx:eIdx;
+                            % Get start & end years of current visible time range
+                            tStart = selectedTimeRange(1);
+                            tEnd   = selectedTimeRange(end);
+
+                            % Calculate total span in years
+                            spanYrs = tEnd - tStart;
+
+                            % Choose a step size dynamically (prevent overlap)
+                            if spanYrs > 40
+                                step = 10;   % e.g., large range → coarser ticks
+                            elseif spanYrs > 20
+                                step = 5;
+                            elseif spanYrs > 10
+                                step = 2;
+                            else
+                                step = 1;    % short range → finer ticks
+                            end
+
+                            % Define ticks
+                            tickYrs = tStart:step:tEnd;
+
+                            % Apply ticks and labels
+                            app.UIAxes.XTick = find(ismember(allYrs, tickYrs));
+                            app.UIAxes.XTickLabel = cellstr(num2str(tickYrs'));
+
+                            % Set axis limits (numeric)
+                            xlim(app.UIAxes, [sIdx eIdx]);
+                            timescales = app.TimescaleDropDown.Value;
+                            legendItems = {};
+                            %% ==================== RECONSTRUCTED TREE ====================
+                            selectedNodes = app.RTWSA.CheckedNodes;
+                            % Colors for different reconstructions (normalized keys)
+                            colors = struct('hg19', [0.0 0.60 0.50], ...   % teal
+                                'p25',[0.95 0.60 0.20], ...  % golden orange
+                                'l21',       [0.35 0.70 0.90], ...  % light blue
+                                'd23',     [0.90 0.10 0.15], ...  % red
+                                'm25',   [0.60 0.40 0.20]);     % brown
+
+                            for i = 1:numel(selectedNodes)
+                                % Skip parent nodes
+                                if ~isempty(selectedNodes(i).Children), continue; end
+
+                                rawName = strtrim(selectedNodes(i).Text); % clean up
+                                nodeKey = lower(rawName); % normalize to lowercase
+
+                                REC = [];
+                                switch nodeKey
+                                    %% HUMPHREY (6 datasets)
+                                    case 'hg19'
+                                        Hp_REC = NaN(6,app.NMonths);
+                                        Hp_REC(1,[app.Hp_GERECMN]) = app.weightedBasinMean(app.Hp_GERECData, app.Hp_GERECLat);
+                                        Hp_REC(2,[app.Hp_GGRECMN]) = app.weightedBasinMean(app.Hp_GGRECData, app.Hp_GGRECLat);
+                                        Hp_REC(3,[app.Hp_GMRECMN]) = app.weightedBasinMean(app.Hp_GMRECData, app.Hp_GMRECLat);
+                                        Hp_REC(4,[app.Hp_JERECMN]) = app.weightedBasinMean(app.Hp_JERECData, app.Hp_JERECLat);
+                                        Hp_REC(5,[app.Hp_JGRECMN]) = app.weightedBasinMean(app.Hp_JGRECData, app.Hp_JGRECLat);
+                                        Hp_REC(6,[app.Hp_JMRECMN]) = app.weightedBasinMean(app.Hp_JMRECData, app.Hp_JMRECLat);
+
+                                        % Convert monthly to annual mean - handle partial years
+                                        Hp_REC_annual = NaN(6,app.NYears);
+                                        for datasetIdx = 1:6
+                                            monthly_data = Hp_REC(datasetIdx,:);
+                                            for yrIdx = 1:app.NYears
+                                                start_month = (yrIdx-1)*12 + 1;
+                                                end_month = yrIdx*12;
+                                                % Only calculate if we have data for this year
+                                                year_data = monthly_data(start_month:end_month);
+                                                if any(~isnan(year_data))
+                                                    Hp_REC_annual(datasetIdx,yrIdx) = mean(year_data, 'omitnan');
+                                                end
+                                            end
+                                        end
+
+                                        REC = [
+                                            min(Hp_REC_annual, [], 1,'omitnan');
+                                            max(Hp_REC_annual, [], 1,'omitnan');
+                                            mean(Hp_REC_annual, 1,'omitnan')
+                                            ];
+
+                                        %% PALAZZOLI (4 datasets)
+                                    case 'p25'
+                                        Pl_REC = NaN(4,app.NMonths);
+                                        Pl_REC(1,[app.PalazzoliLSTMMN])        = 10*app.weightedBasinMean(app.PalazzoliLSTMData, app.PalazzoliLSTMLat);
+                                        Pl_REC(2,[app.PalazzoliLSTMnoLCSIFMN]) = 10*app.weightedBasinMean(app.PalazzoliLSTMnoLCSIFData, app.PalazzoliLSTMnoLCSIFLat);
+                                        Pl_REC(3,[app.PalazzoliBiLSTMMN])      = 10*app.weightedBasinMean(app.PalazzoliBiLSTMData, app.PalazzoliBiLSTMLat);
+                                        Pl_REC(4,[app.PalazzoliBiLSTMnoLCSIFMN]) = 10*app.weightedBasinMean(app.PalazzoliBiLSTMnoLCSIFData, app.PalazzoliBiLSTMnoLCSIFLat);
+
+                                        % Convert monthly to annual mean - handle partial years
+                                        Pl_REC_annual = NaN(4,app.NYears);
+                                        for datasetIdx = 1:4
+                                            monthly_data = Pl_REC(datasetIdx,:);
+                                            for yrIdx = 1:app.NYears
+                                                start_month = (yrIdx-1)*12 + 1;
+                                                end_month = yrIdx*12;
+                                                % Only calculate if we have data for this year
+                                                year_data = monthly_data(start_month:end_month);
+                                                if any(~isnan(year_data))
+                                                    Pl_REC_annual(datasetIdx,yrIdx) = mean(year_data, 'omitnan');
+                                                end
+                                            end
+                                        end
+
+                                        REC = [
+                                            min(Pl_REC_annual, [], 1,'omitnan');
+                                            max(Pl_REC_annual, [], 1,'omitnan');
+                                            mean(Pl_REC_annual, 1,'omitnan')
+                                            ];
+
+                                        %% LI (single)
+                                    case 'l21'
+                                        Li_BA = 10*app.weightedBasinMean(app.LiRECData, app.LiRECLat);
+                                        Li_REC = NaN(1,app.NMonths);
+                                        Li_REC(1,[app.LiRECMN]) = Li_BA;
+
+                                        % Convert monthly to annual mean - handle partial years
+                                        Li_REC_annual = NaN(1,app.NYears);
+                                        monthly_data = Li_REC(1,:);
+                                        for yrIdx = 1:app.NYears
+                                            start_month = (yrIdx-1)*12 + 1;
+                                            end_month = yrIdx*12;
+                                            % Only calculate if we have data for this year
+                                            year_data = monthly_data(start_month:end_month);
+                                            if any(~isnan(year_data))
+                                                Li_REC_annual(1,yrIdx) = mean(year_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(Li_REC_annual,3,1);
+
+                                        %% DENG (single)
+                                    case 'd23'
+                                        Deng_BA = app.weightedBasinMean(app.DengRECData, app.DengRECLat);
+                                        Deng_REC = NaN(1,app.NMonths);
+                                        Deng_REC(1,[app.DengRECMN]) = Deng_BA;
+
+                                        % Convert monthly to annual mean - handle partial years
+                                        Deng_REC_annual = NaN(1,app.NYears);
+                                        monthly_data = Deng_REC(1,:);
+                                        for yrIdx = 1:app.NYears
+                                            start_month = (yrIdx-1)*12 + 1;
+                                            end_month = yrIdx*12;
+                                            % Only calculate if we have data for this year
+                                            year_data = monthly_data(start_month:end_month);
+                                            if any(~isnan(year_data))
+                                                Deng_REC_annual(1,yrIdx) = mean(year_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(Deng_REC_annual,3,1);
+
+                                        %% MANDAL (single)
+                                    case 'm25'
+                                        Mandal_BA = app.weightedBasinMean(app.MandalRECData, app.MandalRECLat);
+                                        Mandal_REC = NaN(1,app.NMonths);
+                                        Mandal_REC(1,[app.MandalRECMN]) = Mandal_BA;
+
+                                        % Convert monthly to annual mean - handle partial years
+                                        Mandal_REC_annual = NaN(1,app.NYears);
+                                        monthly_data = Mandal_REC(1,:);
+                                        for yrIdx = 1:app.NYears
+                                            start_month = (yrIdx-1)*12 + 1;
+                                            end_month = yrIdx*12;
+                                            % Only calculate if we have data for this year
+                                            year_data = monthly_data(start_month:end_month);
+                                            if any(~isnan(year_data))
+                                                Mandal_REC_annual(1,yrIdx) = mean(year_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(Mandal_REC_annual,3,1);
+                                end
+
+                                REC = app.prepSeries(REC, rawName);
+                                % Pick color safely
+                                if isfield(colors,nodeKey)
+                                    c = colors.(nodeKey);
+                                else
+                                    c = [0.5 0.5 0.5];
+                                end
+
+                                % Fill band (flat since single dataset)
+                                hold(app.UIAxes, 'on');
+
+                                if strcmp(nodeKey, 'hg19') || strcmp(nodeKey, 'p25')
+                                    % Plot filled area
+                                    fill(app.UIAxes, [x fliplr(x)], [REC(2, x) fliplr(REC(1, x))],c, 'FaceAlpha', 0.2, 'EdgeColor', 'none','DisplayName', strcat(rawName," Range"));
+                                end
+
+                                % Plot main line
+                                plot(app.UIAxes, x, REC(3, x), 'Color', c, 'LineWidth',1.5,'LineStyle','--','DisplayName', strcat(rawName));
+
+                            end
+
+                            % Get selected GRACE datasets
+                            selectedNodes = app.TWSA.CheckedNodes;
+                            hold(app.UIAxes,'on');
+                            % Colors for GRACE datasets (normalized keys)
+                            colors = struct( ...
+                                'jpl',  [0.2 0.2 0.2], ...  % dark gray
+                                'csr',  [0.5 0.5 0.5], ...  % medium gray
+                                'gsfc', [0.8 0.8 0.8]);     % light gray
+                            markers= struct( ...
+                                'jpl',  "o", ...  % dark gray
+                                'csr',  "+", ...  % medium gray
+                                'gsfc', '*' );     % light gray
+
+                            for i = 1:numel(selectedNodes)
+                                % Skip non-leaf nodes
+                                if ~isempty(selectedNodes(i).Children), continue; end
+
+                                rawName = strtrim(selectedNodes(i).Text);  % remove spaces
+                                nodeKey = lower(rawName);
+                                REC = [];
+                                switch nodeKey
+                                    case 'jpl'
+                                        JPL_BA = 10*app.weightedBasinMean(app.JPLTWSData, app.JPLTWSLat);
+                                        JPL_TWSA = NaN(1,app.NMonths);
+                                        JPL_TWSA(1,[app.JPLTWSMN]) = JPL_BA;
+                                        % Convert monthly to annual mean - handle partial years
+                                        JPL_annual = NaN(1,app.NYears);
+                                        for yrIdx = 1:app.NYears
+                                            start_month = (yrIdx-1)*12 + 1;
+                                            end_month = yrIdx*12;
+                                            % Only calculate if we have data for this year
+                                            year_data = JPL_TWSA(start_month:end_month);
+                                            if any(~isnan(year_data))
+                                                JPL_annual(1,yrIdx) = mean(year_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(JPL_annual,3,1);
+
+                                    case 'csr'
+                                        CSR_BA = 10*app.weightedBasinMean(app.CSRTWSData, app.CSRTWSLat);
+                                        CSR_TWSA = NaN(1,app.NMonths);
+                                        CSR_TWSA(1,[app.CSRTWSMN]) = CSR_BA;
+                                        % Convert monthly to annual mean - handle partial years
+                                        CSR_annual = NaN(1,app.NYears);
+                                        for yrIdx = 1:app.NYears
+                                            start_month = (yrIdx-1)*12 + 1;
+                                            end_month = yrIdx*12;
+                                            % Only calculate if we have data for this year
+                                            year_data = CSR_TWSA(start_month:end_month);
+                                            if any(~isnan(year_data))
+                                                CSR_annual(1,yrIdx) = mean(year_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(CSR_annual,3,1);
+
+                                    case 'gsfc'
+                                        GSFC_BA = 10*app.weightedBasinMean(app.GFSCTWSData, app.GFSCTWSLat);
+                                        GSFC_TWSA = NaN(1,app.NMonths);
+                                        GSFC_TWSA(1,[app.GFSCTWSMN]) = GSFC_BA;
+                                        % Convert monthly to annual mean - handle partial years
+                                        GSFC_annual = NaN(1,app.NYears);
+                                        for yrIdx = 1:app.NYears
+                                            start_month = (yrIdx-1)*12 + 1;
+                                            end_month = yrIdx*12;
+                                            % Only calculate if we have data for this year
+                                            year_data = GSFC_TWSA(start_month:end_month);
+                                            if any(~isnan(year_data))
+                                                GSFC_annual(1,yrIdx) = mean(year_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(GSFC_annual,3,1);
+
+                                    otherwise
+                                        disp(['[TWSA] Skipping unhandled node: "', rawName, '"']);
+                                        continue;
+                                end
+
+                                if isempty(REC), continue; end
+                                REC = app.prepSeries(REC, rawName);
+                                eIdx_plot = min(eIdx, size(REC,2));
+                                x_plot = sIdx:eIdx_plot;
+
+                                % Choose dataset color (fallback if missing)
+                                if isfield(colors, nodeKey)
+                                    c = colors.(nodeKey);
+                                else
+                                    c = [0.5 0.5 0.5];
+                                end
+
+                                if isfield(markers, nodeKey)
+                                    d = markers.(nodeKey);
+                                else
+                                    d = 'square';
+                                end
+
+                                plot(app.UIAxes, x_plot, REC(3,x_plot), 'Color', c, 'LineWidth', 2,'Marker',d, 'DisplayName', strcat(upper(nodeKey)));
+                            end
+
+                            %% ==================== THIS STUDY TREE ====================
+                            selectedNodes = app.This_Study.CheckedNodes;
+                            hold(app.UIAxes,'on');
+                            % Colors for each of your models
+                            colors = struct( ...
+                                'rf_imd',     [0.0 0.45 0.70], ...   % strong blue
+                                'ann_g',      [0.85 0.33 0.10], ...  % bright orange
+                                'ann_imd',     [0.93 0.69 0.13], ...  % yellow
+                                'rf_g',       [0.49 0.18 0.56]);     % purple
+
+                            for i = 1:numel(selectedNodes)
+                                % Skip parent nodes
+                                if ~isempty(selectedNodes(i).Children), continue; end
+
+                                rawName = strtrim(selectedNodes(i).Text); % "Best", "ANN", etc.
+                                nodeKey = lower(rawName);                 % normalize to lowercase
+
+                                REC = [];
+                                switch nodeKey
+                                    %% BEST
+                                    case 'rf_imd'
+                                        Best_BA = app.weightedBasinMean(app.ThisStudyBestData, app.ThisStudyBestLat);
+                                        Best_REC = NaN(1,app.NMonths);
+                                        Best_REC(1,[app.ThisStudyBestMN]) = Best_BA;
+                                        % Convert monthly to annual mean - handle partial years
+                                        Best_annual = NaN(1,app.NYears);
+                                        monthly_data = Best_REC(1,:);
+                                        for yrIdx = 1:app.NYears
+                                            start_month = (yrIdx-1)*12 + 1;
+                                            end_month = yrIdx*12;
+                                            % Only calculate if we have data for this year
+                                            year_data = monthly_data(start_month:end_month);
+                                            if any(~isnan(year_data))
+                                                Best_annual(1,yrIdx) = mean(year_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(Best_annual,3,1);
+
+                                        %% ANN
+                                    case 'ann_g'
+                                        ANN_BA = app.weightedBasinMean(app.ThisStudyANNData, app.ThisStudyANNLat);
+                                        ANN_REC = NaN(1,app.NMonths);
+                                        ANN_REC(1,[app.ThisStudyANNMN]) = ANN_BA;
+                                        % Convert monthly to annual mean - handle partial years
+                                        ANN_annual = NaN(1,app.NYears);
+                                        monthly_data = ANN_REC(1,:);
+                                        for yrIdx = 1:app.NYears
+                                            start_month = (yrIdx-1)*12 + 1;
+                                            end_month = yrIdx*12;
+                                            % Only calculate if we have data for this year
+                                            year_data = monthly_data(start_month:end_month);
+                                            if any(~isnan(year_data))
+                                                ANN_annual(1,yrIdx) = mean(year_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(ANN_annual,3,1);
+
+                                        %% LSTM
+                                    case 'ann_imd'
+                                        LSTM_BA = app.weightedBasinMean(app.ThisStudyLSTMData, app.ThisStudyLSTMLat);
+                                        LSTM_REC = NaN(1,app.NMonths);
+                                        LSTM_REC(1,[app.ThisStudyLSTMMN]) = LSTM_BA;
+                                        % Convert monthly to annual mean - handle partial years
+                                        LSTM_annual = NaN(1,app.NYears);
+                                        monthly_data = LSTM_REC(1,:);
+                                        for yrIdx = 1:app.NYears
+                                            start_month = (yrIdx-1)*12 + 1;
+                                            end_month = yrIdx*12;
+                                            % Only calculate if we have data for this year
+                                            year_data = monthly_data(start_month:end_month);
+                                            if any(~isnan(year_data))
+                                                LSTM_annual(1,yrIdx) = mean(year_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(LSTM_annual,3,1);
+
+                                        %% RF
+                                    case 'rf_g'
+                                        RF_BA = app.weightedBasinMean(app.ThisStudyRFData, app.ThisStudyRFLat);
+                                        RF_REC = NaN(1,app.NMonths);
+                                        RF_REC(1,[app.ThisStudyRFMN]) = RF_BA;
+                                        % Convert monthly to annual mean - handle partial years
+                                        RF_annual = NaN(1,app.NYears);
+                                        monthly_data = RF_REC(1,:);
+                                        for yrIdx = 1:app.NYears
+                                            start_month = (yrIdx-1)*12 + 1;
+                                            end_month = yrIdx*12;
+                                            % Only calculate if we have data for this year
+                                            year_data = monthly_data(start_month:end_month);
+                                            if any(~isnan(year_data))
+                                                RF_annual(1,yrIdx) = mean(year_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(RF_annual,3,1);
+                                end
+
+                                if isempty(REC), continue; end
+                                REC = app.prepSeries(REC, rawName);
+                                % Pick dataset color safely
+                                if isfield(colors,nodeKey)
+                                    c = colors.(nodeKey);
+                                else
+                                    c = [0.5 0.5 0.5]; % fallback gray
+                                end
+
+                                hold(app.UIAxes,'on');
+
+                                % Mean line
+                                plot(app.UIAxes, x, REC(3,x), 'Color', c, 'LineWidth',1.5,'DisplayName', strcat(rawName));
+
+                            end
+
+                            % Axes settings
+                            grid(app.UIAxes,'on');
+                            app.UIAxes.FontName = 'Times New Roman';
+                            app.UIAxes.FontSize = 14;
+                            app.UIAxes.XLabel.String = 'Time (Years)';
+                            app.UIAxes.XLabel.FontName = 'Times New Roman';
+                            app.UIAxes.XLabel.FontWeight = 'bold';
+                            app.UIAxes.XLabel.FontSize = 18;
+                            app.UIAxes.YLabel.String = '(R)TWSA (mm)';   % left axis label
+                            app.UIAxes.YLabel.FontName = 'Times New Roman';
+                            app.UIAxes.YLabel.FontWeight = 'bold';
+                            app.UIAxes.YLabel.FontSize = 18;
+
+                            hold(app.UIAxes,'off');
+
+                            %% ==================== PRECIPITATION (inverted, on right axis, with gap to TWS) ====================
+                            selectedNodes = app.Precipitation.CheckedNodes;
+                            yyaxis(app.UIAxes,'right');
+                            yl = ylabel(app.UIAxes,'Precipitation (mm)');  % get handle
+                            yl.FontSize = 18;
+                            yl.FontName = 'Times New Roman';
+                            yl.FontWeight = 'bold';
+                            set(app.UIAxes,'YDir','reverse');  % invert the axis so bars grow downward
+
+                            precipData = []; precipLabels = {};
+                            for i = 1:numel(selectedNodes)
+                                if ~isempty(selectedNodes(i).Children), continue; end
+                                rawName = strtrim(selectedNodes(i).Text);
+                                nodeKey = lower(rawName);
+                                clear data
+
+                                switch nodeKey
+                                    case 'imd'
+                                        % IMD (already in mm monthly) - convert to annual sum
+                                        app.IMD_BA = app.weightedBasinMean(app.IMDData, app.IMDLat);
+                                        data_monthly = NaN(1,app.NMonths); data_monthly(1,app.IMDMN) = app.IMD_BA;
+                                        % Convert to annual sum - handle partial years
+                                        data = NaN(1,app.NYears);
+                                        for yrIdx = 1:app.NYears
+                                            start_month = (yrIdx-1)*12 + 1;
+                                            end_month = yrIdx*12;
+                                            % Only calculate if we have data for this year
+                                            year_data = data_monthly(1,start_month:end_month);
+                                            if any(~isnan(year_data))
+                                                data(1,yrIdx) = sum(year_data, 'omitnan');
+                                            end
+                                        end
+
+                                    case 'gpcp'
+                                        % GPCP (mm/month) - convert to annual sum
+                                        app.GPCP_BA = app.weightedBasinMean(app.GPCPData, app.GPCPLat);
+                                        data_monthly = NaN(1,app.NMonths); data_monthly(1,app.GPCPMN) = app.GPCP_BA;
+                                        % Convert to annual sum - handle partial years
+                                        data = NaN(1,app.NYears);
+                                        for yrIdx = 1:app.NYears
+                                            start_month = (yrIdx-1)*12 + 1;
+                                            end_month = yrIdx*12;
+                                            % Only calculate if we have data for this year
+                                            year_data = data_monthly(1,start_month:end_month);
+                                            if any(~isnan(year_data))
+                                                data(1,yrIdx) = sum(year_data, 'omitnan');
+                                            end
+                                        end
+
+                                    case 'era5'
+                                        % ERA5 'tp' is meters; convert to mm and then annual sum
+                                        app.ERA5_BA = app.weightedBasinMean(app.ERA5Data, app.ERA5Lat);
+                                        data_monthly = NaN(1,app.NMonths); data_monthly(1,app.ERA5MN) = app.ERA5_BA;
+                                        % Convert to annual sum - handle partial years
+                                        data = NaN(1,app.NYears);
+                                        for yrIdx = 1:app.NYears
+                                            start_month = (yrIdx-1)*12 + 1;
+                                            end_month = yrIdx*12;
+                                            % Only calculate if we have data for this year
+                                            year_data = data_monthly(1,start_month:end_month);
+                                            if any(~isnan(year_data))
+                                                data(1,yrIdx) = sum(year_data, 'omitnan');
+                                            end
+                                        end
+                                end
+
+                                if exist('data','var')
+                                    precipData   = [precipData; data];    %#ok<AGROW>
+                                    precipLabels = [precipLabels; nodeKey]; %#ok<AGROW>
+                                end
+                            end
+
+                            if ~isempty(precipData)
+                                % What's selected?
+                                nSel      = size(precipData,1);
+                                hasIMD    = any(strcmpi(precipLabels,'imd'));
+                                % Stats in window
+                                p_min  = min(precipData(:,x),[],1,'omitnan');
+                                p_max  = max(precipData(:,x),[],1,'omitnan');
+                                p_mean = mean(precipData(:,x),1,'omitnan');
+                                Pmax   = max(p_max,[],'omitnan');
+
+                                % ---- Plot according to selection rules ----
+                                if nSel == 1
+                                    % Only one dataset selected
+                                    ydata = precipData(1,x);
+                                    if strcmpi(precipLabels{1},'imd')
+                                        hold(app.UIAxes,'on');
+                                        % IMD as open circles (inverted)
+                                        bar(app.UIAxes, x, ydata, 0.4, 'FaceColor','none','EdgeColor',[0.2 0.7 0.9],'LineWidth',1.2, 'DisplayName','IMD Precip');
+                                        plot(app.UIAxes, x, ydata, 'o', 'Color','k', 'MarkerFaceColor','w','MarkerSize',4,'DisplayName','IMD Precip');
+                                    elseif strcmpi(precipLabels{1},'gpcp')
+                                        bar(app.UIAxes, x, ydata, 0.4, 'FaceColor','none','EdgeColor',[0.2 0.7 0.9],'LineWidth',1.2, 'DisplayName','GPCP Precip');
+                                    else % ERA5
+                                        bar(app.UIAxes, x, ydata, 0.4, 'FaceColor','none','EdgeColor',[0.2 0.7 0.9],'LineWidth',1.2, 'DisplayName','ERA5 Precip');
+                                    end
+                                elseif nSel == 2
+                                    % Multiple selected
+                                    hold(app.UIAxes,'on');
+                                    bar(app.UIAxes, x, p_mean, 0.45, 'FaceColor','none','EdgeColor',[0.2 0.7 0.9],'LineWidth',1.2, 'DisplayName','Mean Precip');
+                                    % Whiskers (min-max) behind mean
+                                    legendAdded = false;
+
+                                    for k = 1:numel(x)
+                                        if ~legendAdded
+                                            line(app.UIAxes, [x(k) x(k)], [p_max(k) p_min(k)],'Color',[0.35 0.35 0.35], 'LineWidth',1.0,'LineStyle','-', 'Marker','none', 'DisplayName','Precip Range');
+                                            legendAdded = true;
+                                        else
+                                            line(app.UIAxes, [x(k) x(k)], [p_max(k) p_min(k)],'Color',[0.35 0.35 0.35], 'LineWidth',1.0,'LineStyle','-', 'Marker','none', 'HandleVisibility','off');
+                                        end
+                                    end
+
+                                    if hasIMD
+                                        j = find(strcmpi(precipLabels,'imd'),1);
+                                        plot(app.UIAxes, x, precipData(j,x), 'o', 'Color','k', 'MarkerFaceColor','w','MarkerSize',4,'DisplayName','IMD Precip');
+                                    end
+                                else
+                                    hold(app.UIAxes,'on');
+                                    bar(app.UIAxes, x, p_mean, 0.45, 'FaceColor','none','EdgeColor',[0.2 0.7 0.9],'LineWidth',1.2, 'DisplayName','Mean Precip');
+                                    j = find(strcmpi(precipLabels,'imd'),1);
+                                    plot(app.UIAxes, x, precipData(j,x), 'o', 'Color','k', 'MarkerFaceColor','w','MarkerSize',4,'DisplayName','IMD Precip');
+                                    legendAdded = false;
+
+                                    for k = 1:numel(x)
+                                        if ~legendAdded
+                                            line(app.UIAxes, [x(k) x(k)], [p_max(k) p_min(k)],'Color',[0.35 0.35 0.35], 'LineWidth',1.0,'LineStyle','-', 'Marker','none', 'DisplayName','Precip Range');
+                                            legendAdded = true;
+                                        else
+                                            line(app.UIAxes, [x(k) x(k)], [p_max(k) p_min(k)],'Color',[0.35 0.35 0.35], 'LineWidth',1.0,'LineStyle','-', 'Marker','none', 'HandleVisibility','off');
+                                        end
+                                    end
+                                end
+
+                                % ---------- Dynamic Axis coordination (TWSA + Precip Gap) ----------
+                                yyaxis(app.UIAxes,'left');
+
+                                % Collect ALL TWSA data from plotted series in the selected window
+                                allTWSA = [];
+                                h = findall(app.UIAxes,'Type','Line'); % get plotted lines
+                                for k = 1:numel(h)
+                                    ydata = h(k).YData;
+                                    xdata = h(k).XData;
+                                    % only keep values within the sIdx:eIdx window
+                                    mask = (xdata >= sIdx & xdata <= eIdx);
+                                    if any(mask)
+                                        allTWSA = [allTWSA, ydata(mask)];
+                                    end
+                                end
+
+                                if ~isempty(allTWSA)
+                                    % Dynamic limits based on selected time window
+                                    twsMin = min(allTWSA, [], 'omitnan');
+                                    twsMax = max(allTWSA, [], 'omitnan');
+                                    disp(twsMax)
+                                    % Add padding for readability
+                                    %pad = 0.15 * (twsMax - twsMin);
+                                    twsLimits = [twsMin , twsMax];% + pad];
+
+
+                                    % Apply limits to left axis
+                                    ylim(app.UIAxes, twsLimits);
+
+                                    % Dynamic ticks
+                                    step = round((twsMax - twsMin) / 5);
+                                    if step == 0, step = 1; end
+                                    app.UIAxes.YTick = round(twsMin):step:round(twsMax);
+
+                                    % -------- Right axis (precipitation, inverted, with gap) --------
+                                    yyaxis(app.UIAxes,'right');
+                                    Pmax = max(p_max,[],'omitnan');
+                                    gap  = 1.2 * (twsLimits(2) - twsLimits(1)); % proportional gap
+                                    ylim(app.UIAxes, [0 Pmax + gap]);
+                                    yticks(app.UIAxes, 0:round(Pmax/5):Pmax);
+                                end
+                            end
+                            app.plotSelectionMean(x);
+                            app.drawUncertaintyBand(x);
+                            % Ensure grid and axis font
+                            grid(app.UIAxes, 'on');
+                            app.UIAxes.FontName = 'Times New Roman';
+                            app.UIAxes.FontSize = 18* scale;;
+
+                            % Axis labels
+                            app.UIAxes.XLabel.String = 'Time (Years)';
+                            app.UIAxes.XLabel.FontName = 'Times New Roman';
+                            app.UIAxes.XLabel.FontWeight = 'bold';
+                            app.UIAxes.XLabel.FontSize = 18* scale;;
+                            % Create legend AFTER plotting
+                            lg = legend(app.UIAxes, 'show');
+                            % Legend configuration
+                            % if exist('newWidth','var') && ~isempty(newWidth)
+                            %     lg.NumColumns = min(9, floor(newWidth/150));
+                            % else
+                            lg.NumColumns = 9; % fallback
+                            % end
+                            lg.Location    = 'southoutside';
+                            lg.Orientation = 'horizontal';
+                            lg.Box         = 'on';
+                            lg.Interpreter = 'none';
+                            lg.AutoUpdate  = 'off';
+                            lg.FontName    = 'Times New Roman';
+                            lg.FontWeight  = 'bold';
+
+                            if exist('scale','var') && ~isempty(scale)
+                                lg.FontSize = 10* scale;
+                            else
+                                lg.FontSize = 12; % fallback
+                            end
+
+                            hold(app.UIAxes, 'off');
+                        case 'Decadal'
+                            cla(app.UIAxes, 'reset');
+                            hold(app.UIAxes,'on'); % clear axes before plotting anything
+                            % Define the starting and ending years for the slider scale
+                            startYr = 1901;
+                            endYr = year(app.DataEndDate);
+                            allYrs = startYr:endYr;
+                            % Get selected time range from slider (months -> years)
+                            yIdx = app.sliderYearIdx();
+                            sIdx = yIdx(1);
+                            eIdx = yIdx(2);
+                            sIdx = max(sIdx,1);
+                            eIdx = min(eIdx, numel(allYrs));
+                            selectedTimeRange = allYrs(sIdx:eIdx);
+
+                            % Calculate decadal bins for the selected time range
+                            tStart = selectedTimeRange(1);
+                            tEnd = selectedTimeRange(end);
+
+                            % Create decade bins (1901-1910, 1911-1920, etc.)
+                            decadeStarts = floor(tStart/10)*10+1:10:floor(tEnd/10)*10+1;
+                            if isempty(decadeStarts)
+                                decadeStarts = tStart;
+                            end
+
+                            % Calculate decade centers for plotting
+                            decadeCenters = decadeStarts + 4.5; % Middle of the decade
+                            x = 1:numel(decadeStarts);
+
+                            % Apply ticks and labels
+                            app.UIAxes.XTick = x;
+                            decadeLabels = cell(1, numel(decadeStarts));
+                            for i = 1:numel(decadeStarts)
+                                decadeEnd = min(decadeStarts(i) + 9, tEnd);
+                                decadeLabels{i} = sprintf('%d-%d', decadeStarts(i), decadeEnd);
+                            end
+                            app.UIAxes.XTickLabel = decadeLabels;
+
+                            % Set axis limits
+                            xlim(app.UIAxes, [0.5 numel(decadeStarts)+0.5]);
+
+                            timescales = app.TimescaleDropDown.Value;
+                            legendItems = {};
+
+                            %% ==================== RECONSTRUCTED TREE ====================
+                            selectedNodes = app.RTWSA.CheckedNodes;
+                            % Colors for different reconstructions (normalized keys)
+                            colors = struct('hg19', [0.0 0.60 0.50], ...   % teal
+                                'p25',[0.95 0.60 0.20], ...  % golden orange
+                                'l21',       [0.35 0.70 0.90], ...  % light blue
+                                'd23',     [0.90 0.10 0.15], ...  % red
+                                'm25',   [0.60 0.40 0.20]);     % brown
+
+                            for i = 1:numel(selectedNodes)
+                                % Skip parent nodes
+                                if ~isempty(selectedNodes(i).Children), continue; end
+
+                                rawName = strtrim(selectedNodes(i).Text); % clean up
+                                nodeKey = lower(rawName); % normalize to lowercase
+
+                                REC = [];
+                                switch nodeKey
+                                    %% HUMPHREY (6 datasets)
+                                    case 'hg19'
+                                        Hp_REC = NaN(6,app.NMonths);
+                                        Hp_REC(1,[app.Hp_GERECMN]) = app.weightedBasinMean(app.Hp_GERECData, app.Hp_GERECLat);
+                                        Hp_REC(2,[app.Hp_GGRECMN]) = app.weightedBasinMean(app.Hp_GGRECData, app.Hp_GGRECLat);
+                                        Hp_REC(3,[app.Hp_GMRECMN]) = app.weightedBasinMean(app.Hp_GMRECData, app.Hp_GMRECLat);
+                                        Hp_REC(4,[app.Hp_JERECMN]) = app.weightedBasinMean(app.Hp_JERECData, app.Hp_JERECLat);
+                                        Hp_REC(5,[app.Hp_JGRECMN]) = app.weightedBasinMean(app.Hp_JGRECData, app.Hp_JGRECLat);
+                                        Hp_REC(6,[app.Hp_JMRECMN]) = app.weightedBasinMean(app.Hp_JMRECData, app.Hp_JMRECLat);
+
+                                        % Convert monthly to decadal mean
+                                        Hp_REC_decadal = NaN(6, numel(decadeStarts));
+                                        for datasetIdx = 1:6
+                                            monthly_data = Hp_REC(datasetIdx,:);
+                                            for decadeIdx = 1:numel(decadeStarts)
+                                                startYear = decadeStarts(decadeIdx);
+                                                endYear = min(startYear + 9, tEnd);
+                                                % Convert years to month indices
+                                                startMonth = (startYear - startYr) * 12 + 1;
+                                                endMonth = (endYear - startYr + 1) * 12;
+                                                % Ensure we don't exceed data bounds
+                                                startMonth = max(startMonth, 1);
+                                                endMonth = min(endMonth, length(monthly_data));
+
+                                                decade_data = monthly_data(startMonth:endMonth);
+                                                if any(~isnan(decade_data))
+                                                    Hp_REC_decadal(datasetIdx,decadeIdx) = mean(decade_data, 'omitnan');
+                                                end
+                                            end
+                                        end
+
+                                        REC = [
+                                            min(Hp_REC_decadal, [], 1,'omitnan');
+                                            max(Hp_REC_decadal, [], 1,'omitnan');
+                                            mean(Hp_REC_decadal, 1,'omitnan')
+                                            ];
+
+                                        %% PALAZZOLI (4 datasets)
+                                    case 'p25'
+                                        Pl_REC = NaN(4,app.NMonths);
+                                        Pl_REC(1,[app.PalazzoliLSTMMN])        = 10*app.weightedBasinMean(app.PalazzoliLSTMData, app.PalazzoliLSTMLat);
+                                        Pl_REC(2,[app.PalazzoliLSTMnoLCSIFMN]) = 10*app.weightedBasinMean(app.PalazzoliLSTMnoLCSIFData, app.PalazzoliLSTMnoLCSIFLat);
+                                        Pl_REC(3,[app.PalazzoliBiLSTMMN])      = 10*app.weightedBasinMean(app.PalazzoliBiLSTMData, app.PalazzoliBiLSTMLat);
+                                        Pl_REC(4,[app.PalazzoliBiLSTMnoLCSIFMN]) = 10*app.weightedBasinMean(app.PalazzoliBiLSTMnoLCSIFData, app.PalazzoliBiLSTMnoLCSIFLat);
+
+                                        % Convert monthly to decadal mean
+                                        Pl_REC_decadal = NaN(4, numel(decadeStarts));
+                                        for datasetIdx = 1:4
+                                            monthly_data = Pl_REC(datasetIdx,:);
+                                            for decadeIdx = 1:numel(decadeStarts)
+                                                startYear = decadeStarts(decadeIdx);
+                                                endYear = min(startYear + 9, tEnd);
+                                                % Convert years to month indices
+                                                startMonth = (startYear - startYr) * 12 + 1;
+                                                endMonth = (endYear - startYr + 1) * 12;
+                                                % Ensure we don't exceed data bounds
+                                                startMonth = max(startMonth, 1);
+                                                endMonth = min(endMonth, length(monthly_data));
+
+                                                decade_data = monthly_data(startMonth:endMonth);
+                                                if any(~isnan(decade_data))
+                                                    Pl_REC_decadal(datasetIdx,decadeIdx) = mean(decade_data, 'omitnan');
+                                                end
+                                            end
+                                        end
+
+                                        REC = [
+                                            min(Pl_REC_decadal, [], 1,'omitnan');
+                                            max(Pl_REC_decadal, [], 1,'omitnan');
+                                            mean(Pl_REC_decadal, 1,'omitnan')
+                                            ];
+
+                                        %% LI (single)
+                                    case 'l21'
+                                        Li_BA = 10*app.weightedBasinMean(app.LiRECData, app.LiRECLat);
+                                        Li_REC = NaN(1,app.NMonths);
+                                        Li_REC(1,[app.LiRECMN]) = Li_BA;
+
+                                        % Convert monthly to decadal mean
+                                        Li_REC_decadal = NaN(1, numel(decadeStarts));
+                                        monthly_data = Li_REC(1,:);
+                                        for decadeIdx = 1:numel(decadeStarts)
+                                            startYear = decadeStarts(decadeIdx);
+                                            endYear = min(startYear + 9, tEnd);
+                                            % Convert years to month indices
+                                            startMonth = (startYear - startYr) * 12 + 1;
+                                            endMonth = (endYear - startYr + 1) * 12;
+                                            % Ensure we don't exceed data bounds
+                                            startMonth = max(startMonth, 1);
+                                            endMonth = min(endMonth, length(monthly_data));
+
+                                            decade_data = monthly_data(startMonth:endMonth);
+                                            if any(~isnan(decade_data))
+                                                Li_REC_decadal(1,decadeIdx) = mean(decade_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(Li_REC_decadal,3,1);
+
+                                        %% DENG (single)
+                                    case 'd23'
+                                        Deng_BA = app.weightedBasinMean(app.DengRECData, app.DengRECLat);
+                                        Deng_REC = NaN(1,app.NMonths);
+                                        Deng_REC(1,[app.DengRECMN]) = Deng_BA;
+
+                                        % Convert monthly to decadal mean
+                                        Deng_REC_decadal = NaN(1, numel(decadeStarts));
+                                        monthly_data = Deng_REC(1,:);
+                                        for decadeIdx = 1:numel(decadeStarts)
+                                            startYear = decadeStarts(decadeIdx);
+                                            endYear = min(startYear + 9, tEnd);
+                                            % Convert years to month indices
+                                            startMonth = (startYear - startYr) * 12 + 1;
+                                            endMonth = (endYear - startYr + 1) * 12;
+                                            % Ensure we don't exceed data bounds
+                                            startMonth = max(startMonth, 1);
+                                            endMonth = min(endMonth, length(monthly_data));
+
+                                            decade_data = monthly_data(startMonth:endMonth);
+                                            if any(~isnan(decade_data))
+                                                Deng_REC_decadal(1,decadeIdx) = mean(decade_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(Deng_REC_decadal,3,1);
+
+                                        %% MANDAL (single)
+                                    case 'm25'
+                                        Mandal_BA = app.weightedBasinMean(app.MandalRECData, app.MandalRECLat);
+                                        Mandal_REC = NaN(1,app.NMonths);
+                                        Mandal_REC(1,[app.MandalRECMN]) = Mandal_BA;
+
+                                        % Convert monthly to decadal mean
+                                        Mandal_REC_decadal = NaN(1, numel(decadeStarts));
+                                        monthly_data = Mandal_REC(1,:);
+                                        for decadeIdx = 1:numel(decadeStarts)
+                                            startYear = decadeStarts(decadeIdx);
+                                            endYear = min(startYear + 9, tEnd);
+                                            % Convert years to month indices
+                                            startMonth = (startYear - startYr) * 12 + 1;
+                                            endMonth = (endYear - startYr + 1) * 12;
+                                            % Ensure we don't exceed data bounds
+                                            startMonth = max(startMonth, 1);
+                                            endMonth = min(endMonth, length(monthly_data));
+
+                                            decade_data = monthly_data(startMonth:endMonth);
+                                            if any(~isnan(decade_data))
+                                                Mandal_REC_decadal(1,decadeIdx) = mean(decade_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(Mandal_REC_decadal,3,1);
+                                end
+
+                                REC = app.prepSeries(REC, rawName);
+                                % Pick color safely
+                                if isfield(colors,nodeKey)
+                                    c = colors.(nodeKey);
+                                else
+                                    c = [0.5 0.5 0.5];
+                                end
+
+                                % Fill band (flat since single dataset)
+                                hold(app.UIAxes, 'on');
+
+                                if strcmp(nodeKey, 'hg19') || strcmp(nodeKey, 'p25')
+                                    % Plot filled area
+                                    fill(app.UIAxes, [x fliplr(x)], [REC(2, x) fliplr(REC(1, x))],c, 'FaceAlpha', 0.2, 'EdgeColor', 'none','DisplayName', strcat(rawName," Range"));
+                                end
+
+                                % Plot main line
+                                plot(app.UIAxes, x, REC(3, x), 'Color', c, 'LineWidth',1.5,'LineStyle','--','DisplayName', strcat(rawName));
+
+                            end
+
+                            % Get selected GRACE datasets
+                            selectedNodes = app.TWSA.CheckedNodes;
+                            hold(app.UIAxes,'on');
+                            % Colors for GRACE datasets (normalized keys)
+                            colors = struct( ...
+                                'jpl',  [0.2 0.2 0.2], ...  % dark gray
+                                'csr',  [0.5 0.5 0.5], ...  % medium gray
+                                'gsfc', [0.8 0.8 0.8]);     % light gray
+                            markers= struct( ...
+                                'jpl',  "o", ...  % dark gray
+                                'csr',  "+", ...  % medium gray
+                                'gsfc', '*' );     % light gray
+
+                            for i = 1:numel(selectedNodes)
+                                % Skip non-leaf nodes
+                                if ~isempty(selectedNodes(i).Children), continue; end
+
+                                rawName = strtrim(selectedNodes(i).Text);  % remove spaces
+                                nodeKey = lower(rawName);
+                                REC = [];
+                                switch nodeKey
+                                    case 'jpl'
+                                        JPL_BA = 10*app.weightedBasinMean(app.JPLTWSData, app.JPLTWSLat);
+                                        JPL_TWSA = NaN(1,app.NMonths);
+                                        JPL_TWSA(1,[app.JPLTWSMN]) = JPL_BA;
+                                        % Convert monthly to decadal mean
+                                        JPL_decadal = NaN(1, numel(decadeStarts));
+                                        monthly_data = JPL_TWSA(1,:);
+                                        for decadeIdx = 1:numel(decadeStarts)
+                                            startYear = decadeStarts(decadeIdx);
+                                            endYear = min(startYear + 9, tEnd);
+                                            % Convert years to month indices
+                                            startMonth = (startYear - startYr) * 12 + 1;
+                                            endMonth = (endYear - startYr + 1) * 12;
+                                            % Ensure we don't exceed data bounds
+                                            startMonth = max(startMonth, 1);
+                                            endMonth = min(endMonth, length(monthly_data));
+
+                                            decade_data = monthly_data(startMonth:endMonth);
+                                            if any(~isnan(decade_data))
+                                                JPL_decadal(1,decadeIdx) = mean(decade_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(JPL_decadal,3,1);
+
+                                    case 'csr'
+                                        CSR_BA = 10*app.weightedBasinMean(app.CSRTWSData, app.CSRTWSLat);
+                                        CSR_TWSA = NaN(1,app.NMonths);
+                                        CSR_TWSA(1,[app.CSRTWSMN]) = CSR_BA;
+                                        % Convert monthly to decadal mean
+                                        CSR_decadal = NaN(1, numel(decadeStarts));
+                                        monthly_data = CSR_TWSA(1,:);
+                                        for decadeIdx = 1:numel(decadeStarts)
+                                            startYear = decadeStarts(decadeIdx);
+                                            endYear = min(startYear + 9, tEnd);
+                                            % Convert years to month indices
+                                            startMonth = (startYear - startYr) * 12 + 1;
+                                            endMonth = (endYear - startYr + 1) * 12;
+                                            % Ensure we don't exceed data bounds
+                                            startMonth = max(startMonth, 1);
+                                            endMonth = min(endMonth, length(monthly_data));
+
+                                            decade_data = monthly_data(startMonth:endMonth);
+                                            if any(~isnan(decade_data))
+                                                CSR_decadal(1,decadeIdx) = mean(decade_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(CSR_decadal,3,1);
+
+                                    case 'gsfc'
+                                        GSFC_BA = 10*app.weightedBasinMean(app.GFSCTWSData, app.GFSCTWSLat);
+                                        GSFC_TWSA = NaN(1,app.NMonths);
+                                        GSFC_TWSA(1,[app.GFSCTWSMN]) = GSFC_BA;
+                                        % Convert monthly to decadal mean
+                                        GSFC_decadal = NaN(1, numel(decadeStarts));
+                                        monthly_data = GSFC_TWSA(1,:);
+                                        for decadeIdx = 1:numel(decadeStarts)
+                                            startYear = decadeStarts(decadeIdx);
+                                            endYear = min(startYear + 9, tEnd);
+                                            % Convert years to month indices
+                                            startMonth = (startYear - startYr) * 12 + 1;
+                                            endMonth = (endYear - startYr + 1) * 12;
+                                            % Ensure we don't exceed data bounds
+                                            startMonth = max(startMonth, 1);
+                                            endMonth = min(endMonth, length(monthly_data));
+
+                                            decade_data = monthly_data(startMonth:endMonth);
+                                            if any(~isnan(decade_data))
+                                                GSFC_decadal(1,decadeIdx) = mean(decade_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(GSFC_decadal,3,1);
+
+                                    otherwise
+                                        disp(['[TWSA] Skipping unhandled node: "', rawName, '"']);
+                                        continue;
+                                end
+
+                                if isempty(REC), continue; end
+                                REC = app.prepSeries(REC, rawName);
+                                x_plot = 1:size(REC,2);
+
+                                % Choose dataset color (fallback if missing)
+                                if isfield(colors, nodeKey)
+                                    c = colors.(nodeKey);
+                                else
+                                    c = [0.5 0.5 0.5];
+                                end
+
+                                if isfield(markers, nodeKey)
+                                    d = markers.(nodeKey);
+                                else
+                                    d = 'square';
+                                end
+
+                                plot(app.UIAxes, x_plot, REC(3,x_plot), 'Color', c, 'LineWidth', 2,'Marker',d, 'DisplayName', strcat(upper(nodeKey)));
+                            end
+
+                            %% ==================== THIS STUDY TREE ====================
+                            selectedNodes = app.This_Study.CheckedNodes;
+                            hold(app.UIAxes,'on');
+                            % Colors for each of your models
+                            colors = struct( ...
+                                'rf_imd',     [0.0 0.45 0.70], ...   % strong blue
+                                'ann_g',      [0.85 0.33 0.10], ...  % bright orange
+                                'ann_imd',     [0.93 0.69 0.13], ...  % yellow
+                                'rf_g',       [0.49 0.18 0.56]);     % purple
+
+                            for i = 1:numel(selectedNodes)
+                                % Skip parent nodes
+                                if ~isempty(selectedNodes(i).Children), continue; end
+
+                                rawName = strtrim(selectedNodes(i).Text); % "Best", "ANN", etc.
+                                nodeKey = lower(rawName);                 % normalize to lowercase
+
+                                REC = [];
+                                switch nodeKey
+                                    %% BEST
+                                    case 'rf_imd'
+                                        Best_BA = app.weightedBasinMean(app.ThisStudyBestData, app.ThisStudyBestLat);
+                                        Best_REC = NaN(1,app.NMonths);
+                                        Best_REC(1,[app.ThisStudyBestMN]) = Best_BA;
+                                        % Convert monthly to decadal mean
+                                        Best_decadal = NaN(1, numel(decadeStarts));
+                                        monthly_data = Best_REC(1,:);
+                                        for decadeIdx = 1:numel(decadeStarts)
+                                            startYear = decadeStarts(decadeIdx);
+                                            endYear = min(startYear + 9, tEnd);
+                                            % Convert years to month indices
+                                            startMonth = (startYear - startYr) * 12 + 1;
+                                            endMonth = (endYear - startYr + 1) * 12;
+                                            % Ensure we don't exceed data bounds
+                                            startMonth = max(startMonth, 1);
+                                            endMonth = min(endMonth, length(monthly_data));
+
+                                            decade_data = monthly_data(startMonth:endMonth);
+                                            if any(~isnan(decade_data))
+                                                Best_decadal(1,decadeIdx) = mean(decade_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(Best_decadal,3,1);
+
+                                        %% ANN
+                                    case 'ann_g'
+                                        ANN_BA = app.weightedBasinMean(app.ThisStudyANNData, app.ThisStudyANNLat);
+                                        ANN_REC = NaN(1,app.NMonths);
+                                        ANN_REC(1,[app.ThisStudyANNMN]) = ANN_BA;
+                                        % Convert monthly to decadal mean
+                                        ANN_decadal = NaN(1, numel(decadeStarts));
+                                        monthly_data = ANN_REC(1,:);
+                                        for decadeIdx = 1:numel(decadeStarts)
+                                            startYear = decadeStarts(decadeIdx);
+                                            endYear = min(startYear + 9, tEnd);
+                                            % Convert years to month indices
+                                            startMonth = (startYear - startYr) * 12 + 1;
+                                            endMonth = (endYear - startYr + 1) * 12;
+                                            % Ensure we don't exceed data bounds
+                                            startMonth = max(startMonth, 1);
+                                            endMonth = min(endMonth, length(monthly_data));
+
+                                            decade_data = monthly_data(startMonth:endMonth);
+                                            if any(~isnan(decade_data))
+                                                ANN_decadal(1,decadeIdx) = mean(decade_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(ANN_decadal,3,1);
+
+                                        %% LSTM
+                                    case 'ann_imd'
+                                        LSTM_BA = app.weightedBasinMean(app.ThisStudyLSTMData, app.ThisStudyLSTMLat);
+                                        LSTM_REC = NaN(1,app.NMonths);
+                                        LSTM_REC(1,[app.ThisStudyLSTMMN]) = LSTM_BA;
+                                        % Convert monthly to decadal mean
+                                        LSTM_decadal = NaN(1, numel(decadeStarts));
+                                        monthly_data = LSTM_REC(1,:);
+                                        for decadeIdx = 1:numel(decadeStarts)
+                                            startYear = decadeStarts(decadeIdx);
+                                            endYear = min(startYear + 9, tEnd);
+                                            % Convert years to month indices
+                                            startMonth = (startYear - startYr) * 12 + 1;
+                                            endMonth = (endYear - startYr + 1) * 12;
+                                            % Ensure we don't exceed data bounds
+                                            startMonth = max(startMonth, 1);
+                                            endMonth = min(endMonth, length(monthly_data));
+
+                                            decade_data = monthly_data(startMonth:endMonth);
+                                            if any(~isnan(decade_data))
+                                                LSTM_decadal(1,decadeIdx) = mean(decade_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(LSTM_decadal,3,1);
+
+                                        %% RF
+                                    case 'rf_g'
+                                        RF_BA = app.weightedBasinMean(app.ThisStudyRFData, app.ThisStudyRFLat);
+                                        RF_REC = NaN(1,app.NMonths);
+                                        RF_REC(1,[app.ThisStudyRFMN]) = RF_BA;
+                                        % Convert monthly to decadal mean
+                                        RF_decadal = NaN(1, numel(decadeStarts));
+                                        monthly_data = RF_REC(1,:);
+                                        for decadeIdx = 1:numel(decadeStarts)
+                                            startYear = decadeStarts(decadeIdx);
+                                            endYear = min(startYear + 9, tEnd);
+                                            % Convert years to month indices
+                                            startMonth = (startYear - startYr) * 12 + 1;
+                                            endMonth = (endYear - startYr + 1) * 12;
+                                            % Ensure we don't exceed data bounds
+                                            startMonth = max(startMonth, 1);
+                                            endMonth = min(endMonth, length(monthly_data));
+
+                                            decade_data = monthly_data(startMonth:endMonth);
+                                            if any(~isnan(decade_data))
+                                                RF_decadal(1,decadeIdx) = mean(decade_data, 'omitnan');
+                                            end
+                                        end
+                                        REC = repmat(RF_decadal,3,1);
+                                end
+
+                                if isempty(REC), continue; end
+                                REC = app.prepSeries(REC, rawName);
+                                % Pick dataset color safely
+                                if isfield(colors,nodeKey)
+                                    c = colors.(nodeKey);
+                                else
+                                    c = [0.5 0.5 0.5]; % fallback gray
+                                end
+
+                                hold(app.UIAxes,'on');
+
+                                % Mean line
+                                plot(app.UIAxes, x, REC(3,x), 'Color', c, 'LineWidth',1.5,'DisplayName', strcat(rawName));
+
+                            end
+
+                            % Axes settings
+                            grid(app.UIAxes,'on');
+                            app.UIAxes.FontName = 'Times New Roman';
+                            app.UIAxes.FontSize = 14;
+                            app.UIAxes.XLabel.String = 'Time (Decades)';
+                            app.UIAxes.XLabel.FontName = 'Times New Roman';
+                            app.UIAxes.XLabel.FontWeight = 'bold';
+                            app.UIAxes.XLabel.FontSize = 18;
+                            app.UIAxes.YLabel.String = '(R)TWSA (mm)';   % left axis label
+                            app.UIAxes.YLabel.FontName = 'Times New Roman';
+                            app.UIAxes.YLabel.FontWeight = 'bold';
+                            app.UIAxes.YLabel.FontSize = 18;
+
+                            hold(app.UIAxes,'off');
+
+                            %% ==================== PRECIPITATION (inverted, on right axis, with gap to TWS) ====================
+                            selectedNodes = app.Precipitation.CheckedNodes;
+                            yyaxis(app.UIAxes,'right');
+                            yl = ylabel(app.UIAxes,'Precipitation (mm)');  % get handle
+                            yl.FontSize = 18;
+                            yl.FontName = 'Times New Roman';
+                            yl.FontWeight = 'bold';
+                            set(app.UIAxes,'YDir','reverse');  % invert the axis so bars grow downward
+
+                            precipData = []; precipLabels = {};
+                            for i = 1:numel(selectedNodes)
+                                if ~isempty(selectedNodes(i).Children), continue; end
+                                rawName = strtrim(selectedNodes(i).Text);
+                                nodeKey = lower(rawName);
+                                clear data
+
+                                switch nodeKey
+                                    case 'imd'
+                                        % IMD (already in mm monthly) - convert to decadal mean annual precipitation
+                                        app.IMD_BA = app.weightedBasinMean(app.IMDData, app.IMDLat);
+                                        data_monthly = NaN(1,app.NMonths); data_monthly(1,app.IMDMN) = app.IMD_BA;
+                                        % Convert to decadal mean annual precipitation
+                                        data = NaN(1, numel(decadeStarts));
+                                        for decadeIdx = 1:numel(decadeStarts)
+                                            startYear = decadeStarts(decadeIdx);
+                                            endYear = min(startYear + 9, tEnd);
+                                            % Convert years to month indices
+                                            startMonth = (startYear - startYr) * 12 + 1;
+                                            endMonth = (endYear - startYr + 1) * 12;
+                                            % Ensure we don't exceed data bounds
+                                            startMonth = max(startMonth, 1);
+                                            endMonth = min(endMonth, length(data_monthly));
+
+                                            decade_data = data_monthly(1,startMonth:endMonth);
+                                            if any(~isnan(decade_data))
+                                                % Calculate mean annual precipitation for the decade
+                                                data(1,decadeIdx) = mean(decade_data, 'omitnan') * 12; % Convert monthly mean to annual equivalent
+                                            end
+                                        end
+
+                                    case 'gpcp'
+                                        % GPCP (mm/month) - convert to decadal mean annual precipitation
+                                        app.GPCP_BA = app.weightedBasinMean(app.GPCPData, app.GPCPLat);
+                                        data_monthly = NaN(1,app.NMonths); data_monthly(1,app.GPCPMN) = app.GPCP_BA;
+                                        % Convert to decadal mean annual precipitation
+                                        data = NaN(1, numel(decadeStarts));
+                                        for decadeIdx = 1:numel(decadeStarts)
+                                            startYear = decadeStarts(decadeIdx);
+                                            endYear = min(startYear + 9, tEnd);
+                                            % Convert years to month indices
+                                            startMonth = (startYear - startYr) * 12 + 1;
+                                            endMonth = (endYear - startYr + 1) * 12;
+                                            % Ensure we don't exceed data bounds
+                                            startMonth = max(startMonth, 1);
+                                            endMonth = min(endMonth, length(data_monthly));
+
+                                            decade_data = data_monthly(1,startMonth:endMonth);
+                                            if any(~isnan(decade_data))
+                                                % Calculate mean annual precipitation for the decade
+                                                data(1,decadeIdx) = mean(decade_data, 'omitnan') * 12; % Convert monthly mean to annual equivalent
+                                            end
+                                        end
+
+                                    case 'era5'
+                                        % ERA5 'tp' is meters; convert to mm and then decadal mean annual precipitation
+                                        app.ERA5_BA = app.weightedBasinMean(app.ERA5Data, app.ERA5Lat);
+                                        data_monthly = NaN(1,app.NMonths); data_monthly(1,app.ERA5MN) = app.ERA5_BA;
+                                        % Convert to decadal mean annual precipitation
+                                        data = NaN(1, numel(decadeStarts));
+                                        for decadeIdx = 1:numel(decadeStarts)
+                                            startYear = decadeStarts(decadeIdx);
+                                            endYear = min(startYear + 9, tEnd);
+                                            % Convert years to month indices
+                                            startMonth = (startYear - startYr) * 12 + 1;
+                                            endMonth = (endYear - startYr + 1) * 12;
+                                            % Ensure we don't exceed data bounds
+                                            startMonth = max(startMonth, 1);
+                                            endMonth = min(endMonth, length(data_monthly));
+
+                                            decade_data = data_monthly(1,startMonth:endMonth);
+                                            if any(~isnan(decade_data))
+                                                % Calculate mean annual precipitation for the decade
+                                                data(1,decadeIdx) = mean(decade_data, 'omitnan') * 12; % Convert monthly mean to annual equivalent
+                                            end
+                                        end
+                                end
+
+                                if exist('data','var')
+                                    precipData   = [precipData; data];    %#ok<AGROW>
+                                    precipLabels = [precipLabels; nodeKey]; %#ok<AGROW>
+                                end
+                            end
+
+                            if ~isempty(precipData)
+                                % What's selected?
+                                nSel      = size(precipData,1);
+                                hasIMD    = any(strcmpi(precipLabels,'imd'));
+                                % Stats in window
+                                p_min  = min(precipData(:,x),[],1,'omitnan');
+                                p_max  = max(precipData(:,x),[],1,'omitnan');
+                                p_mean = mean(precipData(:,x),1,'omitnan');
+                                Pmax   = max(p_max,[],'omitnan');
+
+                                % ---- Plot according to selection rules ----
+                                if nSel == 1
+                                    % Only one dataset selected
+                                    ydata = precipData(1,x);
+                                    if strcmpi(precipLabels{1},'imd')
+                                        hold(app.UIAxes,'on');
+                                        % IMD as open circles (inverted)
+                                        bar(app.UIAxes, x, ydata, 0.4, 'FaceColor','none','EdgeColor',[0.2 0.7 0.9],'LineWidth',1.2, 'DisplayName','IMD Precip');
+                                        plot(app.UIAxes, x, ydata, 'o', 'Color','k', 'MarkerFaceColor','w','MarkerSize',4,'DisplayName','IMD Precip');
+                                    elseif strcmpi(precipLabels{1},'gpcp')
+                                        bar(app.UIAxes, x, ydata, 0.4, 'FaceColor','none','EdgeColor',[0.2 0.7 0.9],'LineWidth',1.2, 'DisplayName','GPCP Precip');
+                                    else % ERA5
+                                        bar(app.UIAxes, x, ydata, 0.4, 'FaceColor','none','EdgeColor',[0.2 0.7 0.9],'LineWidth',1.2, 'DisplayName','ERA5 Precip');
+                                    end
+                                elseif nSel == 2
+                                    % Multiple selected
+                                    hold(app.UIAxes,'on');
+                                    bar(app.UIAxes, x, p_mean, 0.45, 'FaceColor','none','EdgeColor',[0.2 0.7 0.9],'LineWidth',1.2, 'DisplayName','Mean Precip');
+                                    % Whiskers (min-max) behind mean
+                                    legendAdded = false;
+
+                                    for k = 1:numel(x)
+                                        if ~legendAdded
+                                            line(app.UIAxes, [x(k) x(k)], [p_max(k) p_min(k)],'Color',[0.35 0.35 0.35], 'LineWidth',1.0,'LineStyle','-', 'Marker','none', 'DisplayName','Precip Range');
+                                            legendAdded = true;
+                                        else
+                                            line(app.UIAxes, [x(k) x(k)], [p_max(k) p_min(k)],'Color',[0.35 0.35 0.35], 'LineWidth',1.0,'LineStyle','-', 'Marker','none', 'HandleVisibility','off');
+                                        end
+                                    end
+
+                                    if hasIMD
+                                        j = find(strcmpi(precipLabels,'imd'),1);
+                                        plot(app.UIAxes, x, precipData(j,x), 'o', 'Color','k', 'MarkerFaceColor','w','MarkerSize',4,'DisplayName','IMD Precip');
+                                    end
+                                else
+                                    hold(app.UIAxes,'on');
+                                    bar(app.UIAxes, x, p_mean, 0.45, 'FaceColor','none','EdgeColor',[0.2 0.7 0.9],'LineWidth',1.2, 'DisplayName','Mean Precip');
+                                    j = find(strcmpi(precipLabels,'imd'),1);
+                                    plot(app.UIAxes, x, precipData(j,x), 'o', 'Color','k', 'MarkerFaceColor','w','MarkerSize',4,'DisplayName','IMD Precip');
+                                    legendAdded = false;
+
+                                    for k = 1:numel(x)
+                                        if ~legendAdded
+                                            line(app.UIAxes, [x(k) x(k)], [p_max(k) p_min(k)],'Color',[0.35 0.35 0.35], 'LineWidth',1.0,'LineStyle','-', 'Marker','none', 'DisplayName','Precip Range');
+                                            legendAdded = true;
+                                        else
+                                            line(app.UIAxes, [x(k) x(k)], [p_max(k) p_min(k)],'Color',[0.35 0.35 0.35], 'LineWidth',1.0,'LineStyle','-', 'Marker','none', 'HandleVisibility','off');
+                                        end
+                                    end
+                                end
+
+                                % ---------- Dynamic Axis coordination (TWSA + Precip Gap) ----------
+                                yyaxis(app.UIAxes,'left');
+
+                                % Collect ALL TWSA data from plotted series in the selected window
+                                allTWSA = [];
+                                h = findall(app.UIAxes,'Type','Line'); % get plotted lines
+                                for k = 1:numel(h)
+                                    ydata = h(k).YData;
+                                    xdata = h(k).XData;
+                                    % only keep values within the x window
+                                    mask = (xdata >= min(x) & xdata <= max(x));
+                                    if any(mask)
+                                        allTWSA = [allTWSA, ydata(mask)];
+                                    end
+                                end
+
+                                if ~isempty(allTWSA)
+                                    % Dynamic limits based on selected time window
+                                    twsMin = min(allTWSA, [], 'omitnan');
+                                    twsMax = max(allTWSA, [], 'omitnan');
+                                    % Add padding for readability
+                                    pad = 0.15 * (twsMax - twsMin);
+                                    twsLimits = [twsMin - pad, twsMax + pad];
+
+                                    % Apply limits to left axis
+                                    ylim(app.UIAxes, twsLimits);
+
+                                    % Dynamic ticks
+                                    step = round((twsMax - twsMin) / 5);
+                                    if step == 0, step = 1; end
+                                    app.UIAxes.YTick = round(twsMin):step:round(twsMax);
+
+                                    % -------- Right axis (precipitation, inverted, with gap) --------
+                                    yyaxis(app.UIAxes,'right');
+                                    Pmax = max(p_max,[],'omitnan');
+                                    gap  = 1.2 * (twsLimits(2) - twsLimits(1)); % proportional gap
+                                    ylim(app.UIAxes, [0 Pmax + gap]);
+                                    yticks(app.UIAxes, 0:round(Pmax/5):Pmax);
+                                end
+                            end
+
+                            app.plotSelectionMean(x);
+                            app.drawUncertaintyBand(x);
+                            % Ensure grid and axis font
+                            grid(app.UIAxes, 'on');
+                            app.UIAxes.FontName = 'Times New Roman';
+                            app.UIAxes.FontSize = 18* scale;;
+
+                            % Axis labels
+                            app.UIAxes.XLabel.String = 'Time (Decades)';
+                            app.UIAxes.XLabel.FontName = 'Times New Roman';
+                            app.UIAxes.XLabel.FontWeight = 'bold';
+                            app.UIAxes.XLabel.FontSize = 18* scale;;
+
+                            % Create legend AFTER plotting
+                            lg = legend(app.UIAxes, 'show');
+                            % Legend configuration
+                            lg.NumColumns = 9; % fallback
+                            lg.Location    = 'southoutside';
+                            lg.Orientation = 'horizontal';
+                            lg.Box         = 'on';
+                            lg.Interpreter = 'none';
+                            lg.AutoUpdate  = 'off';
+                            lg.FontName    = 'Times New Roman';
+                            lg.FontWeight  = 'bold';
+
+                            if exist('scale','var') && ~isempty(scale)
+                                lg.FontSize = 10* scale;
+                            else
+                                lg.FontSize = 12; % fallback
+                            end
+
+                            hold(app.UIAxes, 'off');
+
+                    end
+
+                case 'Spatial'
+                    %% ==================== INITIALIZE ====================
+                    cla(app.UIAxes,'reset');
+                    hold(app.UIAxes,'on');
+
+                    % Time axis (master monthly line: Jan-1901 ... Dec-2025)
+                    startDate   = datetime(1901,1,1);
+                    endDate     = app.DataEndDate;
+                    allTimeDates = startDate:calmonths(1):endDate;  % length = 1500
+
+                    % Slider-selected window
+                    sIdx = round(app.TimeSpan19012025Slider.Value(1));
+                    eIdx = round(app.TimeSpan19012025Slider.Value(2));
+                    sIdx = max(sIdx,1);
+                    eIdx = min(eIdx, numel(allTimeDates));
+
+                    % Numeric time in **years** from window start (used for slopes in mm/yr)
+                    winDates = allTimeDates(sIdx:eIdx);
+                    t = years(winDates - winDates(1));  % column t has units of years
+                    x= sIdx:eIdx;
+                    % Retrieve the selected basin
+                    selectedBasin = app.SelectedRegionName;
+                    % Load shapefile data
+                    basins = app.Basins;
+
+                    % Find the polygon corresponding to the selected basin
+                    basinPolygon = app.SelectedRegionPolygon;
+
+                    % if isempty(basinPolygon)
+                    %     uialert(app.UIFigure, ...
+                    %         {'Please select a basin.', ...
+                    %          'If selected, please ensure the selected', ...
+                    %          'basin is available in the shapefile.'}, ...
+                    %         'Warning', 'Icon','warning');
+                    %     return;  % <<< Stop execution here
+                    % end
+                    % ==================== SELECTION VALIDATION ====================
+                    % Collect all selected leaf nodes across all categories
+                    selectedRTWSA = app.RTWSA.CheckedNodes;
+                    selectedTWSA  = app.TWSA.CheckedNodes;
+                    selectedThis  = app.This_Study.CheckedNodes;
+
+                    % Combine only leaf nodes (no parents)
+                    allSelected = [selectedRTWSA(~arrayfun(@(n) ~isempty(n.Children), selectedRTWSA)); ...
+                        selectedTWSA(~arrayfun(@(n) ~isempty(n.Children), selectedTWSA)); ...
+                        selectedThis(~arrayfun(@(n) ~isempty(n.Children), selectedThis))];
+
+                    % Check how many datasets are selected
+                    if numel(allSelected) > 1
+                        uialert(app.UIFigure, ...
+                            {'Spatial plots are available for one dataset at a time.', ...
+                            'Please select only one dataset and try again.'}, ...
+                            'Multiple Selections Detected', ...
+                            'Icon', 'warning');
+                        return;  % <<< Stop execution before any plotting
+                    end
+
+                    %% ==================== RECONSTRUCTED TREE ====================
+                    selectedNodes = app.RTWSA.CheckedNodes;
+                    for i = 1:numel(selectedNodes)
+                        % Skip parent nodes
+                        if ~isempty(selectedNodes(i).Children), continue; end
+                        rawName = strtrim(selectedNodes(i).Text); % clean up
+                        nodeKey = lower(rawName); % normalize to lowercase
+                        switch nodeKey
+                            %% HUMPHREY (6 datasets)
+                            case 'hg19'
+                                cla(app.UIAxes);
+                                Hp_GERECmasked = app.Hp_GERECData;
+                                latHp_GEREC = app.Hp_GERECLat;
+                                lonHp_GEREC = app.Hp_GERECLon;
+                                Hp_GEREC = NaN(size(latHp_GEREC,1), app.NMonths);
+                                Hp_GEREC(:,[app.Hp_GERECMN])= Hp_GERECmasked;
+                                Hp_GERECmean=mean(Hp_GEREC(:,x),2,'omitnan');
+                                plotSpatialBasinMap(app, lonHp_GEREC, latHp_GEREC, Hp_GERECmean, basinPolygon, ...
+                                    'Humphrey Basin Mean (selected timespan)');
+
+                                %% PALAZZOLI (LSTM)
+                            case 'p25'
+                                % --- 1. Apply basin mask with coordinates ---
+                                Pl_RECmasked =app.PalazzoliLSTMData;
+                                latPl_REC=app.PalazzoliLSTMLat;
+                                lonPl_REC=app.PalazzoliLSTMLon;
+
+                                % Allocate container
+                                Pl_REC = NaN(size(latPl_REC,1), app.NMonths);
+                                Pl_REC(:,[app.PalazzoliLSTMMN]) = 10 * Pl_RECmasked;   % note the scaling factor *10
+
+                                % Basin mean for selected time indices (x from slider)
+                                Pl_RECmean = mean(Pl_REC(:,x),2,'omitnan');
+
+                                plotSpatialBasinMap(app, lonPl_REC, latPl_REC, Pl_RECmean, basinPolygon, ...
+                                    'Palazzoli Basin Mean (selected timespan)');
+                                %% LI (single)
+                            case 'l21'
+                                % --- 1. Apply basin mask to Li data ---
+                                Li_RECmasked = app.LiRECData;
+                                latLi_REC = app.LiRECLat;
+                                lonLi_REC = app.LiRECLon;
+                                % Allocate container (like Hp_GEREC)
+                                Li_REC = NaN(size(latLi_REC,1), app.NMonths);
+                                Li_REC(:,[app.LiRECMN]) = 10*Li_RECmasked;
+
+                                % Basin mean across selected time indices (x is from slider)
+                                Li_RECmean = mean(Li_REC(:,x),2,'omitnan');
+
+                                plotSpatialBasinMap(app, lonLi_REC, latLi_REC, Li_RECmean, basinPolygon, ...
+                                    'Li Basin Mean (selected timespan)');
+
+                                %% DENG (single)
+                            case 'd23'
+                                % --- 1. Apply basin mask with coordinates ---
+                                Deng_RECmasked = app.DengRECData;
+                                latDeng_REC = app.DengRECLat;
+                                lonDeng_REC = app.DengRECLon;
+
+                                % Allocate container (similar to Li/Hp)
+                                Deng_REC = NaN(size(latDeng_REC,1), app.NMonths);
+                                Deng_REC(:,[app.DengRECMN]) = Deng_RECmasked;
+
+                                % Basin mean across selected time indices (x is from slider)
+                                Deng_RECmean = mean(Deng_REC(:,x),2,'omitnan');
+                                plotSpatialBasinMap(app, lonDeng_REC, latDeng_REC, Deng_RECmean, basinPolygon, ...
+                                    'Deng Basin Mean (selected timespan)');
+
+                                %
+                                %% MANDAL (single)
+                            case 'm25'
+                                % --- 1. Apply basin mask with coordinates ---
+                                Mandal_RECmasked = app.MandalRECData;
+                                latMandal_REC = app.MandalRECLat;
+                                lonMandal_REC = app.MandalRECLon;
+                                % Allocate container (same style as hp/li/deng)
+                                Mandal_REC = NaN(size(latMandal_REC,1), app.NMonths);
+                                Mandal_REC(:,[app.MandalRECMN]) = Mandal_RECmasked;
+
+                                % Basin mean for selected time indices (x from slider)
+                                Mandal_RECmean = mean(Mandal_REC(:,x),2,'omitnan');
+                                % Plot spatial map
+                                plotSpatialBasinMap(app, lonMandal_REC, latMandal_REC, Mandal_RECmean, basinPolygon, ...
+                                    'Mandal Basin Mean (selected timespan)');
+
+                        end
+                    end
+                    % Get selected GRACE datasets
+                    selectedNodes = app.TWSA.CheckedNodes;
+                    hold(app.UIAxes,'on');
+                    for i = 1:numel(selectedNodes)
+                        % Skip non-leaf nodes
+                        if ~isempty(selectedNodes(i).Children), continue; end
+
+                        rawName = strtrim(selectedNodes(i).Text);  % remove spaces
+                        nodeKey = lower(rawName);
+                        switch nodeKey
+                            %% JPL (mascon)
+                            case 'jpl'
+                                JPL_masked = app.JPLTWSData;
+                                latJPL = app.JPLTWSLat;
+                                lonJPL = app.JPLTWSLon;
+
+
+                                JPL_REC = NaN(size(latJPL,1), app.NMonths);
+                                JPL_REC(:,app.JPLTWSMN) = 10 * JPL_masked;
+
+                                JPLmean = mean(JPL_REC(:,x),2,'omitnan');
+
+                                % Interpolation + plotting
+                                plotSpatialBasinMap(app, lonJPL, latJPL, JPLmean, basinPolygon, ...
+                                    'JPL Mascon Basin Mean (selected timespan)');
+
+                                %% CSR (mascon)
+                            case 'csr'
+                                CSR_masked = app.CSRTWSData;
+                                latCSR = app.CSRTWSLat;
+                                lonCSR = app.CSRTWSLon;
+                                CSR_REC = NaN(size(latCSR,1), app.NMonths);
+                                CSR_REC(:,app.CSRTWSMN) = 10 * CSR_masked;
+
+                                CSRmean = mean(CSR_REC(:,x),2,'omitnan');
+
+                                % Interpolation + plotting
+                                plotSpatialBasinMap(app, lonCSR, latCSR, CSRmean, basinPolygon, ...
+                                    'CSR Mascon Basin Mean (selected timespan)');
+
+                                %% GSFC (mascon)
+                            case 'gsfc'
+                                GSFC_masked = app.GFSCTWSData;
+                                latGSFC = app.GFSCTWSLat;
+                                lonGSFC = app.GFSCTWSLon;
+                                GSFC_REC = NaN(size(latGSFC,1), app.NMonths);
+                                GSFC_REC(:,app.GFSCTWSMN) = 10 * GSFC_masked;
+
+                                GSFCmean = mean(GSFC_REC(:,x),2,'omitnan');
+
+                                % Interpolation + plotting
+                                plotSpatialBasinMap(app, lonGSFC, latGSFC, GSFCmean, basinPolygon, ...
+                                    'GSFC Mascon Basin Mean (selected timespan)');
+                        end
+                    end
+                    selectedNodes = app.This_Study.CheckedNodes;
+                    hold(app.UIAxes,'on');
+
+                    for i = 1:numel(selectedNodes)
+                        % Skip parent nodes
+                        if ~isempty(selectedNodes(i).Children), continue; end
+
+                        rawName = strtrim(selectedNodes(i).Text); % "Best", "ANN", etc.
+                        nodeKey = lower(rawName);                 % normalize to lowercase
+                        switch nodeKey
+                            %% BEST
+                            case 'rf_imd'
+                                Best_masked = app.ThisStudyBestData;
+                                latBest = app.ThisStudyBestLat;
+                                lonBest = app.ThisStudyBestLon;
+
+                                Best_REC = NaN(size(latBest,1), app.NMonths);
+                                Best_REC(:,app.ThisStudyBestMN) = Best_masked;
+
+                                BestMean = mean(Best_REC(:,x),2,'omitnan');
+
+                                % Plot spatial map
+                                plotSpatialBasinMap(app, lonBest, latBest, BestMean, basinPolygon, ...
+                                    'BEST Basin Mean (selected timespan)');
+
+                                %% ANN
+                            case 'ann_g'
+                                ANN_masked = app.ThisStudyANNData;
+                                latANN = app.ThisStudyANNLat;
+                                lonANN = app.ThisStudyANNLon;
+
+
+                                ANN_REC = NaN(size(latANN,1), app.NMonths);
+                                ANN_REC(:,app.ThisStudyANNMN) = ANN_masked;
+
+                                ANNMean = mean(ANN_REC(:,x),2,'omitnan');
+
+                                % Plot spatial map
+                                plotSpatialBasinMap(app, lonANN, latANN, ANNMean, basinPolygon, ...
+                                    'ANN Basin Mean (selected timespan)');
+
+                                %% LSTM
+                            case 'ann_imd'
+                                LSTM_masked = app.ThisStudyLSTMData;
+                                latLSTM = app.ThisStudyLSTMLat;
+                                lonLSTM = app.ThisStudyLSTMLon;
+
+                                LSTM_REC = NaN(size(latLSTM,1), app.NMonths);
+                                LSTM_REC(:,app.ThisStudyLSTMMN) = LSTM_masked;
+
+                                LSTMMean = mean(LSTM_REC(:,x),2,'omitnan');
+
+                                % Plot spatial map
+                                plotSpatialBasinMap(app, lonLSTM, latLSTM, LSTMMean, basinPolygon, ...
+                                    'LSTM Basin Mean (selected timespan)');
+
+                                %% RF
+                            case 'rf_g'
+                                RF_masked = app.ThisStudyRFData;
+                                latRF = app.ThisStudyRFLat;
+                                lonRF = app.ThisStudyRFLon;
+
+                                RF_REC = NaN(size(latRF,1), app.NMonths);
+                                RF_REC(:,app.ThisStudyRFMN) = RF_masked;
+
+                                RFMean = mean(RF_REC(:,x),2,'omitnan');
+
+                                % Plot spatial map
+                                plotSpatialBasinMap(app, lonRF, latRF, RFMean, basinPolygon, ...
+                                    'RF Basin Mean (selected timespan)');
+                        end
+                    end
+                case 'Regional Mean'
+                    cla(app.UIAxes, 'reset');
+                    hold(app.UIAxes, 'on');
+
+                    % Check if more than one dataset is selected
+                    totalSelected = 0;
+
+                    % Count selected nodes from all sections
+                    selectedNodesRTWSA = app.RTWSA.CheckedNodes;
+                    for i = 1:numel(selectedNodesRTWSA)
+                        if isempty(selectedNodesRTWSA(i).Children)
+                            totalSelected = totalSelected + 1;
+                        end
+                    end
+
+                    selectedNodesTWSA = app.TWSA.CheckedNodes;
+                    for i = 1:numel(selectedNodesTWSA)
+                        if isempty(selectedNodesTWSA(i).Children)
+                            totalSelected = totalSelected + 1;
+                        end
+                    end
+
+                    selectedNodesThisStudy = app.This_Study.CheckedNodes;
+                    for i = 1:numel(selectedNodesThisStudy)
+                        if isempty(selectedNodesThisStudy(i).Children)
+                            totalSelected = totalSelected + 1;
+                        end
+                    end
+
+                    % If more than one dataset selected, show warning and return
+                    if totalSelected > 1
+                        uialert(app.UIFigure, ...
+                            'Please check only one dataset at a time for Regional Mean plot.', ...
+                            'Multiple Datasets Selected', 'Icon', 'warning');
+                        hold(app.UIAxes, 'off');
+                        return;
+                    end
+
+                    % Define the starting and ending dates for the slider scale
+                    startDate = datetime(1901, 1, 1); % Start date (01-1901)
+                    endDate = app.DataEndDate;  % End date (12-2025)
+                    % Generate all months between the start and end dates
+                    allTimeDates = startDate:calmonths(1):endDate;
+                    % Get selected time range from slider
+                    sIdx = round(app.TimeSpan19012025Slider.Value(1));
+                    eIdx = round(app.TimeSpan19012025Slider.Value(2));
+                    sIdx = max(sIdx,1);
+                    eIdx = min(eIdx, numel(allTimeDates));
+                    selectedTimeRange = allTimeDates(sIdx:eIdx);
+                    x = sIdx:eIdx;
+                    % Get start & end years of current visible time range
+                    tStart = year(selectedTimeRange(1));
+                    tEnd   = year(selectedTimeRange(end));
+                    xlim(app.UIAxes, [sIdx eIdx]);
+                    % Calculate total span in years
+                    spanYears = tEnd - tStart;
+
+                    % Choose a step size dynamically (prevent overlap)
+                    if spanYears > 40
+                        step = 10;   % e.g., large range → coarser ticks
+                    elseif spanYears > 20
+                        step = 5;
+                    elseif spanYears > 10
+                        step = 2;
+                    else
+                        step = 1;    % short range → finer ticks
+                    end
+
+                    % Define ticks
+                    tickYears = tStart:step:tEnd;
+
+                    % % Axis ticks every 2 years
+                    % tickYears = year(selectedTimeRange(1)) : 2 : year(selectedTimeRange(end));
+                    xt = datetime(tickYears, 1, 1);
+                    % Convert datetime to indices relative to allTimeDates
+                    [~, idxTicks] = ismember(xt, allTimeDates);
+                    % Apply ticks and labels
+                    app.UIAxes.XTick = idxTicks;
+                    app.UIAxes.XTickLabel = cellstr(datestr(xt, 'yyyy'));
+
+                    % Initialize variables for regional plot
+                    regionalData = [];
+                    regionalLats = [];
+                    datasetName = '';
+
+                    %% ==================== PROCESS RECONSTRUCTED TREE DATA ====================
+                    selectedNodes = app.RTWSA.CheckedNodes;
+                    for i = 1:numel(selectedNodes)
+                        if ~isempty(selectedNodes(i).Children), continue; end
+
+                        rawName = strtrim(selectedNodes(i).Text);
+                        nodeKey = lower(rawName);
+
+                        switch nodeKey
+                            %% HUMPHREY (6 datasets)
+                            case 'hg19'
+                                Hp_GERECmasked = app.Hp_GERECData;
+                                latHp_GEREC = app.Hp_GERECLat;
+                                lonHp_GEREC = app.Hp_GERECLon;
+
+                                if ~isempty(Hp_GERECmasked)
+                                    % Create full timeline container
+                                    Hp_GEREC = NaN(size(latHp_GEREC,1), app.NMonths);
+                                    Hp_GEREC(:, app.Hp_GERECMN) = Hp_GERECmasked;
+
+                                    % Extract selected time range
+                                    Hp_GEREC_selected = Hp_GEREC(:, x);
+
+                                    % Group by latitude and compute regional mean (latitude-time matrix)
+                                    [uniqueLats, ~, idx] = unique(latHp_GEREC);
+                                    regionalMeanData = zeros(length(uniqueLats), length(x));
+
+                                    for j = 1:length(uniqueLats)
+                                        latMask = (latHp_GEREC == uniqueLats(j));
+                                        % Average over all points at this latitude (regional mean)
+                                        regionalMeanData(j, :) = mean(Hp_GEREC_selected(latMask, :), 1, 'omitnan');
+                                    end
+
+                                    regionalData = regionalMeanData;
+                                    regionalLats = uniqueLats;
+                                    datasetName = 'Humphrey et al. 2019';
+                                end
+
+                                %% PALAZZOLI (LSTM)
+                            case 'p25'
+                                Pl_RECmasked =app.PalazzoliLSTMData;
+                                latPl_REC=app.PalazzoliLSTMLat;
+                                lonPl_REC=app.PalazzoliLSTMLon;
+                                if ~isempty(Pl_RECmasked)
+                                    Pl_REC = NaN(size(latPl_REC,1), app.NMonths);
+                                    Pl_REC(:, app.PalazzoliLSTMMN) = 10 * Pl_RECmasked;
+
+                                    Pl_REC_selected = Pl_REC(:, x);
+
+                                    [uniqueLats, ~, idx] = unique(latPl_REC);
+                                    regionalMeanData = zeros(length(uniqueLats), length(x));
+
+                                    for j = 1:length(uniqueLats)
+                                        latMask = (latPl_REC == uniqueLats(j));
+                                        regionalMeanData(j, :) = mean(Pl_REC_selected(latMask, :), 1, 'omitnan');
+                                    end
+
+                                    regionalData = regionalMeanData;
+                                    regionalLats = uniqueLats;
+                                    datasetName = 'Palazzoli et al. 2025';
+                                end
+
+                                %% LI (single)
+                            case 'l21'
+                                Li_RECmasked = app.LiRECData;
+                                latLi_REC = app.LiRECLat;
+                                lonLi_REC = app.LiRECLon;
+                                if ~isempty(Li_RECmasked)
+                                    Li_REC = NaN(size(latLi_REC,1), app.NMonths);
+                                    Li_REC(:, app.LiRECMN) = 10 * Li_RECmasked;
+
+                                    Li_REC_selected = Li_REC(:, x);
+
+                                    [uniqueLats, ~, idx] = unique(latLi_REC);
+                                    regionalMeanData = zeros(length(uniqueLats), length(x));
+
+                                    for j = 1:length(uniqueLats)
+                                        latMask = (latLi_REC == uniqueLats(j));
+                                        regionalMeanData(j, :) = mean(Li_REC_selected(latMask, :), 1, 'omitnan');
+                                    end
+
+                                    regionalData = regionalMeanData;
+                                    regionalLats = uniqueLats;
+                                    datasetName = 'Li et al. 2021';
+                                end
+
+                                %% DENG (single)
+                            case 'd23'
+                                Deng_RECmasked = app.DengRECData;
+                                latDeng_REC = app.DengRECLat;
+                                lonDeng_REC = app.DengRECLon;
+
+                                if ~isempty(Deng_RECmasked)
+                                    Deng_REC = NaN(size(latDeng_REC,1), app.NMonths);
+                                    Deng_REC(:, app.DengRECMN) = Deng_RECmasked;
+
+                                    Deng_REC_selected = Deng_REC(:, x);
+
+                                    [uniqueLats, ~, idx] = unique(latDeng_REC);
+                                    regionalMeanData = zeros(length(uniqueLats), length(x));
+
+                                    for j = 1:length(uniqueLats)
+                                        latMask = (latDeng_REC == uniqueLats(j));
+                                        regionalMeanData(j, :) = mean(Deng_REC_selected(latMask, :), 1, 'omitnan');
+                                    end
+
+                                    regionalData = regionalMeanData;
+                                    regionalLats = uniqueLats;
+                                    datasetName = 'Deng et al. 2023';
+                                end
+
+                                %% MANDAL (single)
+                            case 'm25'
+                                Mandal_RECmasked = app.MandalRECData;
+                                latMandal_REC = app.MandalRECLat;
+                                lonMandal_REC = app.MandalRECLon;
+                                if ~isempty(Mandal_RECmasked)
+                                    Mandal_REC = NaN(size(latMandal_REC,1), app.NMonths);
+                                    Mandal_REC(:, app.MandalRECMN) = Mandal_RECmasked;
+
+                                    Mandal_REC_selected = Mandal_REC(:, x);
+
+                                    [uniqueLats, ~, idx] = unique(latMandal_REC);
+                                    regionalMeanData = zeros(length(uniqueLats), length(x));
+
+                                    for j = 1:length(uniqueLats)
+                                        latMask = (latMandal_REC == uniqueLats(j));
+                                        regionalMeanData(j, :) = mean(Mandal_REC_selected(latMask, :), 1, 'omitnan');
+                                    end
+
+                                    regionalData = regionalMeanData;
+                                    regionalLats = uniqueLats;
+                                    datasetName = 'Mandal et al. 2025';
+                                end
+                        end
+
+                        if ~isempty(regionalData)
+                            break; % Only process first selected dataset
+                        end
+                    end
+
+                    %% ==================== PROCESS GRACE DATA ====================
+                    if isempty(regionalData)
+                        selectedNodes = app.TWSA.CheckedNodes;
+                        for i = 1:numel(selectedNodes)
+                            if ~isempty(selectedNodes(i).Children), continue; end
+
+                            rawName = strtrim(selectedNodes(i).Text);
+                            nodeKey = lower(rawName);
+
+                            switch nodeKey
+                                %% JPL (mascon)
+                                case 'jpl'
+                                    JPL_masked = app.JPLTWSData;
+                                    latJPL = app.JPLTWSLat;
+                                    lonJPL = app.JPLTWSLon;
+                                    if ~isempty(JPL_masked)
+                                        JPL_REC = NaN(size(latJPL,1), app.NMonths);
+                                        JPL_REC(:, app.JPLTWSMN) = 10 * JPL_masked;
+
+                                        JPL_selected = JPL_REC(:, x);
+
+                                        [uniqueLats, ~, idx] = unique(latJPL);
+                                        regionalMeanData = zeros(length(uniqueLats), length(x));
+
+                                        for j = 1:length(uniqueLats)
+                                            latMask = (latJPL == uniqueLats(j));
+                                            regionalMeanData(j, :) = mean(JPL_selected(latMask, :), 1, 'omitnan');
+                                        end
+
+                                        regionalData = regionalMeanData;
+                                        regionalLats = uniqueLats;
+                                        datasetName = 'JPL Mascon';
+                                    end
+
+                                    %% CSR (mascon)
+                                case 'csr'
+                                    CSR_masked = app.CSRTWSData;
+                                    latCSR = app.CSRTWSLat;
+                                    lonCSR = app.CSRTWSLon;
+
+                                    if ~isempty(CSR_masked)
+                                        CSR_REC = NaN(size(latCSR,1), app.NMonths);
+                                        CSR_REC(:, app.CSRTWSMN) = 10 * CSR_masked;
+
+                                        CSR_selected = CSR_REC(:, x);
+
+                                        [uniqueLats, ~, idx] = unique(latCSR);
+                                        regionalMeanData = zeros(length(uniqueLats), length(x));
+
+                                        for j = 1:length(uniqueLats)
+                                            latMask = (latCSR == uniqueLats(j));
+                                            regionalMeanData(j, :) = mean(CSR_selected(latMask, :), 1, 'omitnan');
+                                        end
+
+                                        regionalData = regionalMeanData;
+                                        regionalLats = uniqueLats;
+                                        datasetName = 'CSR Mascon';
+                                    end
+
+                                    %% GSFC (mascon)
+                                case 'gsfc'
+                                    GSFC_masked = app.GFSCTWSData;
+                                    latGSFC = app.GFSCTWSLat;
+                                    lonGSFC = app.GFSCTWSLon;
+                                    if ~isempty(GSFC_masked)
+                                        GSFC_REC = NaN(size(latGSFC,1), app.NMonths);
+                                        GSFC_REC(:, app.GFSCTWSMN) = 10 * GSFC_masked;
+
+                                        GSFC_selected = GSFC_REC(:, x);
+
+                                        [uniqueLats, ~, idx] = unique(latGSFC);
+                                        regionalMeanData = zeros(length(uniqueLats), length(x));
+
+                                        for j = 1:length(uniqueLats)
+                                            latMask = (latGSFC == uniqueLats(j));
+                                            regionalMeanData(j, :) = mean(GSFC_selected(latMask, :), 1, 'omitnan');
+                                        end
+
+                                        regionalData = regionalMeanData;
+                                        regionalLats = uniqueLats;
+                                        datasetName = 'GSFC Mascon';
+                                    end
+                            end
+
+                            if ~isempty(regionalData)
+                                break;
+                            end
+                        end
+                    end
+
+                    %% ==================== PROCESS THIS STUDY DATA ====================
+                    if isempty(regionalData)
+                        selectedNodes = app.This_Study.CheckedNodes;
+                        for i = 1:numel(selectedNodes)
+                            if ~isempty(selectedNodes(i).Children), continue; end
+
+                            rawName = strtrim(selectedNodes(i).Text);
+                            nodeKey = lower(rawName);
+
+                            switch nodeKey
+                                %% BEST
+                                case 'rf_imd'
+                                    Best_masked = app.ThisStudyBestData;
+                                    latBest = app.ThisStudyBestLat;
+                                    lonBest = app.ThisStudyBestLon;
+                                    if ~isempty(Best_masked)
+                                        Best_REC = NaN(size(latBest,1), app.NMonths);
+                                        Best_REC(:, app.ThisStudyBestMN) = Best_masked;
+
+                                        Best_selected = Best_REC(:, x);
+
+                                        [uniqueLats, ~, idx] = unique(latBest);
+                                        regionalMeanData = zeros(length(uniqueLats), length(x));
+
+                                        for j = 1:length(uniqueLats)
+                                            latMask = (latBest == uniqueLats(j));
+                                            regionalMeanData(j, :) = mean(Best_selected(latMask, :), 1, 'omitnan');
+                                        end
+
+                                        regionalData = regionalMeanData;
+                                        regionalLats = uniqueLats;
+                                        datasetName = 'RF_IMD (This Study)';
+                                    end
+
+                                    %% ANN
+                                case 'ann_g'
+                                    ANN_masked = app.ThisStudyANNData;
+                                    latANN = app.ThisStudyANNLat;
+                                    lonANN = app.ThisStudyANNLon;
+
+                                    if ~isempty(ANN_masked)
+                                        ANN_REC = NaN(size(latANN,1), app.NMonths);
+                                        ANN_REC(:, app.ThisStudyANNMN) = ANN_masked;
+
+                                        ANN_selected = ANN_REC(:, x);
+
+                                        [uniqueLats, ~, idx] = unique(latANN);
+                                        regionalMeanData = zeros(length(uniqueLats), length(x));
+
+                                        for j = 1:length(uniqueLats)
+                                            latMask = (latANN == uniqueLats(j));
+                                            regionalMeanData(j, :) = mean(ANN_selected(latMask, :), 1, 'omitnan');
+                                        end
+
+                                        regionalData = regionalMeanData;
+                                        regionalLats = uniqueLats;
+                                        datasetName = 'ANN_GLDAS (This Study)';
+                                    end
+
+                                    %% LSTM
+                                case 'ann_imd'
+                                    LSTM_masked = app.ThisStudyLSTMData;
+                                    latLSTM = app.ThisStudyLSTMLat;
+                                    lonLSTM = app.ThisStudyLSTMLon;
+
+                                    if ~isempty(LSTM_masked)
+                                        LSTM_REC = NaN(size(latLSTM,1), app.NMonths);
+                                        LSTM_REC(:, app.ThisStudyLSTMMN) = LSTM_masked;
+
+                                        LSTM_selected = LSTM_REC(:, x);
+
+                                        [uniqueLats, ~, idx] = unique(latLSTM);
+                                        regionalMeanData = zeros(length(uniqueLats), length(x));
+
+                                        for j = 1:length(uniqueLats)
+                                            latMask = (latLSTM == uniqueLats(j));
+                                            regionalMeanData(j, :) = mean(LSTM_selected(latMask, :), 1, 'omitnan');
+                                        end
+
+                                        regionalData = regionalMeanData;
+                                        regionalLats = uniqueLats;
+                                        datasetName = 'ANN_IMD (This Study)';
+                                    end
+
+                                    %% RF
+                                case 'rf_g'
+                                    RF_masked = app.ThisStudyRFData;
+                                    latRF = app.ThisStudyRFLat;
+                                    lonRF = app.ThisStudyRFLon;
+
+                                    if ~isempty(RF_masked)
+                                        RF_REC = NaN(size(latRF,1), app.NMonths);
+                                        RF_REC(:, app.ThisStudyRFMN) = RF_masked;
+
+                                        RF_selected = RF_REC(:, x);
+
+                                        [uniqueLats, ~, idx] = unique(latRF);
+                                        regionalMeanData = zeros(length(uniqueLats), length(x));
+
+                                        for j = 1:length(uniqueLats)
+                                            latMask = (latRF == uniqueLats(j));
+                                            regionalMeanData(j, :) = mean(RF_selected(latMask, :), 1, 'omitnan');
+                                        end
+
+                                        regionalData = regionalMeanData;
+                                        regionalLats = uniqueLats;
+                                        datasetName = 'RF_GLDAS (This Study)';
+                                    end
+                            end
+
+                            if ~isempty(regionalData)
+                                break;
+                            end
+                        end
+                    end
+
+
+                    %% ==================== CREATE REGIONAL MEAN CONTOUR PLOT ====================
+                    if ~isempty(regionalData) && ~isempty(regionalLats)
+                        % Convert datetime to simple year numbers
+                        if isdatetime(selectedTimeRange)
+                            numericTime = year(selectedTimeRange);
+                        else
+                            numericTime = double(selectedTimeRange);
+                        end
+
+                        % Ensure other variables are numeric
+                        regionalLats = double(regionalLats);
+                        regionalData = double(regionalData);
+
+
+                        % Replace NaN with a sentinel value outside data range
+                        dataMin = min(regionalData(:), [], 'omitnan');
+                        dataMax = max(regionalData(:), [], 'omitnan');
+                        maskValue = 0; %dataMin - 999; % something way below min
+
+                        regionalDataMasked = regionalData;
+                        % regionalDataMasked(isnan(regionalData)) = maskValue;
+
+                        [T, L] = meshgrid(x, regionalLats);
+                        % Clear the axes before plotting
+                        cla(app.UIAxes);
+
+                        % Ensure the axes are held correctly
+                        hold(app.UIAxes, 'on');
+                        contourf(app.UIAxes, T, L, regionalDataMasked, 5, 'LineStyle', 'none');
+                        baseColors = [...
+                            103 0   31;   % dark red
+                            178 24  43;   % medium red
+                            214 96  77;   % light red
+                            244 165 130;  % very light red
+                            247 247 247;  % white
+                            146 197 222;  % light blue
+                            67  147 195;  % medium blue
+                            33  102 172;  % darker blue
+                            5   48  97];  % darkest blue
+
+                        % Normalize to [0,1]
+                        baseColors = baseColors ./ 255;
+
+                        % --- Interpolate colormap ---
+                        x  = linspace(0, 1, size(baseColors,1));
+                        xi = linspace(0, 1, 256);
+                        cmap = interp1(x, baseColors, xi, 'linear');
+                        colormap(app.UIAxes, cmap);
+                        colorbar(app.UIAxes);
+                        % --- Symmetric color axis ---
+
+                        cabs = max(abs([dataMin dataMax]));
+                        clim(app.UIAxes, [-cabs cabs]);
+
+
+
+                        xlabel(app.UIAxes, 'Time (Years)', 'FontSize', 12, 'FontName', 'Times New Roman');
+                        ylabel(app.UIAxes, 'Latitude', 'FontSize', 12, 'FontName', 'Times New Roman');
+                        title(app.UIAxes, ['Regional Mean Plot - ' datasetName], 'FontSize', 14, 'FontName', 'Times New Roman');
+
+                        app.UIAxes.FontName = 'Times New Roman';
+                        app.UIAxes.FontSize = 11;
+                        grid(app.UIAxes, 'on');
+                        drawnow;
+
+
+                        % Ensure the axes are held correctly
+                        hold(app.UIAxes, 'off');
+
+                    else
+                        % No data selected or no data in basin
+                        % Clear previous text
+                        cla(app.UIAxes, 'reset');
+
+                        % Hold off so text is centered cleanly
+                        hold(app.UIAxes, 'off');
+
+                        % Set normalized coordinate system
+                        text(app.UIAxes, 0.5, 0.5, ...
+                            'No data available for selected basin or no dataset selected', ...
+                            'Units', 'normalized', ...  % <<< KEY FIX
+                            'HorizontalAlignment', 'center', ...
+                            'VerticalAlignment', 'middle', ...
+                            'FontSize', 14, ...
+                            'FontName', 'Times New Roman', ...
+                            'FontWeight', 'bold');
+
+                        % Optionally remove tick marks for cleaner look
+                        app.UIAxes.XTick = [];
+                        app.UIAxes.YTick = [];
+                        title(app.UIAxes, '');
+                        xlabel(app.UIAxes, '');
+                        ylabel(app.UIAxes, '');
+
+                    end
+
+                    hold(app.UIAxes, 'off');
+
+            end
+        end
+
+        % Value changed function: LoadDataButton
+        function LoadDataButtonValueChanged(app, event)
+            % value = app.LoadDataButton.Value;
+            % Get screen size [x y width height]
+            % screenSize = get(0,'ScreenSize');
+            %
+            % % Design size (from your UIFigure in Design View)
+            % designWidth = 1212;
+            % designHeight = 764;
+            %
+            % % Compute scale factor relative to screen size
+            % scale = min(screenSize(3)/designWidth, screenSize(4)/designHeight);
+            %
+            % % Apply new scaled size (use 85% of available screen for safety)
+            % newWidth = round(designWidth * scale* 0.85);%* 0.85
+            % newHeight = round(designHeight * scale* 0.85);
+            %
+            % % Update UIFigure size
+            % app.UIFigure.Position = [50 50 newWidth newHeight];
+            %
+            % % Center the app
+            % movegui(app.UIFigure, 'onscreen');
+
+
+            % Set auto-resize behavior
+            %app.UIFigure.AutoResizeChildren = 'on';
+
+            % % Set normalized units for axes to make them responsive
+            % app.UIAxes.Units = 'normalized';
+            % app.UIAxes.Position = [0.1 0.25 0.85 0.75]; % Adjust as needed
+            % This function loads all required datasets into the app properties
+            % Ensure to set the correct paths and variable names for each dataset
+            % Path settings (update these paths as needed)
+            try
+                pathsShp = app.getGlobalDataPaths();
+                shapefilePath = pathsShp.BasinShp;
+
+                % Load the basin shapefile only if no region shapefile is
+                % already held (pickRegionFromShapefile stores it).
+                if isempty(app.Basins)
+                    app.Basins = shaperead(char(shapefilePath));
+                end
+
+            catch ME
+                warning(ME.identifier, 'Shapefile is not available at %s. Message: %s', ...
+                    shapefilePath, ME.message);
+            end
+            % value = app.LoadDataButton.Value;
+            % Load Data Button callback
+
+
+            % Clear existing data first (except basin shapefile)
+            app.clearBasinData();
+
+            % Get the selected region (basin / country / custom shapefile feature)
+            selectedBasin = app.SelectedRegionName;
+            basinPolygon  = app.SelectedRegionPolygon;
+
+            if isempty(selectedBasin) || isempty(basinPolygon)
+                uialert(app.UIFigure, ...
+                    'Please choose a basin, country, or shapefile polygon first, using the "Select Polygon (Basin/Country/etc.)" button.', ...
+                    'No Region Selected', 'Icon', 'warning');
+                return;
+            end
+
+            app.LoadWarnings = {};
+            app.LoadReport = [];
+            app.TairCache = [];
+            app.UncertaintyResult = [];
+            app.CGWBDepthMean = [];
+
+            % Create progress dialog
+            d = uiprogressdlg(app.UIFigure, 'Title', 'Loading Data', ...
+                'Message', sprintf('Loading data for %s basin...', selectedBasin), ...
+                'Indeterminate', 'on');
+
+            try
+                % ==================== PRECIPITATION DATASETS ====================
+                d.Message = 'Loading IMD Precipitation data...';
+                paths = app.getGlobalDataPaths();
+                IMDFile = paths.IMD;
+                [app.IMDData, app.IMDTime, app.IMDLat, app.IMDLon, app.IMDMN] = app.loadBasinDataset(IMDFile, 'RAINFALL', 'LATITUDE', 'LONGITUDE', 'time', basinPolygon, 'IMD Precipitation');
+
+                d.Message = 'Loading GPCP Precipitation data...';
+                GPCPFile = paths.GPCP;
+                [app.GPCPData, app.GPCPTime, app.GPCPLat, app.GPCPLon, app.GPCPMN] = app.loadBasinDataset(GPCPFile, 'tp_monthly_total', 'lat', 'lon', 'time', basinPolygon, 'GPCP Precipitation');
+
+                d.Message = 'Loading ERA5 Precipitation data...';
+                ERA5File = paths.ERA5;
+                % ERA5 file on disk: tp_monthly_total(valid_time, latitude, longitude)
+                [app.ERA5Data, app.ERA5Time, app.ERA5Lat, app.ERA5Lon, app.ERA5MN] = app.loadBasinDataset(ERA5File, 'tp_monthly_total', 'latitude', 'longitude', 'valid_time', basinPolygon, 'ERA5 Precipitation');
+
+                % ==================== HUMHREY RECONSTRUCTION DATASETS ====================
+                d.Message = 'Loading Humphrey reconstruction data...';
+                Hp_GHFile = paths.H19_GSFC_ERA5;
+                [app.Hp_GERECData, app.Hp_GERECTime, app.Hp_GERECLat, app.Hp_GERECLon, app.Hp_GERECMN] = app.loadBasinDataset(Hp_GHFile, 'TWS', 'lat', 'lon', 'time', basinPolygon, 'Humphrey G_E Reconstruction');
+
+                Hp_GGFile = paths.H19_GSFC_GSWP3;
+                [app.Hp_GGRECData, app.Hp_GGRECTime, app.Hp_GGRECLat, app.Hp_GGRECLon, app.Hp_GGRECMN] = app.loadBasinDataset(Hp_GGFile, 'TWS', 'lat', 'lon', 'time', basinPolygon, 'Humphrey G_GSWP3 Reconstruction');
+
+                Hp_GMFile = paths.H19_GSFC_MSWEP;
+                [app.Hp_GMRECData, app.Hp_GMRECTime, app.Hp_GMRECLat, app.Hp_GMRECLon, app.Hp_GMRECMN] = app.loadBasinDataset(Hp_GMFile, 'TWS', 'lat', 'lon', 'time', basinPolygon, 'Humphrey G_MSWEP Reconstruction');
+
+                Hp_JEFile = paths.H19_JPL_ERA5;
+                [app.Hp_JERECData, app.Hp_JERECTime, app.Hp_JERECLat, app.Hp_JERECLon, app.Hp_JERECMN] = app.loadBasinDataset(Hp_JEFile, 'TWS', 'lat', 'lon', 'time', basinPolygon, 'Humphrey J_E Reconstruction');
+
+                Hp_JGFile = paths.H19_JPL_GSWP3;
+                [app.Hp_JGRECData, app.Hp_JGRECTime, app.Hp_JGRECLat, app.Hp_JGRECLon, app.Hp_JGRECMN] = app.loadBasinDataset(Hp_JGFile, 'TWS', 'lat', 'lon', 'time', basinPolygon, 'Humphrey J_GSWP3 Reconstruction');
+
+                Hp_JMFile = paths.H19_JPL_MSWEP;
+                [app.Hp_JMRECData, app.Hp_JMRECTime, app.Hp_JMRECLat, app.Hp_JMRECLon, app.Hp_JMRECMN] = app.loadBasinDataset(Hp_JMFile, 'TWS', 'lat', 'lon', 'time', basinPolygon, 'Humphrey J_MSWEP Reconstruction');
+
+                % ==================== OTHER RECONSTRUCTION DATASETS ====================
+                d.Message = 'Loading Deng 2023 reconstruction...';
+                DengFile = paths.D23;
+                [app.DengRECData, app.DengRECTime, app.DengRECLat, app.DengRECLon, app.DengRECMN] = app.loadBasinDataset(DengFile, 'twsa_rec', 'lat', 'lon', 'time', basinPolygon, 'Deng 2023 Reconstruction');
+
+                d.Message = 'Loading Li 2021 reconstruction...';
+                LiFile = paths.L21;
+                [app.LiRECData, app.LiRECTime, app.LiRECLat, app.LiRECLon, app.LiRECMN] = app.loadBasinDataset(LiFile, 'lwe_thickness', 'lat', 'lon', 'time', basinPolygon, 'Li 2021 Reconstruction');
+
+                d.Message = 'Loading Mandal 2025 reconstruction...';
+                MandalFile = paths.M25;
+                [app.MandalRECData, app.MandalRECTime, app.MandalRECLat, app.MandalRECLon, app.MandalRECMN] = app.loadBasinDataset(MandalFile, 'bnml_twsa', 'latitude', 'longitude', 'time', basinPolygon, 'Mandal 2025 Reconstruction');
+
+                % ==================== PALAZZOLI RECONSTRUCTION DATASETS ====================
+                d.Message = 'Loading Palazzoli 2025 reconstructions...';
+                PalazzoliFile1 = paths.P25_LSTM;
+                [app.PalazzoliLSTMData, app.PalazzoliLSTMTime, app.PalazzoliLSTMLat, app.PalazzoliLSTMLon, app.PalazzoliLSTMMN] = app.loadBasinDataset(PalazzoliFile1, 'TWSA', 'lat', 'lon', 'time', basinPolygon, 'Palazzoli LSTM Reconstruction');
+
+                PalazzoliFile2 = paths.P25_LSTMnoLCSIF;
+                [app.PalazzoliLSTMnoLCSIFData, app.PalazzoliLSTMnoLCSIFTime, app.PalazzoliLSTMnoLCSIFLat, app.PalazzoliLSTMnoLCSIFLon, app.PalazzoliLSTMnoLCSIFMN] = app.loadBasinDataset(PalazzoliFile2, 'TWSA', 'lat', 'lon', 'time', basinPolygon, 'Palazzoli LSTMnoLCSIF Reconstruction');
+
+                PalazzoliFile3 = paths.P25_BiLSTM;
+                [app.PalazzoliBiLSTMData, app.PalazzoliBiLSTMTime, app.PalazzoliBiLSTMLat, app.PalazzoliBiLSTMLon, app.PalazzoliBiLSTMMN] = app.loadBasinDataset(PalazzoliFile3, 'TWSA', 'lat', 'lon', 'time', basinPolygon, 'Palazzoli BiLSTM Reconstruction');
+
+                PalazzoliFile4 = paths.P25_BiLSTMnoLCSIF;
+                [app.PalazzoliBiLSTMnoLCSIFData, app.PalazzoliBiLSTMnoLCSIFTime, app.PalazzoliBiLSTMnoLCSIFLat, app.PalazzoliBiLSTMnoLCSIFLon, app.PalazzoliBiLSTMnoLCSIFMN] = app.loadBasinDataset(PalazzoliFile4, 'TWSA', 'lat', 'lon', 'time', basinPolygon, 'Palazzoli BiLSTMnoLCSIF Reconstruction');
+
+                % ==================== THIS STUDY DATASETS ====================
+                d.Message = 'Loading This Study reconstructions...';
+                ThisStudyFile2 = paths.TS_ANN;
+                [app.ThisStudyANNData, app.ThisStudyANNTime, app.ThisStudyANNLat, app.ThisStudyANNLon, app.ThisStudyANNMN] = app.loadBasinDataset(ThisStudyFile2, 'TWSA', 'lat', 'lon', 'time', basinPolygon, 'This Study ANN+GLDAS');
+
+                ThisStudyFile4 = paths.TS_RF;
+                [app.ThisStudyRFData, app.ThisStudyRFTime, app.ThisStudyRFLat, app.ThisStudyRFLon, app.ThisStudyRFMN] = app.loadBasinDataset(ThisStudyFile4, 'TWSA', 'lat', 'lon', 'time', basinPolygon, 'This Study RF+GLDAS');
+
+                ThisStudyFile3 = paths.TS_IMD_ANN;
+                [app.ThisStudyLSTMData, app.ThisStudyLSTMTime, app.ThisStudyLSTMLat, app.ThisStudyLSTMLon, app.ThisStudyLSTMMN] = app.loadBasinDataset(ThisStudyFile3, 'TWSA', 'lat', 'lon', 'time', basinPolygon, 'This Study ANN+IMD');
+
+                ThisStudyFile1 = paths.TS_IMD_RF;
+                [app.ThisStudyBestData, app.ThisStudyBestTime, app.ThisStudyBestLat, app.ThisStudyBestLon, app.ThisStudyBestMN] = app.loadBasinDataset(ThisStudyFile1, 'TWSA', 'lat', 'lon', 'time', basinPolygon, 'This Study RF+IMD');
+
+                % ==================== GRACE DATASETS ====================
+                d.Message = 'Loading GRACE JPL data...';
+                JPLFile = paths.JPL;
+                [app.JPLTWSData, app.JPLTWSTime, app.JPLTWSLat, app.JPLTWSLon, app.JPLTWSMN] = app.loadBasinDataset(JPLFile, 'lwe_thickness', 'lat', 'lon', 'time', basinPolygon, 'GRACE JPL', true);
+
+                d.Message = 'Loading GRACE CSR data...';
+                CSRFile = paths.CSR;
+                [app.CSRTWSData, app.CSRTWSTime, app.CSRTWSLat, app.CSRTWSLon, app.CSRTWSMN] = app.loadBasinDataset(CSRFile, 'lwe_thickness', 'lat', 'lon', 'time', basinPolygon, 'GRACE CSR');
+
+                d.Message = 'Loading GRACE GFSC data...';
+                GFSCFile = paths.GSFC;
+                [app.GFSCTWSData, app.GFSCTWSTime, app.GFSCTWSLat, app.GFSCTWSLon, app.GFSCTWSMN] = app.loadBasinDataset(GFSCFile, 'lwe_thickness', 'lat', 'lon', 'time', basinPolygon, 'GRACE GSFC');
+
+                % Time axes for the plotting helpers come from the loaded,
+                % clipped data, so they always match the data columns.
+                app.IMD_datetime = app.IMDTime;
+                app.JPL_datetime = app.JPLTWSTime;
+
+                % ==================== GLDAS STORAGE COMPONENTS (Eq. 3) ====================
+                d.Message = 'Loading GLDAS NOAH 2.1 storage components (SM, SWE, runoff)...';
+                [app.GLDAS_SMData, app.GLDAS_SWEData, app.GLDAS_SWSData, app.GLDAS_SMLat, app.GLDAS_SMLon, app.GLDAS_SMTime] = ...
+                    app.loadGLDASStorageComponents(basinPolygon);
+                app.GLDAS_datetime = app.GLDAS_SMTime;
+
+                % ==================== CGWB DATA ====================
+                d.Message = 'Loading CGWB groundwater data...';
+                try
+                    app.loadCGWBWells(paths.CGWB, basinPolygon);
+                    nW = size(app.CGWBAnomalies, 1);
+                    app.addReport(struct('name', 'CGWB wells', 'file', string(paths.CGWB), 'var', 'depth to water', ...
+                        'units', 'm bgl', 'ok', nW > 0, 'msg', sprintf('CGWB wells: %d in region', nW), ...
+                        'tStart', app.CGWBTime(1), 'tEnd', app.CGWBTime(end), 'nPoints', nW));
+                catch ME2
+                    app.LoadWarnings{end+1} = sprintf('CGWB wells: %s', ME2.message);
+                    app.addReport(struct('name', 'CGWB wells', 'file', string(paths.CGWB), 'ok', false, ...
+                        'msg', sprintf('CGWB wells: %s', ME2.message)));
+                    app.CGWBData = [];
+                    app.CGWBAnomalies = [];
+                    app.CGWBAvg = [];
+                    app.CGWBLat = [];
+                    app.CGWBLon = [];
+                    app.CGWBTime = [];
+                end
+
+                % ==================== CLEANUP AND FINALIZATION ====================
+                close(d); % Close progress dialog
+                % Force garbage collection
+                pause(0.1);
+                % Store selected basin name for reference
+                app.CurrentBasin = selectedBasin;
+
+                % Enable analysis buttons if needed
+                if ~isempty(app.IMDData)
+                    % Enable other buttons in your GUI
+                    % app.AnalysisButton.Enable = 'on';
+                    % app.PlotButton.Enable = 'on';
+                end
+
+                app.updateSliderRange();
+                app.showLoadSummary(selectedBasin);
+
+            catch ME
+                % Close progress dialog if it exists
+                if exist('d', 'var') && isvalid(d)
+                    close(d);
+                end
+
+                uialert(app.UIFigure, ...
+                    sprintf('Error loading data: %s\n\nLine: %d', ME.message, ME.stack(1).line), ...
+                    'Data Loading Failed', 'Icon', 'error');
+
+                % Clear any partially loaded data
+                app.clearBasinData();
+            end
+
+
+        end
+
+        % Value changed function: TimeSpan19012025Slider
+        function TimeSpanTimeSpan19012025SliderValueChanging(app, event)
+            % Slider positions are month indices (1 = Jan 1901); the limits
+            % are set from the loaded data in updateSliderRange. This
+            % callback runs when the thumb is released.
+            app.updateSliderLabels(event.Value);
+            updateAllPlots(app);
+        end
+
+        % Value changed function: PlotTypeDropDown
+        function PlotTypeDropDownValueChanged(app, event)
+            updateAllPlots(app);
+        end
+
+        % Value changed function: TimescaleDropDown
+        function TimescaleDropDownValueChanged(app, event)
+            updateAllPlots(app);
+        end
+
+        % Callback function: RTWSA
+        function RTWSACheckedNodesChanged(app, event)
+            updateAllPlots(app);
+        end
+
+        % Callback function: TWSA
+        function TWSACheckedNodesChanged(app, event)
+            updateAllPlots(app);
+        end
+
+        % Callback function: This_Study
+        function This_StudyCheckedNodesChanged(app, event)
+            updateAllPlots(app);
+            if any(app.This_Study.CheckedNodes == app.ReconstructionNode)
+                disp('Reconstruction tab is selected.');
+
+
+                choice = questdlg('Select reconstruction type:', ...
+                    'Reconstruction Type', ...
+                    'Basin Average', 'All Points', 'Basin Average'); % Ask user for reconstruction method
+                choice2 = app.showListPickerDialog({'RF', 'ANN', 'LSTM', 'BiLSTM'}, ...
+                    'Reconstruction Method', 'Select reconstruction method:');
+                if isempty(choice2)
+                    return;
+                end
+
+                switch choice
+                    case 'Basin Average'
+                        app.reconstructTWSWithMethod('basin_average', choice2);
+                    case 'All Points'
+                        app.reconstructTWSWithMethod('all_points', choice2);
+                end
+            end
+        end
+
+        % Callback function: Precipitation
+        function PrecipitationCheckedNodesChanged(app, event)
+            updateAllPlots(app);
+        end
+
+        % Value changed function: ExportPlotButton
+        function ExportPlotButtonValueChanged(app, event)
+            % Get the button value (useful if it's a toggle button)
+            value = app.ExportPlotButton.Value;
+
+            % Only export if button is "pressed" (true)
+            if value
+                % Ask user where to save the plot
+                [file, path] = uiputfile({'*.png'; '*.jpg'; '*.pdf'}, 'Save Plot As');
+
+                % Check if user canceled
+                if isequal(file,0) || isequal(path,0)
+                    % Reset button value if canceled
+                    app.ExportPlotButton.Value = false;
+                    return;
+                end
+
+                % Full path to save
+                filename = fullfile(path, file);
+
+                % ========= Ask user for figure size =========
+                prompt = {'Enter figure width (inches):','Enter figure height (inches):'};
+                dlgtitle = 'Figure Size';
+                dims = [1 35];
+                definput = {'6','4'};  % default size
+                answer = inputdlg(prompt, dlgtitle, dims, definput);
+
+                % If user cancels input dialog
+                if isempty(answer)
+                    app.ExportPlotButton.Value = false;
+                    return;
+                end
+
+                % Convert input to numeric
+                widthInches  = str2double(answer{1});
+                heightInches = str2double(answer{2});
+
+                if isnan(widthInches) || isnan(heightInches) || widthInches<=0 || heightInches<=0
+                    uialert(app.UIFigure, "Invalid figure size entered.", 'Input Error', 'Icon', 'error');
+                    app.ExportPlotButton.Value = false;
+                    return;
+                end
+
+                % ========= Figure export with DPI fallback =========
+                % Get the figure containing the UIAxes
+                fig = ancestor(app.UIAxes, 'figure');
+
+                % Store original figure settings
+                originalUnits = fig.PaperUnits;
+                originalPos = fig.PaperPosition;
+
+                % Set units to inches and adjust figure size
+                fig.PaperUnits = 'inches';
+                fig.PaperPosition = [0 0 widthInches heightInches];
+
+                % DPI fallback list
+                dpiList = [2500, 1500, 800, 600];
+                success = false;
+                lastError = '';
+
+                for dpi = dpiList
+                    try
+                        exportgraphics(app.UIAxes, filename, 'Resolution', dpi);
+                        success = true;
+                        break; % stop trying if successful
+                    catch ME
+                        lastError = ME.message;
+                        % Try the next DPI
+                    end
+                end
+
+                if success
+                    uialert(app.UIFigure, ...
+                        sprintf("Plot saved successfully!\nSize: %.1f x %.1f in @ %d DPI", ...
+                        widthInches, heightInches, dpi), ...
+                        'Success', 'Icon', 'success');
+                else
+                    uialert(app.UIFigure, ...
+                        sprintf("Failed to export plot at all tested resolutions.\nLast error:\n%s", lastError), ...
+                        "Export Error");
+                end
+
+                % Restore original figure settings
+                fig.PaperUnits = originalUnits;
+                fig.PaperPosition = originalPos;
+
+                % Reset the button value after saving
+                app.ExportPlotButton.Value = false;
+            end
+
+
+        end
+
+        % Callback function: Trend
+        function TrendCheckedNodesChanged(app, event)
+
+            % Get selected trend methods
+            trendNodes = app.Trend.CheckedNodes;
+
+            % Handle case when no nodes are selected
+            if isempty(trendNodes)
+                checkedMethods = {};
+            else
+                checkedMethods = lower(strtrim(string({trendNodes.Text})));
+            end
+
+            % All possible trend methods (excluding the parent 'trends' node if present)
+            allMethods = {'linear', 'polynomial', 'loess', 'sens slope'};
+
+            % Remove trends for unchecked methods
+            for m = 1:numel(allMethods)
+                method = allMethods{m};
+                tagName = ['trend-' strrep(method, ' ', '-')];
+                if ~ismember(method, checkedMethods)
+                    % Safely delete trend lines and text
+                    lineObjs = findobj(app.UIAxes, 'Type', 'line', 'Tag', tagName);
+                    if ~isempty(lineObjs)
+                        delete(lineObjs);
+                    end
+                    textObjs = findobj(app.UIAxes, 'Type', 'text', 'Tag', tagName);
+                    if ~isempty(textObjs)
+                        delete(textObjs);
+                    end
+                end
+            end
+
+            % Stop if nothing is checked
+            if isempty(checkedMethods) || (numel(checkedMethods) == 1 && strcmp(checkedMethods{1}, 'trends'))
+                % Refresh legend and return
+                legend(app.UIAxes, 'off');
+                legend(app.UIAxes, 'on');
+                return;
+            end
+
+            % Filter out the parent 'trends' node if present
+            validMethods = setdiff(checkedMethods, 'trends');
+            if isempty(validMethods)
+                legend(app.UIAxes, 'off');
+                legend(app.UIAxes, 'on');
+                return;
+            end
+
+            % Find base lines (skip existing trends)
+            lineObjects = findobj(app.UIAxes, 'Type', 'line', '-not', 'LineStyle', '--');
+            if isempty(lineObjects)
+                msgbox('No time series lines found on the plot. Please plot some data first.', 'Info');
+                return;
+            end
+
+            % Define consistent style mapping
+            trendStyles = containers.Map( ...
+                {'linear', 'polynomial', 'loess', 'sens slope'}, ...
+                {{'--', 2.5}, {':', 2.5}, {'-.', 2.5}, {'--', 2.5}} ...
+                );
+
+            hold(app.UIAxes, 'on');
+            trendResults = {};
+
+            % === Loop through each checked method ===
+            for t = 1:numel(validMethods)
+                trendMethod = validMethods{t};
+                tagName = ['trend-' strrep(trendMethod, ' ', '-')];
+
+                % Remove any existing plot of this method (avoid duplicates)
+                delete(findobj(app.UIAxes, 'Type', 'line', 'Tag', tagName));
+                delete(findobj(app.UIAxes, 'Type', 'text', 'Tag', tagName));
+
+                % === Loop through each base data line ===
+                for i = 1:numel(lineObjects)
+                    lineObj = lineObjects(i);
+
+                    % Skip if this is already a trend line
+                    if ~isempty(lineObj.Tag) && contains(lineObj.Tag, 'trends')
+                        continue;
+                    end
+
+                    % Extract data
+                    xData = lineObj.XData;
+                    yData = lineObj.YData;
+                    lineColor = lineObj.Color;
+                    lineName = lineObj.DisplayName;
+
+                    % Clean data
+                    validMask = ~isnan(xData) & ~isnan(yData);
+                    if sum(validMask) < 3
+                        continue;
+                    end
+                    x_clean = xData(validMask);
+                    y_clean = yData(validMask);
+
+                    % Sort data
+                    [x_clean, sortIdx] = sort(x_clean);
+                    y_clean = y_clean(sortIdx);
+
+                    % === Calculate trend ===
+                    try
+                        [trendLine, slope, ~, r2, pval] = app.calculateTrend(x_clean, y_clean, trendMethod);
+                        % x is a month index (Monthly), a year index (Annual)
+                        % or a decade index (Decadal); report mm/yr.
+                        switch app.TimescaleDropDown.Value
+                            case 'Monthly'
+                                slope = slope * 12;
+                            case 'Decadal'
+                                slope = slope / 10;
+                        end
+                    catch ME
+                        warning(ME.identifier,'Trend calculation failed for %s (%s): %s', lineName, trendMethod, ME.message);
+                        continue;
+                    end
+
+                    if isempty(trendLine) || numel(trendLine) ~= numel(x_clean)
+                        continue;
+                    end
+
+                    % Determine which Y-axis to use (default = left)
+                    axSide = getappdata(lineObj, 'YAxisLocation');
+                    if isempty(axSide)
+                        axSide = 'left';
+                    end
+                    yyaxis(app.UIAxes, axSide);
+
+                    % Respect inverted axes
+                    set(app.UIAxes, 'YDir', get(app.UIAxes, 'YDir'));
+
+                    % Style for this method
+                    if isKey(trendStyles, trendMethod)
+                        style = trendStyles(trendMethod);
+                        lineStyle = style{1};
+                        lineWidth = style{2};
+                    else
+                        lineStyle = '--';
+                        lineWidth = 2;
+                    end
+
+                    % === Plot trend line ===
+                    plot(app.UIAxes, x_clean, trendLine, lineStyle, ...
+                        'Color', lineColor, ...
+                        'LineWidth', lineWidth, ...
+                        'DisplayName', sprintf('%s - %s Trend', lineName, trendMethod), ...
+                        'Tag', tagName);
+
+                    % === Add annotation text ===
+                    yRange = range(app.UIAxes.YLim);
+                    xRange = range(app.UIAxes.XLim);
+                    textX = min(x_clean) + 0.02 * xRange;
+                    textY = max(app.UIAxes.YLim) - (i-1) * 0.05 * yRange;
+
+                    if strcmp(trendMethod, 'sens slope')
+                        txt = sprintf('%s (%s): %.3f mm/yr (p=%.3f)', lineName, trendMethod, slope, pval);
+                    else
+                        txt = sprintf('%s (%s): %.3f mm/yr (R²=%.3f, p=%.3f)', lineName, trendMethod, slope, r2, pval);
+                    end
+
+                    text(app.UIAxes, textX, textY, txt, ...
+                        'Color', lineColor, 'FontSize', 10, 'FontWeight', 'bold', ...
+                        'BackgroundColor', 'white', 'EdgeColor', lineColor, ...
+                        'Margin', 2, 'VerticalAlignment', 'bottom', ...
+                        'Tag', tagName);
+
+                    % Store results
+                    trendResults{end+1} = struct('Name', lineName, ...
+                        'Method', trendMethod, ...
+                        'Axis', axSide, ...
+                        'Slope', slope, ...
+                        'R2', r2, ...
+                        'PValue', pval);
+                end
+            end
+
+            legend(app.UIAxes, 'show');
+            hold(app.UIAxes, 'off');
+
+            % === Print results ===
+            if ~isempty(trendResults)
+                fprintf('\n=== Trend Analysis Results ===\n');
+                for i = 1:numel(trendResults)
+                    r = trendResults{i};
+                    fprintf('%s (%s, %s-axis): slope = %.4f mm/yr, R² = %.4f, p = %.4f\n', ...
+                        r.Name, r.Method, r.Axis, r.Slope, r.R2, r.PValue);
+                end
+                fprintf('============================================\n\n');
+            end
+
+
+
+        end
+
+        % Callback function: evalution_metrices
+        function evalution_metricesCheckedNodesChanged(app, event)
+            % Only run evaluation metrics if sensitivity analysis is NOT checked
+            if ~any(app.evalution_metrices.CheckedNodes == app.SensitivityAnalysisNode)
+                % --- Get selected evaluation metrics ---
+                checkedNodes = app.evalution_metrices.CheckedNodes;
+
+                % Remove previous evaluation metric annotations
+                allText = findobj(app.UIAxes, 'Type', 'text');
+                for i = 1:length(allText)
+                    if contains(allText(i).String, 'CC:') || contains(allText(i).String, 'NSE:') || ...
+                            contains(allText(i).String, 'RMSE:') || contains(allText(i).String, 'Evaluation:')
+                        delete(allText(i));
+                    end
+                end
+
+                % If no metrics are checked, exit silently
+                if isempty(checkedNodes)
+                    return;
+                end
+
+                % --- Get all line objects from the axes ---
+                lineObjects = findobj(app.UIAxes, 'Type', 'line', '-and', 'LineStyle', '-');
+                if isempty(lineObjects)
+                    msgbox('No time series lines found on the plot. Please plot some data first.', 'Info');
+                    return;
+                end
+
+                % Check if we have at least 2 datasets
+                if length(lineObjects) < 2
+                    msgbox('Evaluation metrics require at least 2 datasets for comparison. Please plot more datasets.', 'Info');
+                    return;
+                end
+
+                % --- Let user choose reference dataset if more than 2 ---
+                if length(lineObjects) > 2
+                    datasetNames = {};
+                    for i = 1:length(lineObjects)
+                        name = lineObjects(i).DisplayName;
+                        if isempty(name)
+                            name = sprintf('Dataset %d', i);
+                        end
+                        datasetNames{end+1} = name;
+                    end
+
+                    [selection, ok] = listdlg('ListString', datasetNames, ...
+                        'Name', 'Select Reference Dataset', ...
+                        'PromptString', 'Choose the reference dataset (observed data):', ...
+                        'SelectionMode', 'single', ...
+                        'ListSize', [300 150]);
+
+                    if ~ok
+                        return;
+                    end
+
+                    referenceIdx = selection;
+                    comparisonIndices = setdiff(1:length(lineObjects), referenceIdx);
+                else
+                    % With exactly 2 datasets, use first as reference
+                    referenceIdx = 1;
+                    comparisonIndices = 2;
+                end
+
+                hold(app.UIAxes, 'on');
+
+                % --- Get the selected metrics ---
+                selectedMetrics = {};
+                for i = 1:length(checkedNodes)
+                    if isempty(checkedNodes(i).Children)
+                        metricName = lower(strtrim(checkedNodes(i).Text));
+                        selectedMetrics{end+1} = metricName;
+                    end
+                end
+
+                % --- Calculate metrics ---
+                referenceLine = lineObjects(referenceIdx);
+                referenceName = referenceLine.DisplayName;
+                if isempty(referenceName)
+                    referenceName = sprintf('Dataset %d', referenceIdx);
+                end
+
+                results = {};
+
+                for i = 1:length(comparisonIndices)
+                    compIdx = comparisonIndices(i);
+                    compLine = lineObjects(compIdx);
+                    compName = compLine.DisplayName;
+                    if isempty(compName)
+                        compName = sprintf('Dataset %d', compIdx);
+                    end
+
+                    % Get data
+                    y_obs = referenceLine.YData;
+                    y_sim = compLine.YData;
+
+                    % Align data
+                    [y_obs_aligned, y_sim_aligned] = alignData(app, referenceLine.XData, y_obs, compLine.XData, y_sim);
+
+                    if length(y_obs_aligned) < 2
+                        continue;
+                    end
+
+                    % Calculate metrics
+                    metrics = struct();
+                    for k = 1:length(selectedMetrics)
+                        switch selectedMetrics{k}
+                            case 'cc'
+                                metrics.CC = calculateCorrelationCoefficient(app, y_obs_aligned, y_sim_aligned);
+                            case 'nse'
+                                metrics.NSE = calculateNSE(app, y_obs_aligned, y_sim_aligned);
+                            case 'rmse'
+                                metrics.RMSE = calculateRMSE(app, y_obs_aligned, y_sim_aligned);
+                        end
+                    end
+
+                    results{end+1} = struct(...
+                        'Reference', referenceName, ...
+                        'Comparison', compName, ...
+                        'Color', compLine.Color, ...
+                        'Metrics', metrics, ...
+                        'N', length(y_obs_aligned));
+                end
+
+                % --- Display results ---
+                if ~isempty(results)
+                    yRange = range(app.UIAxes.YLim);
+                    xRange = range(app.UIAxes.XLim);
+                    textX = min(app.UIAxes.XLim) + 0.02 * xRange;
+                    textY = max(app.UIAxes.YLim) - 0.05 * yRange;
+
+                    % Title with reference dataset
+                    text(app.UIAxes, textX, textY, sprintf('Evaluation Metrics (Reference: %s):', referenceName), ...
+                        'Color', 'k', 'FontSize', 12, 'FontWeight', 'bold', ...
+                        'BackgroundColor', 'white', 'EdgeColor', 'k', ...
+                        'Margin', 2, 'VerticalAlignment', 'bottom');
+
+                    % Display each comparison result
+                    for i = 1:length(results)
+                        result = results{i};
+                        textY = textY - 0.08 * yRange;
+
+                        metricStr = sprintf('%s: ', result.Comparison);
+                        metricParts = {};
+
+                        if isfield(result.Metrics, 'CC')
+                            metricParts{end+1} = sprintf('CC=%.3f', result.Metrics.CC);
+                        end
+                        if isfield(result.Metrics, 'NSE')
+                            metricParts{end+1} = sprintf('NSE=%.3f', result.Metrics.NSE);
+                        end
+                        if isfield(result.Metrics, 'RMSE')
+                            metricParts{end+1} = sprintf('RMSE=%.3f', result.Metrics.RMSE);
+                        end
+
+                        metricStr = [metricStr strjoin(metricParts, ', ')];
+                        metricStr = [metricStr sprintf(' (n=%d)', result.N)];
+
+                        text(app.UIAxes, textX, textY, metricStr, ...
+                            'Color', result.Color, 'FontSize', 10, 'FontWeight', 'bold', ...
+                            'BackgroundColor', 'white', 'EdgeColor', result.Color, ...
+                            'Margin', 2, 'VerticalAlignment', 'bottom');
+                    end
+                end
+                hold(app.UIAxes, 'off');
+            end
+            if any(app.evalution_metrices.CheckedNodes == app.SensitivityAnalysisNode)
+                try
+                    selectedBasin = app.SelectedRegionName;
+                    if strcmpi(selectedBasin, 'Select Basin') || isempty(selectedBasin)
+                        uialert(app.UIFigure, 'Please select a basin from the dropdown first.', 'No Basin Selected', 'Icon', 'warning');
+                        return;
+                    end
+                    disp('Sensitivity Analysis tab is selected.');
+
+                    % Ask user for reconstruction type
+                    choice = questdlg('Select reconstruction type:', ...
+                        'Sensitivity Analysis Type', ...
+                        'Basin Average', 'All Points', 'Basin Average');
+
+                    % Handle reconstruction type response
+                    if isempty(choice)
+                        return;
+                    end
+
+                    % Ask user for method type
+                    methodChoice = app.showListPickerDialog( ...
+                        {'Random Forest', 'Neural Network', 'LSTM', 'BiLSTM'}, ...
+                        'Reconstruction Method', 'Select reconstruction method:');
+
+                    % Handle method type response
+                    if isempty(methodChoice)
+                        return;
+                    end
+
+                    % Map method choice to method type string
+                    switch methodChoice
+                        case 'Random Forest'
+                            methodType = 'RF';
+                        case 'Neural Network'
+                            methodType = 'ANN';
+                        case 'LSTM'
+                            methodType = 'LSTM';
+                        case 'BiLSTM'
+                            methodType = 'BiLSTM';
+                        otherwise
+                            methodType = 'RF';
+                    end
+
+                    % Call the function with both parameters
+                    switch choice
+                        case 'Basin Average'
+                            readAndPlotSensitivityAnalysis(app, 'basin_average', methodType);
+
+                        case 'All Points'
+                            readAndPlotSensitivityAnalysis(app, 'all_points', methodType);
+
+                        otherwise
+                            return;
+                    end
+
+                catch ME
+                    % Provide more detailed error message
+                    if contains(ME.message, 'file not found')
+                        errMsg = sprintf(['Sensitivity analysis file not found.\n\n' ...
+                            'Please ensure you have run the reconstruction with %s method ' ...
+                            'for %s analysis type.\n\n' ...
+                            'Error: %s'], methodChoice, choice, ME.message);
+                    else
+                        errMsg = sprintf('Error in sensitivity analysis: %s', ME.message);
+                    end
+
+                    uialert(app.UIFigure, errMsg, "Plotting Error", "Icon", "error");
+                    fprintf('Error details: %s\n', ME.message);
+                end
+            end
+        end
+
+        % Callback function: validation1
+        function validation1CheckedNodesChanged(app, event)
+            updateAllPlots(app);
+            % if ~ismember(app.SensitivityAnalysisNode, app.validation1.CheckedNodes)
+            % --- Step 1: Get checked nodes ---
+            checkedNodes = app.validation1.CheckedNodes;
+            if isempty(checkedNodes)
+                checkedTexts = {};
+            elseif isa(checkedNodes, 'matlab.ui.container.TreeNode')
+                checkedTexts = {checkedNodes.Text};
+            elseif iscell(checkedNodes)
+                checkedTexts = cellfun(@(n) n.Text, checkedNodes, 'UniformOutput', false);
+            else
+                checkedTexts = {};
+            end
+
+            % --- Step 2: Handle dynamic axes based on checked state ---
+            if isempty(checkedTexts)  % Nothing selected - remove dynamic axes
+                validation1Clicked(app);
+            else  % Something selected - create/show dynamic axes
+                createDynamicAxes(app);
+                plotOnDynamicAxes(app, checkedTexts);
+            end
+
+            drawnow;
+        end
+
+        % Button pushed function: SelectPolygonBasinCountryetcButton
+        function SelectPolygonBasinCountryetcButtonPushed(app, event)
+            % Ask the user whether they want to define the area of
+            % interest by basin, by country, or by supplying their own
+            % shapefile, then hand off to pickRegionFromShapefile to let
+            % them pick the actual feature.
+            choice = questdlg('What would you like to select as your area of interest?', ...
+                'Select Polygon (Basin/Country/etc.)', ...
+                'Basin', 'Country', 'Provide Shapefile', 'Basin');
+
+            if isempty(choice)
+                return; % dialog closed without a choice
+            end
+
+            paths = app.getGlobalDataPaths();
+            switch choice
+                case 'Basin'
+                    app.pickRegionFromShapefile(...
+                        paths.BasinShp, ...
+                        'RIVER_BASI', 'Basin', 'Select Basin');
+
+                case 'Country'
+                    app.pickRegionFromShapefile(...
+                        paths.CountryShp, ...
+                        'COUNTRY', 'Country', 'Select Country');
+
+                case 'Provide Shapefile'
+                    [file, folder] = uigetfile({'*.shp', 'Shapefile (*.shp)'}, 'Select a Shapefile');
+                    if isequal(file, 0)
+                        return; % user cancelled the area of interest selection.
+                    end
+                    app.pickRegionFromShapefile(fullfile(folder, file), '', 'Shapefile', 'Select Feature');
+            end
+        end
+    end
+
+    % Component initialization
+    methods (Access = private)
+
+        % Create UIFigure and components
+        function createComponents(app)
+
+            % Create UIFigure and hide until all components are created
+            app.UIFigure = uifigure('Visible', 'off');
+            app.UIFigure.Color = [1 1 1];
+            app.UIFigure.Position = [100 100 1303 1031];
+            app.UIFigure.Name = 'MATLAB App';
+
+            % Create UIAxes
+            app.UIAxes = uiaxes(app.UIFigure);
+            title(app.UIAxes, 'Welcome to the Global TWSA analysing GUI: TWS100')
+            zlabel(app.UIAxes, 'Z')
+            app.UIAxes.PlotBoxAspectRatio = [2 1 1];
+            app.UIAxes.FontName = 'Times New Romant';
+            app.UIAxes.FontWeight = 'bold';
+            app.UIAxes.GridLineStyle = ':';
+            app.UIAxes.XTick = [0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1];
+            app.UIAxes.GridColor = [0 0.4471 0.7412];
+            app.UIAxes.XGrid = 'on';
+            app.UIAxes.YGrid = 'on';
+            app.UIAxes.FontSize = 14;
+            app.UIAxes.Position = [38 281 1231 734];
+
+            % Create TWSA
+            app.TWSA = uitree(app.UIFigure, 'checkbox');
+            app.TWSA.FontName = 'Times New Roman';
+            app.TWSA.FontWeight = 'bold';
+            app.TWSA.BackgroundColor = [0.9804 0.8627 0.4157];
+            app.TWSA.Position = [501 60 150 169];
+
+            % Create GRACETWSANode
+            app.GRACETWSANode = uitreenode(app.TWSA);
+            app.GRACETWSANode.Text = 'GRACE TWSA';
+
+            % Create JPLNode
+            app.JPLNode = uitreenode(app.GRACETWSANode);
+            app.JPLNode.Text = 'JPL';
+
+            % Create CSRNode
+            app.CSRNode = uitreenode(app.GRACETWSANode);
+            app.CSRNode.Text = 'CSR';
+
+            % Create GSFCNode
+            app.GSFCNode = uitreenode(app.GRACETWSANode);
+            app.GSFCNode.Text = 'GSFC';
+
+            % Create Provide_dataNode_2
+            app.Provide_dataNode_2 = uitreenode(app.GRACETWSANode);
+            app.Provide_dataNode_2.Text = 'Provide_data';
+
+            % Assign Checked Nodes
+            app.TWSA.CheckedNodesChangedFcn = createCallbackFcn(app, @TWSACheckedNodesChanged, true);
+
+            % Create RTWSA
+            app.RTWSA = uitree(app.UIFigure, 'checkbox');
+            app.RTWSA.FontName = 'Times New Roman';
+            app.RTWSA.FontWeight = 'bold';
+            app.RTWSA.BackgroundColor = [0.5882 0.8078 0.9843];
+            app.RTWSA.Position = [341 60 150 169];
+
+            % Create Previous_TWSANode
+            app.Previous_TWSANode = uitreenode(app.RTWSA);
+            app.Previous_TWSANode.Text = 'Previous_TWSA';
+
+            % Create HG19Node
+            app.HG19Node = uitreenode(app.Previous_TWSANode);
+            app.HG19Node.Text = 'HG19';
+
+            % Create D23Node
+            app.D23Node = uitreenode(app.Previous_TWSANode);
+            app.D23Node.Text = 'D23';
+
+            % Create L21Node
+            app.L21Node = uitreenode(app.Previous_TWSANode);
+            app.L21Node.Text = 'L21';
+
+            % Create M25Node
+            app.M25Node = uitreenode(app.Previous_TWSANode);
+            app.M25Node.Text = 'M25';
+
+            % Create P25Node
+            app.P25Node = uitreenode(app.Previous_TWSANode);
+            app.P25Node.Text = 'P25';
+
+            % Create Provide_dataNode
+            app.Provide_dataNode = uitreenode(app.Previous_TWSANode);
+            app.Provide_dataNode.Text = 'Provide_data';
+
+            % Assign Checked Nodes
+            app.RTWSA.CheckedNodesChangedFcn = createCallbackFcn(app, @RTWSACheckedNodesChanged, true);
+
+            % Create This_Study
+            app.This_Study = uitree(app.UIFigure, 'checkbox');
+            app.This_Study.FontName = 'Times New Roman';
+            app.This_Study.FontWeight = 'bold';
+            app.This_Study.BackgroundColor = [0.4706 0.8118 0.7765];
+            app.This_Study.Position = [181 60 150 169];
+
+            % Create ThisStudyNode
+            app.ThisStudyNode = uitreenode(app.This_Study);
+            app.ThisStudyNode.Text = 'This Study';
+
+            % Create ANN_GNode
+            app.ANN_GNode = uitreenode(app.ThisStudyNode);
+            app.ANN_GNode.Text = 'ANN_G';
+
+            % Create RF_GNode
+            app.RF_GNode = uitreenode(app.ThisStudyNode);
+            app.RF_GNode.Text = 'RF_G';
+
+            % Create ANN_IMDNode
+            app.ANN_IMDNode = uitreenode(app.ThisStudyNode);
+            app.ANN_IMDNode.Text = 'ANN_IMD';
+
+            % Create RF_IMDNode
+            app.RF_IMDNode = uitreenode(app.ThisStudyNode);
+            app.RF_IMDNode.Text = 'RF_IMD';
+
+            % Create ReconstructionNode
+            app.ReconstructionNode = uitreenode(app.This_Study);
+            app.ReconstructionNode.Text = 'Reconstruction';
+
+            % Assign Checked Nodes
+            app.This_Study.CheckedNodesChangedFcn = createCallbackFcn(app, @This_StudyCheckedNodesChanged, true);
+
+            % Create Precipitation
+            app.Precipitation = uitree(app.UIFigure, 'checkbox');
+            app.Precipitation.FontName = 'Times New Roman';
+            app.Precipitation.FontWeight = 'bold';
+            app.Precipitation.BackgroundColor = [0.4667 0.698 0.7216];
+            app.Precipitation.Position = [661 60 150 169];
+
+            % Create PrecipitationNode
+            app.PrecipitationNode = uitreenode(app.Precipitation);
+            app.PrecipitationNode.Text = 'Precipitation';
+
+            % Create IMDNode
+            app.IMDNode = uitreenode(app.PrecipitationNode);
+            app.IMDNode.Text = 'IMD';
+
+            % Create ERA5Node
+            app.ERA5Node = uitreenode(app.PrecipitationNode);
+            app.ERA5Node.Text = 'ERA5';
+
+            % Create GPCPNode
+            app.GPCPNode = uitreenode(app.PrecipitationNode);
+            app.GPCPNode.Text = 'GPCP';
+
+            % Create Provide_dataNode_3
+            app.Provide_dataNode_3 = uitreenode(app.PrecipitationNode);
+            app.Provide_dataNode_3.Text = 'Provide_data';
+
+            % Assign Checked Nodes
+            app.Precipitation.CheckedNodesChangedFcn = createCallbackFcn(app, @PrecipitationCheckedNodesChanged, true);
+
+            % Create Trend
+            app.Trend = uitree(app.UIFigure, 'checkbox');
+            app.Trend.FontName = 'Times New Roman';
+            app.Trend.FontWeight = 'bold';
+            app.Trend.BackgroundColor = [0.9686 0.8118 0.4353];
+            app.Trend.Position = [981 60 150 169];
+
+            % Create TrendsNode
+            app.TrendsNode = uitreenode(app.Trend);
+            app.TrendsNode.Text = 'Trends';
+
+            % Create LinearNode
+            app.LinearNode = uitreenode(app.TrendsNode);
+            app.LinearNode.Text = 'Linear';
+
+            % Create PolynomialNode
+            app.PolynomialNode = uitreenode(app.TrendsNode);
+            app.PolynomialNode.Text = 'Polynomial';
+
+            % Create LoessNode
+            app.LoessNode = uitreenode(app.TrendsNode);
+            app.LoessNode.Text = 'Loess';
+
+            % Create SensslopeNode
+            app.SensslopeNode = uitreenode(app.TrendsNode);
+            app.SensslopeNode.Text = 'Sens slope';
+
+            % Assign Checked Nodes
+            app.Trend.CheckedNodesChangedFcn = createCallbackFcn(app, @TrendCheckedNodesChanged, true);
+
+            % Create ExportPlotButton
+            app.ExportPlotButton = uibutton(app.UIFigure, 'state');
+            app.ExportPlotButton.ValueChangedFcn = createCallbackFcn(app, @ExportPlotButtonValueChanged, true);
+            app.ExportPlotButton.Text = 'Export Plot';
+            app.ExportPlotButton.BackgroundColor = [0.9843 0.5373 0.4353];
+            app.ExportPlotButton.FontName = 'Times New Roman';
+            app.ExportPlotButton.FontWeight = 'bold';
+            app.ExportPlotButton.Position = [1162 24 100 23];
+
+            % Create evalution_metrices
+            app.evalution_metrices = uitree(app.UIFigure, 'checkbox');
+            app.evalution_metrices.FontName = 'Times New Roman';
+            app.evalution_metrices.FontWeight = 'bold';
+            app.evalution_metrices.BackgroundColor = [0.5333 0.7961 0.7176];
+            app.evalution_metrices.Position = [1141 60 150 169];
+
+            % Create EvaluationMetricsNode
+            app.EvaluationMetricsNode = uitreenode(app.evalution_metrices);
+            app.EvaluationMetricsNode.Text = 'Evaluation Metrics';
+
+            % Create CCNode
+            app.CCNode = uitreenode(app.EvaluationMetricsNode);
+            app.CCNode.Text = 'CC';
+
+            % Create NSENode
+            app.NSENode = uitreenode(app.EvaluationMetricsNode);
+            app.NSENode.Text = 'NSE';
+
+            % Create RSMENode
+            app.RSMENode = uitreenode(app.EvaluationMetricsNode);
+            app.RSMENode.Text = 'RSME';
+
+            % Create SensitivityAnalysisNode
+            app.SensitivityAnalysisNode = uitreenode(app.evalution_metrices);
+            app.SensitivityAnalysisNode.Text = 'Sensitivity Analysis';
+
+            % Assign Checked Nodes
+            app.evalution_metrices.CheckedNodesChangedFcn = createCallbackFcn(app, @evalution_metricesCheckedNodesChanged, true);
+
+            % Create validation1
+            app.validation1 = uitree(app.UIFigure, 'checkbox');
+            app.validation1.FontName = 'Times New Roman';
+            app.validation1.FontWeight = 'bold';
+            app.validation1.BackgroundColor = [0.9922 0.702 0.6353];
+            app.validation1.Position = [821 60 150 169];
+
+            % Create GroundwaterNode
+            app.GroundwaterNode = uitreenode(app.validation1);
+            app.GroundwaterNode.Text = 'Groundwater';
+
+            % Create CGWBNode
+            app.CGWBNode = uitreenode(app.GroundwaterNode);
+            app.CGWBNode.Text = 'CGWB';
+
+            % Create GRACENode
+            app.GRACENode = uitreenode(app.GroundwaterNode);
+            app.GRACENode.Text = 'GRACE';
+
+            % Create Provide_dataNode_4
+            app.Provide_dataNode_4 = uitreenode(app.GroundwaterNode);
+            app.Provide_dataNode_4.Text = 'Provide_data';
+
+            % Create PrecipitationNode_2
+            app.PrecipitationNode_2 = uitreenode(app.validation1);
+            app.PrecipitationNode_2.Text = 'Precipitation';
+
+            % Create IMDNode_2
+            app.IMDNode_2 = uitreenode(app.PrecipitationNode_2);
+            app.IMDNode_2.Text = 'IMD';
+
+            % Create ERA5Node_2
+            app.ERA5Node_2 = uitreenode(app.PrecipitationNode_2);
+            app.ERA5Node_2.Text = 'ERA5';
+
+            % Create GPCPNode_2
+            app.GPCPNode_2 = uitreenode(app.PrecipitationNode_2);
+            app.GPCPNode_2.Text = 'GPCP';
+
+            % Assign Checked Nodes
+            app.validation1.CheckedNodesChangedFcn = createCallbackFcn(app, @validation1CheckedNodesChanged, true);
+
+            % Create TimeSpan19012025SliderLabel
+            app.TimeSpan19012025SliderLabel = uilabel(app.UIFigure);
+            app.TimeSpan19012025SliderLabel.HorizontalAlignment = 'center';
+            app.TimeSpan19012025SliderLabel.WordWrap = 'on';
+            app.TimeSpan19012025SliderLabel.FontName = 'Times New Roman';
+            app.TimeSpan19012025SliderLabel.FontWeight = 'bold';
+            app.TimeSpan19012025SliderLabel.FontAngle = 'italic';
+            app.TimeSpan19012025SliderLabel.FontColor = [0.0745 0.6235 1];
+            app.TimeSpan19012025SliderLabel.Position = [39 242 72 44];
+            app.TimeSpan19012025SliderLabel.Text = 'Time Span (1901-2025)';
+
+            % Create TimeSpan19012025Slider
+            app.TimeSpan19012025Slider = uislider(app.UIFigure, 'range');
+            app.TimeSpan19012025Slider.Limits = [0 1500];
+            app.TimeSpan19012025Slider.MajorTicks = [0 100 200 300 400 500 600 700 800 900 1000 1100 1200 1300 1400 1500];
+            app.TimeSpan19012025Slider.MajorTickLabels = {'0', '100', '200', '300', '400', '500', '600', '700', '800', '900', '1000', '1100', '1200', '1300', '1400', '1500'};
+            app.TimeSpan19012025Slider.ValueChangedFcn = createCallbackFcn(app, @TimeSpanTimeSpan19012025SliderValueChanging, true);
+            app.TimeSpan19012025Slider.Step = 100;
+            app.TimeSpan19012025Slider.FontName = 'Times New Roman';
+            app.TimeSpan19012025Slider.FontWeight = 'bold';
+            app.TimeSpan19012025Slider.FontColor = [0.0745 0.6235 1];
+            app.TimeSpan19012025Slider.Position = [129 273 1120 3];
+            app.TimeSpan19012025Slider.Value = [0 1500];
+
+            % Create LoadDataButton
+            app.LoadDataButton = uibutton(app.UIFigure, 'state');
+            app.LoadDataButton.ValueChangedFcn = createCallbackFcn(app, @LoadDataButtonValueChanged, true);
+            app.LoadDataButton.Text = 'Load Data';
+            app.LoadDataButton.BackgroundColor = [0.6784 0.7686 0.502];
+            app.LoadDataButton.FontName = 'Times New Roman';
+            app.LoadDataButton.FontWeight = 'bold';
+            app.LoadDataButton.Position = [47 142 100 23];
+
+            % Create PlotTypeDropDownLabel
+            app.PlotTypeDropDownLabel = uilabel(app.UIFigure);
+            app.PlotTypeDropDownLabel.HorizontalAlignment = 'center';
+            app.PlotTypeDropDownLabel.FontName = 'Times New Roman';
+            app.PlotTypeDropDownLabel.FontWeight = 'bold';
+            app.PlotTypeDropDownLabel.Position = [16 103 70 26];
+            app.PlotTypeDropDownLabel.Text = 'Plot Type';
+
+            % Create PlotTypeDropDown
+            app.PlotTypeDropDown = uidropdown(app.UIFigure);
+            app.PlotTypeDropDown.Items = {'Temporal', 'Spatial', 'Regional Mean'};
+            app.PlotTypeDropDown.ValueChangedFcn = createCallbackFcn(app, @PlotTypeDropDownValueChanged, true);
+            app.PlotTypeDropDown.FontName = 'Times New Romant';
+            app.PlotTypeDropDown.FontWeight = 'bold';
+            app.PlotTypeDropDown.Position = [91 103 85 26];
+            app.PlotTypeDropDown.Value = 'Temporal';
+
+            % Create TimescaleDropDown
+            app.TimescaleDropDown = uidropdown(app.UIFigure);
+            app.TimescaleDropDown.Items = {'Monthly', 'Annual', 'Decadal'};
+            app.TimescaleDropDown.ValueChangedFcn = createCallbackFcn(app, @TimescaleDropDownValueChanged, true);
+            app.TimescaleDropDown.FontName = 'Times New Roman';
+            app.TimescaleDropDown.FontWeight = 'bold';
+            app.TimescaleDropDown.Position = [87 68 77 22];
+            app.TimescaleDropDown.Value = 'Monthly';
+
+            % Create TimescaleDropDownLabel
+            app.TimescaleDropDownLabel = uilabel(app.UIFigure);
+            app.TimescaleDropDownLabel.BackgroundColor = [1 1 1];
+            app.TimescaleDropDownLabel.HorizontalAlignment = 'center';
+            app.TimescaleDropDownLabel.FontName = 'Times New Roman';
+            app.TimescaleDropDownLabel.FontWeight = 'bold';
+            app.TimescaleDropDownLabel.Position = [16 68 66 22];
+            app.TimescaleDropDownLabel.Text = 'Time scale';
+
+            % Create SelectPolygonBasinCountryetcButton
+            app.SelectPolygonBasinCountryetcButton = uibutton(app.UIFigure, 'push');
+            app.SelectPolygonBasinCountryetcButton.ButtonPushedFcn = createCallbackFcn(app, @SelectPolygonBasinCountryetcButtonPushed, true);
+            app.SelectPolygonBasinCountryetcButton.BackgroundColor = [0.302 0.7451 0.9333];
+            app.SelectPolygonBasinCountryetcButton.FontName = 'Times New Roman';
+            app.SelectPolygonBasinCountryetcButton.FontWeight = 'bold';
+            app.SelectPolygonBasinCountryetcButton.Position = [48 181 119 37];
+            app.SelectPolygonBasinCountryetcButton.Text = {'Select Polygon'; '(Basin/Country/etc.)'};
+
+            % Show the figure after all components are created
+            app.UIFigure.Visible = 'on';
+        end
+    end
+
+    % App creation and deletion
+    methods (Access = public)
+
+        % Construct app
+        function app = TWS100
+
+            % Create UIFigure and components
+            createComponents(app)
+
+            % Register the app with App Designer
+            registerApp(app, app.UIFigure)
+
+            % Execute the startup function
+            runStartupFcn(app, @updateAllPlots)
+
+            if nargout == 0
+                clear app
+            end
+        end
+
+        % Code that executes before app deletion
+        function delete(app)
+
+            % Delete UIFigure when app is deleted
+            delete(app.UIFigure)
+        end
+    end
+end

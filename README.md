@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://doi.org/10.5281/zenodo.17810565"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.17810565.svg" alt="DOI"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.0.0-1f6feb.svg" alt="Version 2.0.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea44f.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/MATLAB-R2024b%2B-e16737.svg" alt="MATLAB R2024b+">
   <img src="https://img.shields.io/badge/standalone-Windows%20.exe-0078d4.svg?logo=windows&logoColor=white" alt="Standalone Windows build">
@@ -13,6 +14,7 @@
 <p align="center">
   <a href="#-quick-start">Quick start</a> ·
   <a href="#-what-it-does">What it does</a> ·
+  <a href="#-new-in-version-2">New in v2</a> ·
   <a href="#-workflow">Workflow</a> ·
   <a href="#-data">Data</a> ·
   <a href="#-using-the-gui">Using the GUI</a> ·
@@ -21,7 +23,7 @@
 
 ---
 
-**TWS100** is a MATLAB App Designer application for reconstructing and analysing GRACE/GRACE-FO terrestrial water storage anomalies (TWSA) over a river basin. It extends the GRACE record back to 1925, benchmarks the result against GRACE and five published reconstructions, and checks the derived groundwater storage anomalies against observation wells. Everything runs from one window, with no programming needed.
+**TWS100** is a MATLAB App Designer application for reconstructing and analysing GRACE/GRACE-FO terrestrial water storage anomalies (TWSA) over a river basin. It extends the GRACE record back to 1925, benchmarks the result against GRACE and five published reconstructions, and checks the derived groundwater storage anomalies against observation wells. Version 2 adds an uncertainty band following Humphrey and Gudmundsson (2019), anomaly and baseline options, and automatic data location with a load report. Everything runs from one window, with no programming needed.
 
 <p align="center">
   <picture>
@@ -51,8 +53,8 @@
   </tr>
   <tr>
     <td valign="top">
-      <h3>📈 Trends</h3>
-      Fit trends to any plotted series and report slope, R² and p-value.
+      <h3>📈 Trends and uncertainty</h3>
+      Fit trends to any plotted series, or run the GRACE-REC ensemble for a 90% band and trends with confidence intervals.
     </td>
     <td valign="top">
       <h3>🎯 Metrics</h3>
@@ -74,17 +76,35 @@ git clone https://github.com/Kishorehydro/TWS100.git
 ```
 
 ```matlab
-cd TWS100      % the folder with TWS100.mlapp and Data/
+cd TWS100      % the folder with TWS100.mlapp, +tws and Data/
 TWS100         % or double-click TWS100.mlapp
 ```
 
-The app reads its inputs through relative paths (`./Data/...`), so MATLAB's current folder must be the repository root.
+Then **Select Polygon** → choose a basin → **Load Data**. The app finds its input files in `Data/` by itself and shows a summary; **Load report** lists every file with its status and period. Keep the `+tws` folder next to `TWS100.mlapp`.
+
+<details>
+<summary><b>Scripted use</b></summary>
+
+```matlab
+app = TWS100;
+app.selectRegion('Godavari');
+app.loadData();
+app.TWSA.CheckedNodes = [app.JPLNode app.CSRNode app.GSFCNode];
+app.setOptions('Mean', true, 'Values', 'Anomaly (seasonal)', 'Baseline', '2004-2009');
+app.setOptions('GWSASource', 'Mean of GRACE');
+app.runUncertaintyMethod();
+s = app.status();     % region, data period, load report, results
+```
+
+</details>
 
 **Option B: standalone, no MATLAB licence (Windows)**
 
 1. Unzip `TWS100.zip`.
 2. Run `TWS100/for_redistribution/MyAppInstaller_web.exe`. It installs the free MATLAB Runtime (R2024b) if needed, then TWS100.
 3. Copy the `Data/` folder into the folder you start `TWS100.exe` from, then start the program.
+
+> The standalone build in `TWS100.zip` is still version 1.0.0. A v2 build will follow.
 
 <details>
 <summary><b>Required MATLAB toolboxes</b></summary>
@@ -98,6 +118,36 @@ The app reads its inputs through relative paths (`./Data/...`), so MATLAB's curr
 
 </details>
 
+## 🆕 New in version 2
+
+<p align="center">
+  <img src="docs/images/v2_main_window_uncertainty.png" alt="TWS100 v2 main window: seasonal anomalies of JPL, CSR and GSFC with their mean and the GRACE-REC 90% band; GWSA validation against CGWB wells on the right; new options strip at the bottom" width="100%">
+</p>
+
+| | |
+|---|---|
+| 🧭 **Finds the data itself** | Files are located under `Data/` by name or wildcard; a load report lists status, period and grid points for each of the 30 inputs. |
+| 🎚️ **Values and baseline** | Absolute values, anomaly from the long-term mean, or seasonal anomaly, relative to a baseline such as `2004-2009`. |
+| ➗ **Mean of selected** | Mean and min–max range of all checked TWSA series. |
+| 💧 **GWSA from any GRACE product** | JPL, CSR, GSFC or their mean; in-situ depth to water or well-based GWSA anomaly with positive and negative months marked. |
+| 🎯 **GRACE-REC uncertainty** | Humphrey and Gudmundsson (2019) model with a spatial AR(1) error ensemble: 90% band on the plot and trends with confidence intervals. |
+| 🕒 **Time slider from the data** | Range follows the loaded files (Jan 1901 to Aug 2026 with the full data); Annual and Decadal views fixed. |
+
+<details>
+<summary><b>GRACE-REC results window</b></summary>
+<br>
+<img src="docs/images/v2_grace_rec_results.png" alt="GRACE-REC results window with calibration parameters, trend table and ensemble band against GRACE" width="80%">
+</details>
+
+<details>
+<summary><b>Groundwater views</b></summary>
+<br>
+<img src="docs/images/v2_gwsa_anomaly.png" alt="GWSA anomaly view" width="100%">
+<img src="docs/images/v2_gwsa_absolute.png" alt="In-situ depth to water view" width="100%">
+</details>
+
+The full list of changes is in [CHANGELOG.md](CHANGELOG.md); method notes, run steps and the test checklist are in [docs/v2_guide.md](docs/v2_guide.md).
+
 ## 🔄 Workflow
 
 ```mermaid
@@ -106,6 +156,8 @@ flowchart LR
     B --> C["🛰️ Reconstruct TWSA<br/>Random Forest / ANN"]
     C --> D["📊 Compare<br/>GRACE + 5 published products"]
     C --> E["🔍 SHAP sensitivity"]
+    B --> U["🎯 GRACE-REC<br/>90% band + trend CI"]
+    U --> H
     D --> F["📈 Trends & metrics"]
     B --> G["💧 GWSA vs CGWB wells"]
     D --> H["💾 Export<br/>PNG · TIFF · PDF · CSV · XLSX"]
@@ -118,13 +170,17 @@ flowchart LR
 
 ```
 TWS100/
-├── TWS100.mlapp             ← the application
-├── TWS100.prj               ← packaging project for the standalone build
-├── TWS100.zip               ← Windows standalone build (MATLAB Runtime)
-├── twsa_reconstruction.zip  ← Python version of the reconstruction pipeline
+├── TWS100.mlapp             ← the application (v2)
+├── +tws/                    ← numerical routines the app calls (keep next to the app)
 ├── Data/                    ← Godavari input data (see Data/README.md)
-├── src/                     ← readable copies of the app's main functions
-├── docs/images/             ← figures used in this README
+├── tests/                   ← automated app test and +tws self-test
+├── tools/                   ← make_basin_subsets.m: cut basin subsets from global files
+├── src/                     ← plain-text copy of the app code for reading on GitHub
+├── docs/                    ← v2 guide and README figures
+├── TWS100.prj               ← packaging project for the standalone build
+├── TWS100.zip               ← Windows standalone build (v1.0.0, MATLAB Runtime)
+├── twsa_reconstruction.zip  ← Python version of the reconstruction pipeline
+├── CHANGELOG.md
 ├── CITATION.cff
 └── LICENSE
 ```
@@ -214,9 +270,20 @@ Maps, time series, regional means, trends, sensitivity results and reconstructed
 | Problem | What to check |
 |---|---|
 | "Undefined function" or a toolbox error | Install the toolboxes listed under [Quick start](#-quick-start). |
-| A data file is not found | MATLAB's current folder must be the repository root, and the file must be at the path listed in [`Data/README.md`](Data/README.md). |
+| A dataset is missing or red in the load report | Check the file is under `Data/` at the path listed in [`Data/README.md`](Data/README.md); the report gives the exact message. |
+| `Undefined variable "tws"` | Keep the `+tws` folder next to `TWS100.mlapp`. |
+| GWSA or uncertainty unavailable | These need GLDAS NOAH 2.0/2.1 files; see the GLDAS note in [`Data/README.md`](Data/README.md). |
 | The basin does not clip | The basin shapefile must be in `Data/River_Shps/`. |
 | SHAP analysis fails | Run a reconstruction first; SHAP needs the models trained in that session. |
+
+## ✅ Tests
+
+```matlab
+run('tests/tws_selftest.m')   % checks the +tws functions on the Godavari data
+run('tests/tws_app_test.m')   % drives the app through the v2 features and saves screenshots
+```
+
+Logs and screenshots are written to `tests/output/`. The checklist of what each test covers is in [docs/v2_guide.md](docs/v2_guide.md#7-test-checklist).
 
 ## 📖 Citation
 
