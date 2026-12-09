@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="TWS100: century-scale terrestrial water storage reconstruction">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b2a4a"/>
+      <stop offset="0.55" stop-color="#0f4c81"/>
+      <stop offset="1" stop-color="#127a8a"/>
+    </linearGradient>
+    <linearGradient id="w1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fc3e4" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#5fc3e4" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="w2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9be7d8" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#9be7d8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="300" rx="18" fill="url(#bg)"/>
+  <!-- storage-anomaly waves -->
+  <path d="M0 215 C 60 180, 120 250, 180 215 S 300 180, 360 215 S 480 250, 540 210 S 660 170, 720 212 S 840 255, 900 205 S 1020 165, 1080 210 S 1170 240, 1200 215 L1200 300 L0 300 Z" fill="url(#w1)"/>
+  <path d="M0 240 C 75 220, 150 265, 225 240 S 375 215, 450 242 S 600 268, 675 238 S 825 210, 900 240 S 1050 270, 1125 238 L1200 230 L1200 300 L0 300 Z" fill="url(#w2)"/>
+  <path d="M0 215 C 60 180, 120 250, 180 215 S 300 180, 360 215 S 480 250, 540 210 S 660 170, 720 212 S 840 255, 900 205 S 1020 165, 1080 210 S 1170 240, 1200 215" fill="none" stroke="#7fd6f0" stroke-width="2" stroke-opacity="0.8"/>
+  <!-- timeline ticks -->
+  <g fill="#cfe8f5" fill-opacity="0.75" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15">
+    <text x="60" y="282">1925</text>
+    <text x="1085" y="282">2024</text>
+  </g>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" fill="#ffffff">
+    <text x="60" y="110" font-size="76" font-weight="700" letter-spacing="2">TWS100</text>
+    <text x="62" y="150" font-size="24" fill="#d7eef8">Century-scale terrestrial water storage reconstruction</text>
+    <text x="62" y="180" font-size="24" fill="#d7eef8">and groundwater assessment in one MATLAB app</text>
+  </g>
+  <!-- satellite pair -->
+  <g transform="translate(930 70)" stroke="#e8f6fb" stroke-width="2" fill="none" stroke-opacity="0.9">
+    <rect x="0" y="0" width="34" height="18" rx="3" fill="#e8f6fb" fill-opacity="0.15"/>
+    <line x1="-22" y1="9" x2="0" y2="9"/><line x1="34" y1="9" x2="56" y2="9"/>
+    <rect x="-46" y="2" width="24" height="14" fill="#7fd6f0" fill-opacity="0.35"/>
+    <rect x="56" y="2" width="24" height="14" fill="#7fd6f0" fill-opacity="0.35"/>
+    <line x1="88" y1="9" x2="112" y2="9" stroke-dasharray="5 6" stroke="#7fd6f0"/>
+    <rect x="162" y="0" width="34" height="18" rx="3" fill="#e8f6fb" fill-opacity="0.15"/>
+    <line x1="140" y1="9" x2="162" y2="9"/><line x1="196" y1="9" x2="218" y2="9"/>
+    <rect x="116" y="2" width="24" height="14" fill="#7fd6f0" fill-opacity="0.35"/>
+    <rect x="218" y="2" width="24" height="14" fill="#7fd6f0" fill-opacity="0.35"/>
+  </g>
+</svg>
