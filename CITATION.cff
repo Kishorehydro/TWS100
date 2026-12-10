@@ -1,23 +1,42 @@
 cff-version: 1.2.0
-message: "If you use TWS100, please cite it as below."
-title: "TWS100: An open-source GUI for multi-decadal terrestrial water storage anomaly reconstruction and groundwater assessment"
+message: "If you use TWS100, please cite the software and the paper below, and the original datasets listed in config/datasets.json."
+title: "TWS100: An open-source GUI for multi-decadal TWSA reconstruction and groundwater assessment"
 type: software
 authors:
-  - given-names: Nabakishor
-    family-names: Garai
+  - family-names: Garai
+    given-names: Nabakishor
   - name: Abhishek
-  - given-names: Shard
-    family-names: Chander
-version: 1.0.0
-doi: 10.5281/zenodo.17810565
-license: MIT
+  - family-names: Chander
+    given-names: Shard
+version: "3.1.0"
+date-released: "YYYY-MM-DD"          # set at release
+doi: "[ZENODO_DOI_SOFTWARE]"          # version DOI minted by Zenodo for this release
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.17810565"
+    description: "TWS100 v1.0.0 (Zenodo)"
+  - type: doi
+    value: "[ZENODO_CONCEPT_DOI]"
+    description: "Concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.25038017"
+    description: "TWS100 input data"
 repository-code: "https://github.com/Kishorehydro/TWS100"
+license: "[SPDX-ID of LICENSE]"
 keywords:
   - GRACE
-  - GRACE-FO
   - terrestrial water storage
-  - groundwater
   - reconstruction
-  - machine learning
+  - groundwater
   - MATLAB
-  - Godavari
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Garai
+      given-names: Nabakishor
+    - name: Abhishek
+    - family-names: Chander
+      given-names: Shard
+  title: "TWS100: An open-source GUI for multi-decadal TWSA reconstruction and groundwater assessment"
+  journal: "Journal of Hydrology: Regional Studies"
+  status: submitted

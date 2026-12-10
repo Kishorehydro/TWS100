@@ -4,7 +4,7 @@ The app is stored in `TWS100.mlapp` (an App Designer file that GitHub cannot dis
 
 | File | Content |
 |---|---|
-| `TWS100_app_code.m` | The full `TWS100` class from `TWS100.mlapp` (v2): component layout, callbacks, plotting, loading, reconstruction, GWSA and uncertainty methods |
+| `TWS100_app_code.m` | The full `TWS100` class from `TWS100.mlapp` (3.1.0): component layout, callbacks, plotting, loading, reconstruction, GWSA and uncertainty methods |
 
 This copy is for reading only. Editing it does not change the app; open `TWS100.mlapp` in MATLAB App Designer for that.
 
