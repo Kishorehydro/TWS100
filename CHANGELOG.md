@@ -13,7 +13,7 @@
 - `app.exportPlot(file, width, height)` saves the plot without dialogs.
 - Tests: `tests/tws_v4_workflow_test.m` (60 interface steps, wrong order and normal workflow). Calculations are unchanged: GWSA and GRACE-REC for Godavari equal 2.0.0.
 - See `documentation/gui_hardening_v4.md` and `documentation/testing_report_v4.md`.
-- Input-data DOI 10.5281/zenodo.25038017 (reserved Zenodo record, published after the paper is accepted) added to `README.md`, `data/README.md`, `CITATION.cff` and `.zenodo.json`.
+- Input-data DOI 10.5281/zenodo.25038017 (Zenodo dataset record) added to `README.md`, `data/README.md`, `CITATION.cff` and `.zenodo.json`.
 
 ## 3.0.0 (unreleased)
 
