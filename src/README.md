@@ -8,7 +8,7 @@ The app is stored in `TWS100.mlapp` (an App Designer file that GitHub cannot dis
 
 This copy is for reading only. Editing it does not change the app; open `TWS100.mlapp` in MATLAB App Designer for that.
 
-The numerical routines that the app calls are ordinary MATLAB functions in the [`+tws`](../%2Btws) package at the repository root:
+The numerical routines that the app calls are ordinary MATLAB functions in the [`+tws`](%2Btws) package in this folder:
 
 | Group | Functions |
 |---|---|

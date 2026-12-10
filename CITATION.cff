@@ -9,20 +9,15 @@ authors:
   - family-names: Chander
     given-names: Shard
 version: "3.1.0"
-date-released: "YYYY-MM-DD"          # set at release
-doi: "[ZENODO_DOI_SOFTWARE]"          # version DOI minted by Zenodo for this release
 identifiers:
   - type: doi
     value: "10.5281/zenodo.17810565"
     description: "TWS100 v1.0.0 (Zenodo)"
   - type: doi
-    value: "[ZENODO_CONCEPT_DOI]"
-    description: "Concept DOI (all versions)"
-  - type: doi
     value: "10.5281/zenodo.25038017"
     description: "TWS100 input data"
 repository-code: "https://github.com/Kishorehydro/TWS100"
-license: "[SPDX-ID of LICENSE]"
+license: MIT
 keywords:
   - GRACE
   - terrestrial water storage
