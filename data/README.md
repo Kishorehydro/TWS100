@@ -1,6 +1,6 @@
 # TWS100 input data
 
-This folder holds the gridded datasets, boundary layers and well tables that the TWS100 MATLAB app reads. The app code is on GitHub (https://github.com/Kishorehydro/TWS100); the data are published separately on Zenodo (DOI: `[ZENODO_DOI_DATA]`, added after publication) because they are too large for Git.
+This folder holds the gridded datasets, boundary layers and well tables that the TWS100 MATLAB app reads. The app code is on GitHub (https://github.com/Kishorehydro/TWS100); the data are published separately on Zenodo (DOI: [10.5281/zenodo.25038017](https://doi.org/10.5281/zenodo.25038017); reserved, it resolves once the record is published) because they are too large for Git.
 
 `MANIFEST.csv` (same content in `manifest.json`) lists every file with its size, MD5 checksum, dataset id, role, source, reference, licence note, variable, units and period. Use it to check a download.
 

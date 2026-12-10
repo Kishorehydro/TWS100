@@ -1,6 +1,6 @@
 # Publishing TWS100 on GitHub and Zenodo
 
-GitHub holds the code and the documentation. Zenodo holds the data and archives each software release. Nothing here has been published yet. Every DOI below is a placeholder of the form `[ZENODO_DOI_...]`, to be replaced after Zenodo mints it.
+GitHub holds the code and the documentation. Zenodo holds the data and archives each software release. Nothing here has been published yet. The data record has a reserved DOI, 10.5281/zenodo.25038017, which is already in `README.md`, `data/README.md`, `CITATION.cff` and `.zenodo.json`; it resolves once the record is published. The other DOIs below are placeholders of the form `[ZENODO_DOI_...]`, to be replaced after Zenodo mints them.
 
 ## What goes where
 
@@ -51,7 +51,7 @@ This writes `MANIFEST.csv` and `manifest.json` into `Data/` and, into the output
 
 Replace these placeholders:
 
-- `[ZENODO_DOI_DATA]` in `README.md`, `data/README.md`, `CITATION.cff` and `.zenodo.json`;
+- `[ZENODO_DOI_DATA]`: done (10.5281/zenodo.25038017, reserved in the draft record);
 - `[SPDX-ID of LICENSE]`, after confirming the code licence in `LICENSE`;
 - `[AFFILIATION]`;
 - the release date.

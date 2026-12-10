@@ -9,3 +9,4 @@
 *.asv
 *.mat
 _build/
+/logs/

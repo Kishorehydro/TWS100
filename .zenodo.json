@@ -26,7 +26,7 @@
   "license": "[SPDX-ID of LICENSE]",
   "related_identifiers": [
     {
-      "identifier": "[ZENODO_DOI_DATA]",
+      "identifier": "10.5281/zenodo.25038017",
       "relation": "requires",
       "resource_type": "dataset"
     },

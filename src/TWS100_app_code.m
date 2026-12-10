@@ -3,14 +3,83 @@ classdef TWS100 < matlab.apps.AppBase
     % Properties that correspond to app components
     properties (Access = public)
         UIFigure                     matlab.ui.Figure
+        RootGrid                     matlab.ui.container.GridLayout
+        HeaderGrid                   matlab.ui.container.GridLayout
+        TitleLabel                   matlab.ui.control.Label
+        SubtitleLabel                matlab.ui.control.Label
+        RegionLabel                  matlab.ui.control.Label
+        SideGrid                     matlab.ui.container.GridLayout
+        Step1Heading                 matlab.ui.control.Label
         SelectPolygonBasinCountryetcButton  matlab.ui.control.Button
+        RegionInfoLabel              matlab.ui.control.Label
+        Step2Heading                 matlab.ui.control.Label
+        DataFolderButton             matlab.ui.control.Button
+        CheckDataButton              matlab.ui.control.Button
+        WellsLabel                   matlab.ui.control.Label
+        WellsDropDown                matlab.ui.control.DropDown
+        LoadDataButton               matlab.ui.control.StateButton
+        LoadReportButton             matlab.ui.control.Button
+        InspectNetCDFButton          matlab.ui.control.Button
+        Step3Heading                 matlab.ui.control.Label
+        PlotTypeDropDownLabel        matlab.ui.control.Label
+        PlotTypeDropDown             matlab.ui.control.DropDown
         TimescaleDropDownLabel       matlab.ui.control.Label
         TimescaleDropDown            matlab.ui.control.DropDown
-        PlotTypeDropDown             matlab.ui.control.DropDown
-        PlotTypeDropDownLabel        matlab.ui.control.Label
-        LoadDataButton               matlab.ui.control.StateButton
-        TimeSpan19012025Slider       matlab.ui.control.RangeSlider
+        ValuesLabel                  matlab.ui.control.Label
+        ValuesDropDown               matlab.ui.control.DropDown
+        BaselineLabel                matlab.ui.control.Label
+        BaselineEditField            matlab.ui.control.EditField
+        MeanRangeCheckBox            matlab.ui.control.CheckBox
+        Step4Heading                 matlab.ui.control.Label
+        GWSAfromLabel                matlab.ui.control.Label
+        GWSAfromDropDown             matlab.ui.control.DropDown
+        UncertaintyCheckBox          matlab.ui.control.CheckBox
+        RunGRACERECButton            matlab.ui.control.Button
+        Step5Heading                 matlab.ui.control.Label
+        ExportPlotButton             matlab.ui.control.StateButton
+        DataInfoLabel                matlab.ui.control.Label
+        MainGrid                     matlab.ui.container.GridLayout
+        PlotPanel                    matlab.ui.container.Panel
+        UIAxes                       matlab.ui.control.UIAxes
+        TimeSpanGrid                 matlab.ui.container.GridLayout
         TimeSpan19012025SliderLabel  matlab.ui.control.Label
+        TimeSpan19012025Slider       matlab.ui.control.RangeSlider
+        TreesHeaderGrid              matlab.ui.container.GridLayout
+        TreesHeading                 matlab.ui.control.Label
+        ProvideHintLabel             matlab.ui.control.Label
+        TreesGrid                    matlab.ui.container.GridLayout
+        ThisStudyCaption             matlab.ui.control.Label
+        This_Study                   matlab.ui.container.CheckBoxTree
+        ThisStudyNode                matlab.ui.container.TreeNode
+        ANN_GNode                    matlab.ui.container.TreeNode
+        RF_GNode                     matlab.ui.container.TreeNode
+        ANN_IMDNode                  matlab.ui.container.TreeNode
+        RF_IMDNode                   matlab.ui.container.TreeNode
+        ReconstructionNode           matlab.ui.container.TreeNode
+        PublishedCaption             matlab.ui.control.Label
+        RTWSA                        matlab.ui.container.CheckBoxTree
+        Previous_TWSANode            matlab.ui.container.TreeNode
+        HG19Node                     matlab.ui.container.TreeNode
+        D23Node                      matlab.ui.container.TreeNode
+        L21Node                      matlab.ui.container.TreeNode
+        M25Node                      matlab.ui.container.TreeNode
+        P25Node                      matlab.ui.container.TreeNode
+        Provide_dataNode             matlab.ui.container.TreeNode
+        GRACECaption                 matlab.ui.control.Label
+        TWSA                         matlab.ui.container.CheckBoxTree
+        GRACETWSANode                matlab.ui.container.TreeNode
+        JPLNode                      matlab.ui.container.TreeNode
+        CSRNode                      matlab.ui.container.TreeNode
+        GSFCNode                     matlab.ui.container.TreeNode
+        Provide_dataNode_2           matlab.ui.container.TreeNode
+        PrecipitationCaption         matlab.ui.control.Label
+        Precipitation                matlab.ui.container.CheckBoxTree
+        PrecipitationNode            matlab.ui.container.TreeNode
+        IMDNode                      matlab.ui.container.TreeNode
+        ERA5Node                     matlab.ui.container.TreeNode
+        GPCPNode                     matlab.ui.container.TreeNode
+        Provide_dataNode_3           matlab.ui.container.TreeNode
+        ValidationCaption            matlab.ui.control.Label
         validation1                  matlab.ui.container.CheckBoxTree
         GroundwaterNode              matlab.ui.container.TreeNode
         CGWBNode                     matlab.ui.container.TreeNode
@@ -20,53 +89,23 @@ classdef TWS100 < matlab.apps.AppBase
         IMDNode_2                    matlab.ui.container.TreeNode
         ERA5Node_2                   matlab.ui.container.TreeNode
         GPCPNode_2                   matlab.ui.container.TreeNode
-        evalution_metrices           matlab.ui.container.CheckBoxTree
-        EvaluationMetricsNode        matlab.ui.container.TreeNode
-        CCNode                       matlab.ui.container.TreeNode
-        NSENode                      matlab.ui.container.TreeNode
-        RSMENode                     matlab.ui.container.TreeNode
-        SensitivityAnalysisNode      matlab.ui.container.TreeNode
-        ExportPlotButton             matlab.ui.control.StateButton
+        TrendCaption                 matlab.ui.control.Label
         Trend                        matlab.ui.container.CheckBoxTree
         TrendsNode                   matlab.ui.container.TreeNode
         LinearNode                   matlab.ui.container.TreeNode
         PolynomialNode               matlab.ui.container.TreeNode
         LoessNode                    matlab.ui.container.TreeNode
         SensslopeNode                matlab.ui.container.TreeNode
-        Precipitation                matlab.ui.container.CheckBoxTree
-        PrecipitationNode            matlab.ui.container.TreeNode
-        IMDNode                      matlab.ui.container.TreeNode
-        ERA5Node                     matlab.ui.container.TreeNode
-        GPCPNode                     matlab.ui.container.TreeNode
-        Provide_dataNode_3           matlab.ui.container.TreeNode
-        This_Study                   matlab.ui.container.CheckBoxTree
-        ThisStudyNode                matlab.ui.container.TreeNode
-        ANN_GNode                    matlab.ui.container.TreeNode
-        RF_GNode                     matlab.ui.container.TreeNode
-        ANN_IMDNode                  matlab.ui.container.TreeNode
-        RF_IMDNode                   matlab.ui.container.TreeNode
-        ReconstructionNode           matlab.ui.container.TreeNode
-        RTWSA                        matlab.ui.container.CheckBoxTree
-        Previous_TWSANode            matlab.ui.container.TreeNode
-        HG19Node                     matlab.ui.container.TreeNode
-        D23Node                      matlab.ui.container.TreeNode
-        L21Node                      matlab.ui.container.TreeNode
-        M25Node                      matlab.ui.container.TreeNode
-        P25Node                      matlab.ui.container.TreeNode
-        Provide_dataNode             matlab.ui.container.TreeNode
-        TWSA                         matlab.ui.container.CheckBoxTree
-        GRACETWSANode                matlab.ui.container.TreeNode
-        JPLNode                      matlab.ui.container.TreeNode
-        CSRNode                      matlab.ui.container.TreeNode
-        GSFCNode                     matlab.ui.container.TreeNode
-        Provide_dataNode_2           matlab.ui.container.TreeNode
-        UIAxes                       matlab.ui.control.UIAxes
-    end
-
-
-    % Public properties that correspond to the Simulink model
-    properties (Access = public, Transient)
-        Simulation simulink.Simulation
+        EvaluationCaption            matlab.ui.control.Label
+        evalution_metrices           matlab.ui.container.CheckBoxTree
+        EvaluationMetricsNode        matlab.ui.container.TreeNode
+        CCNode                       matlab.ui.container.TreeNode
+        NSENode                      matlab.ui.container.TreeNode
+        RSMENode                     matlab.ui.container.TreeNode
+        SensitivityAnalysisNode      matlab.ui.container.TreeNode
+        StatusLabel                  matlab.ui.control.Label
+        RegionContextMenu            matlab.ui.container.ContextMenu
+        PlotNetCDFVariableMenu       matlab.ui.container.Menu
     end
 
     properties (Access = private)
@@ -169,7 +208,11 @@ classdef TWS100 < matlab.apps.AppBase
         CGWBDepthMean = []                  % mean depth to water of the wells in the region (m bgl)
         LastGWSA = []                       % last GRACE-derived GWSA (basin mean)
         Extra = struct()                    % datasets without an app property (GFZ, user files, ...), see loadRegistryDatasets
-        UI = struct()                       % layout handles built at start-up (buildLayout)
+        UI = struct()                       % handles used by the code (initLayout maps them to the designed components)
+        Busy = false                        % a long task (load, reconstruction, GRACE-REC) is running
+        BusyLabel = ''                      % name of that task, shown when another action is refused
+        LoadedPolygon = []                  % region polygon of the data in memory
+        ExportRequest = {}                  % {file, width, height} set by exportPlot; skips the dialogs
         RegionLayer = ''                    % boundary layer of the selected region
     end
     properties (Access = public)
@@ -3189,12 +3232,7 @@ classdef TWS100 < matlab.apps.AppBase
                     datestr(max(full_valid_time), 'mmm yyyy')), 'Success', 'Icon', 'success');
 
             catch ME
-                fprintf('Error in TWSA reconstruction: %s\n', ME.message);
-                for i = 1:length(ME.stack)
-                    fprintf('  File: %s, Function: %s, Line: %d\n', ...
-                        ME.stack(i).file, ME.stack(i).name, ME.stack(i).line);
-                end
-                uialert(app.UIFigure, sprintf('Reconstruction Failed: %s', ME.message), 'Error', 'Icon', 'error');
+                app.handleError(ME, 'Reconstruction');
             end
         end
         function wmean = weightedBasinMean(app, data, lat)
@@ -4220,7 +4258,8 @@ classdef TWS100 < matlab.apps.AppBase
             catch ME
                 errorMsg = sprintf('Error reading sensitivity analysis file: %s', ME.message);
                 uialert(app.UIFigure, errorMsg, 'File Read Error');
-                rethrow(ME);
+                app.logError(ME, errorMsg);
+                throw(MException('TWS:handled', '%s', errorMsg));
             end
         end
 
@@ -4434,7 +4473,8 @@ classdef TWS100 < matlab.apps.AppBase
             catch ME
                 errorMsg = sprintf('Error creating tornado plot: %s', ME.message);
                 uialert(app.UIFigure, errorMsg, 'Plot Error');
-                rethrow(ME);
+                app.logError(ME, errorMsg);
+                throw(MException('TWS:handled', '%s', errorMsg));
             end
         end
 
@@ -4578,7 +4618,8 @@ classdef TWS100 < matlab.apps.AppBase
             catch ME
                 errorMsg = sprintf('Error creating interactive plot: %s', ME.message);
                 uialert(app.UIFigure, errorMsg, 'Plot Error');
-                rethrow(ME);
+                app.logError(ME, errorMsg);
+                throw(MException('TWS:handled', '%s', errorMsg));
             end
         end
 
@@ -4871,22 +4912,12 @@ classdef TWS100 < matlab.apps.AppBase
 
         % ================= v2: options panel, display modes, uncertainty =================
         function ensureOptionsPanel(app)
-            % Builds the interface once (header, sidebar, plot area, dataset
-            % strip). Called at the start of updateAllPlots, the start-up
-            % function, so App Designer's own layout is only the starting point.
+            % Connects the designed interface once (see initLayout).
             if isfield(app.OptsUI, 'Panel') && isvalid(app.OptsUI.Panel)
                 return;
             end
             app.ensurePath();
-            app.buildLayout();
-            % Slider: the labels follow the thumbs while dragging; plots
-            % are redrawn once, when the thumb is released.
-            app.TimeSpan19012025Slider.ValueChangingFcn = @(~, e) app.updateSliderLabels(e.Value);
-            % Right-click on the region button: plot any NetCDF variable
-            cm = uicontextmenu(app.UIFigure);
-            uimenu(cm, 'Text', 'Plot a NetCDF variable over this region...', ...
-                'MenuSelectedFcn', @(~, e) app.LoadCustomPlotDataButtonPushed(e));
-            app.SelectPolygonBasinCountryetcButton.ContextMenu = cm;
+            app.initLayout();
             app.updateSliderRange();
         end
 
@@ -4897,10 +4928,10 @@ classdef TWS100 < matlab.apps.AppBase
         end
 
         function onOptionChanged(app)
-            if ~isempty(app.validation1.CheckedNodes)
-                validation1CheckedNodesChanged(app, []);
+            if ~isempty(app.validation1.CheckedNodes) && app.hasData()
+                app.doValidation([]);
             else
-                updateAllPlots(app);
+                app.updateAllPlots();
             end
         end
 
@@ -5618,238 +5649,6 @@ classdef TWS100 < matlab.apps.AppBase
             end
         end
 
-        function h = sectionHeading(app, parent, txt)
-            C = app.theme();
-            h = uilabel(parent, 'Text', upper(txt), 'FontName', C.font, 'FontSize', 11, ...
-                'FontWeight', 'bold', 'FontColor', C.navy, 'VerticalAlignment', 'bottom');
-        end
-
-        function buildLayout(app)
-            % Builds the interface around the App Designer components:
-            % header, sidebar with numbered steps, plot area, time slider,
-            % dataset strip and status line. Everything sits in grid
-            % layouts, so the window can be resized freely.
-            C = app.theme();
-            f = app.UIFigure;
-            f.AutoResizeChildren = 'off';
-            f.Name = 'TWS100';
-            f.Color = C.bg;
-            try
-                ss = get(groot, 'ScreenSize');
-                W = max(1100, min(1560, round(ss(3) * 0.94)));
-                H = max(700, min(940, round(ss(4) * 0.86)));
-                f.Position = [max(1, round((ss(3) - W) / 2)), max(40, round((ss(4) - H) / 2)), W, H];
-            catch
-            end
-
-            root = uigridlayout(f, [2 2], 'RowHeight', {58, '1x'}, 'ColumnWidth', {272, '1x'}, ...
-                'Padding', [0 0 0 0], 'RowSpacing', 0, 'ColumnSpacing', 0, 'BackgroundColor', C.bg);
-            app.UI.Root = root;
-
-            % ---- header ----
-            hdr = uigridlayout(root, [2 2], 'RowHeight', {30, 18}, 'ColumnWidth', {'1x', 'fit'}, ...
-                'Padding', [18 5 18 5], 'RowSpacing', 0, 'BackgroundColor', C.navy);
-            hdr.Layout.Row = 1;
-            hdr.Layout.Column = [1 2];
-            app.UI.Title = uilabel(hdr, 'Text', 'TWS100', 'FontName', C.font, 'FontSize', 21, ...
-                'FontWeight', 'bold', 'FontColor', [1 1 1]);
-            app.UI.Title.Layout.Row = 1; app.UI.Title.Layout.Column = 1;
-            app.UI.Subtitle = uilabel(hdr, 'Text', ['Terrestrial water storage anomalies: GRACE, published and ' ...
-                'new reconstructions since 1901, precipitation and groundwater'], 'FontName', C.font, ...
-                'FontSize', 11, 'FontColor', [0.78 0.85 0.93]);
-            app.UI.Subtitle.Layout.Row = 2; app.UI.Subtitle.Layout.Column = 1;
-            app.UI.RegionLbl = uilabel(hdr, 'Text', 'No region selected', 'FontName', C.font, 'FontSize', 13, ...
-                'FontWeight', 'bold', 'FontColor', [1 1 1], 'HorizontalAlignment', 'right');
-            app.UI.RegionLbl.Layout.Row = [1 2]; app.UI.RegionLbl.Layout.Column = 2;
-
-            % ---- sidebar ----
-            rows = {24, 32, 34, 24, 26, 16, 24, 34, 26, 24, 24, 24, 24, 24, 22, 24, 24, 22, 28, 24, 28, '1x', 30};
-            side = uigridlayout(root, [numel(rows) 2], 'RowHeight', rows, 'ColumnWidth', {84, '1x'}, ...
-                'Padding', [16 10 14 10], 'RowSpacing', 5, 'ColumnSpacing', 8, ...
-                'BackgroundColor', C.side, 'Scrollable', 'on');
-            side.Layout.Row = 2; side.Layout.Column = 1;
-            app.UI.Side = side;
-            app.OptsUI.Panel = side;
-            place = @(h, r, c) app.placeIn(h, side, r, c);
-
-            place(app.sectionHeading(side, '1  Region'), 1, [1 2]);
-            b = app.SelectPolygonBasinCountryetcButton;
-            b.Text = 'Select region...';
-            b.Tooltip = 'Pick a river basin, sub-basin, country or your own shapefile polygon. Right-click: plot any NetCDF variable over the region.';
-            app.styleButton(b, 'primary');
-            place(b, 2, [1 2]);
-            app.UI.RegionInfo = uilabel(side, 'Text', 'No region selected yet.', 'FontName', C.font, ...
-                'FontSize', 11, 'FontColor', C.muted, 'WordWrap', 'on', 'VerticalAlignment', 'top');
-            place(app.UI.RegionInfo, 3, [1 2]);
-
-            place(app.sectionHeading(side, '2  Data'), 4, [1 2]);
-            app.UI.DataFolderBtn = uibutton(side, 'push', 'Text', 'Data folder...', ...
-                'Tooltip', 'Choose the folder that holds the downloaded TWS100 data (remembered between sessions)', ...
-                'ButtonPushedFcn', @(~, ~) app.chooseDataFolder());
-            app.styleButton(app.UI.DataFolderBtn, 'plain');
-            place(app.UI.DataFolderBtn, 5, 1);
-            app.UI.CheckBtn = uibutton(side, 'push', 'Text', 'Check data', ...
-                'Tooltip', 'List every dataset, boundary layer and well file, and whether it was found', ...
-                'ButtonPushedFcn', @(~, ~) app.showDataCheck());
-            app.styleButton(app.UI.CheckBtn, 'plain');
-            place(app.UI.CheckBtn, 5, 2);
-            l = uilabel(side, 'Text', 'Groundwater wells', 'FontName', C.font, 'FontSize', 11, 'FontColor', C.muted);
-            place(l, 6, [1 2]);
-            app.UI.Wells = uidropdown(side, 'FontName', C.font, 'FontSize', 11, ...
-                'Tooltip', 'In-situ well file used for CGWB groundwater (wells are clipped to the region)', ...
-                'ValueChangedFcn', @(s, ~) app.onWellSourceChanged(s.Value));
-            place(app.UI.Wells, 7, [1 2]);
-            app.refreshWellList();
-            b = app.LoadDataButton;
-            b.Text = 'Load data';
-            b.Tooltip = 'Read every dataset in config/datasets.json for the selected region';
-            app.styleButton(b, 'go');
-            place(b, 8, [1 2]);
-            app.OptsUI.Report = uibutton(side, 'push', 'Text', 'Load report', ...
-                'Tooltip', 'Which files were loaded, the variable and units read, unit conversions and any problems', ...
-                'ButtonPushedFcn', @(~, ~) app.showLoadReport());
-            app.styleButton(app.OptsUI.Report, 'plain');
-            place(app.OptsUI.Report, 9, 1);
-            app.UI.InspectBtn = uibutton(side, 'push', 'Text', 'Inspect NetCDF...', ...
-                'Tooltip', 'Show the metadata of any NetCDF file: variables, dimensions, coordinates, time, units, fill values, scale factors, compression; and which variable and unit conversion TWS100 would use', ...
-                'ButtonPushedFcn', @(~, ~) app.inspectFileDialog(''));
-            app.styleButton(app.UI.InspectBtn, 'plain');
-            place(app.UI.InspectBtn, 9, 2);
-
-            place(app.sectionHeading(side, '3  View'), 10, [1 2]);
-            lab = @(h, txt) set(h, 'Text', txt, 'FontName', C.font, 'FontSize', 12, 'FontColor', C.text, ...
-                'BackgroundColor', 'none', 'HorizontalAlignment', 'left');
-            lab(app.PlotTypeDropDownLabel, 'Plot type');
-            place(app.PlotTypeDropDownLabel, 11, 1);
-            app.PlotTypeDropDown.FontName = C.font; app.PlotTypeDropDown.FontSize = 12;
-            app.PlotTypeDropDown.BackgroundColor = [1 1 1];
-            place(app.PlotTypeDropDown, 11, 2);
-            lab(app.TimescaleDropDownLabel, 'Time scale');
-            place(app.TimescaleDropDownLabel, 12, 1);
-            app.TimescaleDropDown.FontName = C.font; app.TimescaleDropDown.FontSize = 12;
-            app.TimescaleDropDown.BackgroundColor = [1 1 1];
-            place(app.TimescaleDropDown, 12, 2);
-            l = uilabel(side); lab(l, 'Values'); place(l, 13, 1);
-            app.OptsUI.Mode = uidropdown(side, 'FontName', C.font, 'FontSize', 12, ...
-                'Items', {'Absolute', 'Anomaly (long-term mean)', 'Anomaly (seasonal)'}, 'Value', 'Absolute', ...
-                'Tooltip', 'Absolute values, or deviations from the mean of the baseline years (seasonal: from the calendar-month mean)', ...
-                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
-            place(app.OptsUI.Mode, 13, 2);
-            l = uilabel(side); lab(l, 'Baseline'); place(l, 14, 1);
-            app.OptsUI.Base = uieditfield(side, 'text', 'Value', '', 'FontName', C.font, 'FontSize', 12, ...
-                'Placeholder', 'full record, or e.g. 2004-2009', ...
-                'Tooltip', 'Reference years for anomalies, e.g. 2004-2009. Empty = full record of each series.', ...
-                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
-            place(app.OptsUI.Base, 14, 2);
-            app.OptsUI.Mean = uicheckbox(side, 'Text', 'Mean and range of checked TWSA series', ...
-                'FontName', C.font, 'FontSize', 11, ...
-                'Tooltip', 'Plot the mean and the min-max range of all checked TWSA series', ...
-                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
-            place(app.OptsUI.Mean, 15, [1 2]);
-
-            place(app.sectionHeading(side, '4  Analysis'), 16, [1 2]);
-            l = uilabel(side); lab(l, 'GWSA from'); place(l, 17, 1);
-            app.OptsUI.GWSrc = uidropdown(side, 'FontName', C.font, 'FontSize', 12, ...
-                'Items', {'JPL', 'CSR', 'GSFC', 'Mean of GRACE'}, 'Value', 'JPL', ...
-                'Tooltip', 'GRACE product used for TWSA in GWSA = TWSA - SM - SWE - SW, and for the uncertainty method', ...
-                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
-            place(app.OptsUI.GWSrc, 17, 2);
-            app.OptsUI.Unc = uicheckbox(side, 'Text', 'Show GRACE-REC uncertainty band', ...
-                'FontName', C.font, 'FontSize', 11, ...
-                'Tooltip', 'Show the ensemble band of the last run (Humphrey and Gudmundsson 2019, ESSD 11, 1153)', ...
-                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
-            place(app.OptsUI.Unc, 18, [1 2]);
-            app.OptsUI.RunUnc = uibutton(side, 'push', 'Text', 'Run GRACE-REC method', ...
-                'Tooltip', 'Calibrate GRACE-REC on the loaded data and build a 100-member ensemble', ...
-                'ButtonPushedFcn', @(~, ~) app.runUncertainty());
-            app.styleButton(app.OptsUI.RunUnc, 'plain');
-            place(app.OptsUI.RunUnc, 19, [1 2]);
-
-            place(app.sectionHeading(side, '5  Export'), 20, [1 2]);
-            b = app.ExportPlotButton;
-            b.Text = 'Export plot...';
-            app.styleButton(b, 'plain');
-            place(b, 21, [1 2]);
-            app.UI.DataLbl = uilabel(side, 'Text', '', 'FontName', C.font, 'FontSize', 10, ...
-                'FontColor', C.muted, 'WordWrap', 'on', 'VerticalAlignment', 'bottom');
-            place(app.UI.DataLbl, 23, [1 2]);
-            app.updateDataLabel();
-
-            % ---- main area ----
-            main = uigridlayout(root, [5 1], 'RowHeight', {'1x', 56, 20, 176, 22}, ...
-                'Padding', [14 6 14 6], 'RowSpacing', 6, 'BackgroundColor', C.bg);
-            main.Layout.Row = 2; main.Layout.Column = 2;
-            app.UI.Main = main;
-
-            pp = uipanel(main, 'BorderType', 'line', 'BackgroundColor', [1 1 1], ...
-                'HighlightColor', C.line, 'AutoResizeChildren', 'off');
-            pp.Layout.Row = 1;
-            app.UI.PlotPanel = pp;
-            app.UIAxes.Parent = pp;
-            app.UIAxes.Units = 'pixels';
-            app.UIAxes.FontName = C.plotFont;
-            app.MainAxesOriginalPosition = [];
-            pp.SizeChangedFcn = @(~, ~) app.layoutPlotPanel();
-
-            sg = uigridlayout(main, [1 2], 'ColumnWidth', {96, '1x'}, 'Padding', [0 0 6 0], ...
-                'ColumnSpacing', 10, 'BackgroundColor', C.bg);
-            sg.Layout.Row = 2;
-            lb = app.TimeSpan19012025SliderLabel;
-            lb.Parent = sg;
-            lb.Layout.Row = 1; lb.Layout.Column = 1;
-            lb.FontName = C.font; lb.FontSize = 11; lb.FontColor = C.text;
-            lb.HorizontalAlignment = 'right';
-            sl = app.TimeSpan19012025Slider;
-            sl.Parent = sg;
-            sl.Layout.Row = 1; sl.Layout.Column = 2;
-            sl.FontName = C.font; sl.FontSize = 11;
-
-            hg = uigridlayout(main, [1 2], 'ColumnWidth', {'fit', '1x'}, 'Padding', [0 0 0 0], 'BackgroundColor', C.bg);
-            hg.Layout.Row = 3;
-            h = app.sectionHeading(hg, 'Datasets and analyses (tick to plot)');
-            h.Layout.Column = 1;
-            app.UI.ProvideHint = uilabel(hg, 'Text', ...
-                '"Provide_data" adds your own NetCDF file or well table to a group.', ...
-                'FontName', C.font, 'FontSize', 10, 'FontColor', C.muted, 'HorizontalAlignment', 'right');
-            app.UI.ProvideHint.Layout.Column = 2;
-
-            trees = {app.This_Study, app.RTWSA, app.TWSA, app.Precipitation, app.validation1, app.Trend, app.evalution_metrices};
-            caps = {'This study', 'Published reconstructions', 'GRACE / GRACE-FO', 'Precipitation', ...
-                'Validation', 'Trend', 'Evaluation'};
-            tg = uigridlayout(main, [2 numel(trees)], 'RowHeight', {16, '1x'}, ...
-                'ColumnWidth', repmat({'1x'}, 1, numel(trees)), 'Padding', [0 0 0 0], ...
-                'RowSpacing', 2, 'ColumnSpacing', 8, 'BackgroundColor', C.bg);
-            tg.Layout.Row = 4;
-            app.UI.Trees = tg;
-            for k = 1:numel(trees)
-                c = uilabel(tg, 'Text', caps{k}, 'FontName', C.font, 'FontSize', 10, ...
-                    'FontWeight', 'bold', 'FontColor', C.muted);
-                c.Layout.Row = 1; c.Layout.Column = k;
-                t = trees{k};
-                t.Parent = tg;
-                t.Layout.Row = 2; t.Layout.Column = k;
-                t.BackgroundColor = [0.985 0.988 0.992];
-                t.FontName = C.font;
-                t.FontSize = 11;
-                try
-                    expand(t, 'all');
-                catch
-                end
-            end
-
-            app.OptsUI.Status = uilabel(main, 'Text', 'Select a region, then press Load data.', ...
-                'FontName', C.font, 'FontSize', 11, 'FontAngle', 'italic', 'FontColor', C.muted);
-            app.OptsUI.Status.Layout.Row = 5;
-            drawnow limitrate;
-            app.layoutPlotPanel();
-        end
-
-        function placeIn(~, h, parent, r, c)
-            h.Parent = parent;
-            h.Layout.Row = r;
-            h.Layout.Column = c;
-        end
-
         function layoutPlotPanel(app)
             % Main axes fill the plot panel; with the validation side axes
             % the panel is split 60/40, as createDynamicAxes does.
@@ -5941,6 +5740,10 @@ classdef TWS100 < matlab.apps.AppBase
         end
 
         function onWellSourceChanged(app, id)
+            if isempty(app.UI.Wells.ItemsData)
+                app.showMessage('warn', 'No well file is defined in config/datasets.json.');
+                return;
+            end
             tws.wellSource(id);
             app.CGWBData = []; app.CGWBAnomalies = []; app.CGWBAvg = [];
             app.setStatus('Well source changed. Press Load data to read it for the region.');
@@ -5960,6 +5763,11 @@ classdef TWS100 < matlab.apps.AppBase
             tws.setDataRoot(d);
             app.updateDataLabel();
             app.showDataCheck();
+            if app.hasData()
+                app.showMessage('step', 'Data folder changed. Press "Load data" again to read the datasets from the new folder.');
+            else
+                app.showNextStep();
+            end
         end
 
         function showDataCheck(app)
@@ -6175,7 +5983,11 @@ classdef TWS100 < matlab.apps.AppBase
                 return;
             end
             handled = true;
-            tree.CheckedNodes = nodes(~strcmp({nodes.Text}, 'Provide_data'));
+            rest = nodes(~strcmp({nodes.Text}, 'Provide_data'));
+            if isempty(rest)
+                rest = [];
+            end
+            tree.CheckedNodes = rest;
             if any(nodes == hit(1).Parent)
                 % the whole group was ticked: plot it, do not open the dialog
                 handled = false;
@@ -6547,124 +6359,1320 @@ classdef TWS100 < matlab.apps.AppBase
             f = raw / p;
             if f <= 1, s = p; elseif f <= 2, s = 2*p; elseif f <= 5, s = 5*p; else, s = 10*p; end
         end
-    end
-    % Scripted use: batch runs and tests without the dialogs
-    methods (Access = public)
-        function selectRegion(app, regionName, polygon)
-            % app.selectRegion('Godavari') looks the name up in the default
-            % basin layer; app.selectRegion('Amazon', 'MRB520') or
-            % app.selectRegion('Brazil', 'COUNTRIES') uses any boundary
-            % layer id of config/datasets.json; app.selectRegion(name,
-            % [lon lat]) uses your own polygon (NaN rows separate parts).
-            if nargin < 3 || isempty(polygon) || ischar(polygon) || isstring(polygon)
-                R = tws.registry();
-                B = R.boundaries;
-                if nargin < 3 || isempty(polygon)
-                    k = find([B.default] & strcmpi({B.type}, 'Basin'), 1);
+
+        % ================= v4: workflow state, guards, messages, error log =================
+
+        function initLayout(app)
+            % The interface is designed in App Designer (Design View). This
+            % only connects the designed components to the names used by
+            % the rest of the code, fills the lists that depend on the data
+            % folder, and fits the window to the screen.
+            f = app.UIFigure;
+            try
+                ss = get(groot, 'ScreenSize');
+                W = max(1100, min(1560, round(ss(3) * 0.94)));
+                H = max(700, min(940, round(ss(4) * 0.86)));
+                f.Position = [max(1, round((ss(3) - W) / 2)), max(40, round((ss(4) - H) / 2)), W, H];
+            catch
+            end
+            app.UI.Root = app.RootGrid;
+            app.UI.Title = app.TitleLabel;
+            app.UI.Subtitle = app.SubtitleLabel;
+            app.UI.RegionLbl = app.RegionLabel;
+            app.UI.Side = app.SideGrid;
+            app.UI.RegionInfo = app.RegionInfoLabel;
+            app.UI.DataFolderBtn = app.DataFolderButton;
+            app.UI.CheckBtn = app.CheckDataButton;
+            app.UI.Wells = app.WellsDropDown;
+            app.UI.InspectBtn = app.InspectNetCDFButton;
+            app.UI.DataLbl = app.DataInfoLabel;
+            app.UI.Main = app.MainGrid;
+            app.UI.PlotPanel = app.PlotPanel;
+            app.UI.ProvideHint = app.ProvideHintLabel;
+            app.UI.Trees = app.TreesGrid;
+            app.UI.Steps = {app.Step1Heading, app.Step2Heading, app.Step3Heading, app.Step4Heading, app.Step5Heading};
+            app.UI.StepText = {'1  REGION', '2  DATA', '3  VIEW', '4  ANALYSIS', '5  EXPORT'};
+            app.OptsUI.Panel = app.SideGrid;
+            app.OptsUI.Report = app.LoadReportButton;
+            app.OptsUI.Mode = app.ValuesDropDown;
+            app.OptsUI.Base = app.BaselineEditField;
+            app.OptsUI.Mean = app.MeanRangeCheckBox;
+            app.OptsUI.GWSrc = app.GWSAfromDropDown;
+            app.OptsUI.Unc = app.UncertaintyCheckBox;
+            app.OptsUI.RunUnc = app.RunGRACERECButton;
+            app.OptsUI.Status = app.StatusLabel;
+            app.refreshWellList();
+            app.updateDataLabel();
+            trees = {app.This_Study, app.RTWSA, app.TWSA, app.Precipitation, app.validation1, app.Trend, app.evalution_metrices};
+            for k = 1:numel(trees)
+                try
+                    expand(trees{k}, 'all');
+                catch
+                end
+            end
+            app.MainAxesOriginalPosition = [];
+            drawnow limitrate;
+            app.layoutPlotPanel();
+        end
+
+        % ---------- workflow state ----------
+
+        function tf = hasRegion(app)
+            tf = ~isempty(app.SelectedRegionName) && ~isempty(app.SelectedRegionPolygon);
+        end
+
+        function tf = hasData(app)
+            % Data count as loaded once a load finished for the region that
+            % is selected now.
+            tf = ~isempty(app.CurrentBasin) && ~isempty(app.LoadReport);
+        end
+
+        function tf = hasPlot(app)
+            % True when the main axes show at least one plotted dataset.
+            tf = false;
+            if isempty(app.UIAxes) || ~isvalid(app.UIAxes)
+                return;
+            end
+            tf = ~isempty(app.SelNames);
+            if ~tf
+                tf = ~isempty(findobj(app.UIAxes, 'Type', 'line', '-or', 'Type', 'image', '-or', 'Type', 'surface', ...
+                    '-or', 'Type', 'patch', '-or', 'Type', 'contour', '-or', 'Type', 'scatter', '-or', 'Type', 'bar', ...
+                    '-or', 'Type', 'area', '-or', 'Type', 'errorbar'));
+            end
+        end
+
+        function n = nChecked(~, tree)
+            % Number of checked leaf datasets in a checkbox tree.
+            n = 0;
+            c = tree.CheckedNodes;
+            for k = 1:numel(c)
+                if isempty(c(k).Children)
+                    n = n + 1;
+                end
+            end
+        end
+
+        function tf = anySeriesChecked(app)
+            trees = {app.This_Study, app.RTWSA, app.TWSA, app.Precipitation};
+            tf = false;
+            for k = 1:numel(trees)
+                if app.nChecked(trees{k}) > 0
+                    tf = true;
+                    return;
+                end
+            end
+        end
+
+        function ok = checkPrerequisites(app, label, need)
+            % Checks what an action needs before it runs. need is a cell
+            % array of: 'region' (a region is selected), 'data' (data are
+            % loaded for it), 'plot' (something is plotted), 'unc' (the
+            % GRACE-REC method has been run). Tells the user the next step
+            % when something is missing.
+            ok = true;
+            if any(strcmp(need, 'region')) || any(strcmp(need, 'data'))
+                if ~app.hasRegion()
+                    app.showMessage('warn', sprintf(['%s needs a region. Step 1: press "Select region..." and choose ' ...
+                        'a river basin, sub-basin, country or your own shapefile.'], label), label);
+                    ok = false;
+                    return;
+                end
+            end
+            if any(strcmp(need, 'data')) && ~app.hasData()
+                app.showMessage('warn', sprintf(['%s needs loaded data. Step 2: press "Load data" to read the ' ...
+                    'datasets for %s.'], label, app.SelectedRegionName), label);
+                ok = false;
+                return;
+            end
+            if any(strcmp(need, 'plot')) && ~app.hasPlot()
+                if ~app.hasData()
+                    nxt = 'Select a region and load data first (steps 1 and 2), then tick a dataset below the plot.';
                 else
-                    k = find(strcmpi({B.id}, char(polygon)), 1);
-                    if isempty(k)
-                        error('TWS:layer', 'Boundary layer "%s" is not in config/datasets.json (known: %s).', ...
-                            char(polygon), strjoin({B.id}, ', '));
+                    nxt = 'Tick at least one dataset in the panels below the plot (for example GRACE / GRACE-FO > JPL).';
+                end
+                app.showMessage('warn', sprintf('%s needs a plot. %s', label, nxt), label);
+                ok = false;
+                return;
+            end
+            if any(strcmp(need, 'unc')) && isempty(app.UncertaintyResult)
+                app.showMessage('warn', sprintf('%s needs a GRACE-REC run. Step 4: press "Run GRACE-REC method" first.', label), label);
+                ok = false;
+            end
+        end
+
+        function ok = runAction(app, label, need, fcn)
+            % Runs one user action. Checks its prerequisites, refuses to
+            % start while a long task is running, catches any error, writes
+            % the details to the log and explains the problem in plain
+            % language. need: see checkPrerequisites; 'long' marks a task
+            % that runs for a while (loading, reconstruction, GRACE-REC).
+            ok = false;
+            if app.Busy
+                app.showMessage('warn', sprintf('%s is still running. Wait until it has finished, then try "%s" again.', ...
+                    app.BusyLabel, label));
+                return;
+            end
+            if ~app.checkPrerequisites(label, need)
+                app.updateControlStates();
+                return;
+            end
+            long = any(strcmp(need, 'long'));
+            if long
+                app.setBusy(label);
+            end
+            try
+                fcn();
+                ok = true;
+            catch ME
+                app.handleError(ME, label);
+            end
+            if long
+                app.setBusy('');
+            end
+            app.updateControlStates();
+        end
+
+        function setBusy(app, label)
+            % Marks a long task as running (label) or finished (''); the
+            % actions that would interfere are disabled meanwhile.
+            app.Busy = ~isempty(label);
+            app.BusyLabel = label;
+            if app.Busy
+                app.setStatus(sprintf('%s is running...', label));
+            end
+            app.updateControlStates();
+            drawnow limitrate;
+        end
+
+        function updateControlStates(app)
+            % Enables each control only when what it needs is available,
+            % and marks the workflow steps that are done.
+            if ~isfield(app.UI, 'Steps') || isempty(app.UIFigure) || ~isvalid(app.UIFigure)
+                return;
+            end
+            onoff = @(tf) matlab.lang.OnOffSwitchState(logical(tf));
+            idle = ~app.Busy;
+            region = app.hasRegion();
+            data = app.hasData();
+            plotted = app.hasPlot();
+            app.SelectPolygonBasinCountryetcButton.Enable = onoff(idle);
+            app.DataFolderButton.Enable = onoff(idle);
+            app.CheckDataButton.Enable = onoff(idle);
+            app.WellsDropDown.Enable = onoff(idle);
+            app.InspectNetCDFButton.Enable = onoff(idle);
+            app.LoadDataButton.Enable = onoff(idle && region);
+            if region
+                app.LoadDataButton.Tooltip = sprintf('Read every dataset in config/datasets.json for %s', app.SelectedRegionName);
+            else
+                app.LoadDataButton.Tooltip = 'Select a region first (step 1)';
+            end
+            app.LoadReportButton.Enable = onoff(~isempty(app.LoadReport));
+            app.RunGRACERECButton.Enable = onoff(idle && data);
+            if data
+                app.RunGRACERECButton.Tooltip = 'Calibrate GRACE-REC on the loaded data and build a 100-member ensemble';
+            else
+                app.RunGRACERECButton.Tooltip = 'Load data first (step 2)';
+            end
+            app.UncertaintyCheckBox.Enable = onoff(~isempty(app.UncertaintyResult));
+            if isempty(app.UncertaintyResult)
+                app.UncertaintyCheckBox.Tooltip = 'Available after "Run GRACE-REC method" (step 4)';
+            else
+                app.UncertaintyCheckBox.Tooltip = 'Show the ensemble band of the last run (Humphrey and Gudmundsson 2019, ESSD 11, 1153)';
+            end
+            app.ExportPlotButton.Enable = onoff(idle && plotted);
+            if plotted
+                app.ExportPlotButton.Tooltip = 'Save the current plot as PNG, JPG or PDF';
+            else
+                app.ExportPlotButton.Tooltip = 'Plot at least one dataset first';
+            end
+            done = [region, data, plotted, ~isempty(app.UncertaintyResult), false];
+            current = find(~done(1:3), 1);
+            C = app.theme();
+            for k = 1:5
+                h = app.UI.Steps{k};
+                if done(k)
+                    h.Text = [app.UI.StepText{k} '  ' char(10003)];
+                    h.FontColor = C.accent2;
+                elseif ~isempty(current) && k == current
+                    h.Text = [app.UI.StepText{k} '  ' char(9664)];
+                    h.FontColor = C.accent;
+                else
+                    h.Text = app.UI.StepText{k};
+                    h.FontColor = C.navy;
+                end
+            end
+        end
+
+        function showNextStep(app)
+            % Status line: what to do next, from the current state.
+            if app.Busy
+                return;
+            end
+            if ~app.hasRegion()
+                app.showMessage('step', 'Step 1 of 3: press "Select region..." to choose a river basin, country or your own shapefile.');
+            elseif ~app.hasData()
+                app.showMessage('step', sprintf('Step 2 of 3: press "Load data" to read the datasets for %s.', app.SelectedRegionName));
+            elseif ~app.hasPlot()
+                app.showMessage('step', ['Step 3 of 3: tick datasets in the panels below the plot ' ...
+                    '(for example GRACE / GRACE-FO > JPL).']);
+            end
+        end
+
+        % ---------- messages and error log ----------
+
+        function showMessage(app, kind, msg, dialogTitle)
+            % One place for messages. kind: 'info', 'step', 'success',
+            % 'warn' or 'error'. The status line always shows the message;
+            % with a dialog title, warnings and errors also open a dialog.
+            C = app.theme();
+            switch kind
+                case 'success'
+                    col = C.accent2; pre = '';
+                case 'warn'
+                    col = [0.72 0.42 0.00]; pre = 'Note: ';
+                case 'error'
+                    col = [0.75 0.10 0.10]; pre = 'Problem: ';
+                case 'step'
+                    col = C.accent; pre = '';
+                otherwise
+                    col = C.muted; pre = '';
+            end
+            if isfield(app.OptsUI, 'Status') && isvalid(app.OptsUI.Status)
+                app.OptsUI.Status.Text = [pre msg];
+                app.OptsUI.Status.FontColor = col;
+            end
+            if any(strcmp(kind, {'warn', 'error'}))
+                app.writeLog(upper(kind), msg);
+            end
+            if nargin >= 4 && ~isempty(dialogTitle) && ~isempty(app.UIFigure) && isvalid(app.UIFigure)
+                icons = struct('info', 'info', 'step', 'info', 'success', 'success', 'warn', 'warning', 'error', 'error');
+                uialert(app.UIFigure, msg, dialogTitle, 'Icon', icons.(kind));
+            end
+        end
+
+        function f = logFile(~)
+            % <app folder>/logs/TWS100_log.txt, or the MATLAB preferences
+            % folder when the app folder is read-only.
+            persistent file
+            if ~isempty(file)
+                f = file;
+                return;
+            end
+            appDir = fileparts(which('TWS100'));
+            f = '';
+            if ~isempty(appDir)
+                d = fullfile(appDir, 'logs');
+                if ~isfolder(d)
+                    [ok, ~] = mkdir(d);
+                else
+                    ok = true;
+                end
+                if ok
+                    f = fullfile(d, 'TWS100_log.txt');
+                    fid = fopen(f, 'a');
+                    if fid < 0
+                        f = '';
+                    else
+                        fclose(fid);
                     end
                 end
-                b = B(k);
-                f = tws.resolveDataset(b, app.DataRootOverride);
-                if f == ""
-                    error('TWS:layerMissing', 'Boundary layer file %s was not found in the data folder.', b.file);
-                end
-                S = tws.readShapeLonLat(char(f));
-                i = find(strcmpi(strtrim(string({S.(b.field)})), regionName), 1);
-                if isempty(i)
-                    error('TWS:region', '"%s" not found in field %s of %s.', regionName, b.field, f);
-                end
-                polygon = [S(i).X(:), S(i).Y(:)];
-                if strcmpi(b.type, 'Basin')
-                    app.Basins = S;
-                end
-                app.SelectedRegionType = b.type;
-                app.SelectedRegionAttribute = b.field;
-                app.RegionLayer = b.label;
             end
-            app.SelectedRegionName = char(regionName);
-            app.SelectedRegionPolygon = app.cleanPolygon(polygon);
-            app.setRegionLabel();
+            if isempty(f)
+                f = fullfile(prefdir, 'TWS100_log.txt');
+            end
+            file = f;
         end
 
-        function setDataFolder(app, folder)
-            % Use FOLDER for this session (does not change the saved preference).
-            app.DataRootOverride = string(folder);
-            app.updateDataLabel();
+        function writeLog(app, level, msg)
+            try
+                fid = fopen(app.logFile(), 'a');
+                if fid < 0
+                    return;
+                end
+                fprintf(fid, '%s  %-7s %s\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), level, msg);
+                fclose(fid);
+            catch
+            end
         end
 
-        function setWellSource(app, id)
-            % Well table id from config/datasets.json (wells list).
-            tws.wellSource(id);
-            app.refreshWellList();
+        function f = logError(app, ME, label)
+            % Writes the full error report and the app state to the log.
+            f = app.logFile();
+            try
+                fid = fopen(f, 'a');
+                if fid < 0
+                    return;
+                end
+                c = onCleanup(@() fclose(fid));
+                fprintf(fid, '\n%s  ERROR   %s\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), label);
+                fprintf(fid, 'Region: %s | data loaded: %d | plot type: %s | time scale: %s | MATLAB %s\n', ...
+                    char(string(app.SelectedRegionName)), app.hasData(), app.PlotTypeDropDown.Value, ...
+                    app.TimescaleDropDown.Value, version);
+                fprintf(fid, 'Checked: %s\n', strjoin(app.checkedNames(), ', '));
+                fprintf(fid, '%s\n', getReport(ME, 'extended', 'hyperlinks', 'off'));
+            catch
+            end
         end
 
-        function T = dataCheck(app)
-            T = tws.checkData(app.DataRootOverride, false);
+        function c = checkedNames(app)
+            c = {};
+            trees = {app.This_Study, app.RTWSA, app.TWSA, app.Precipitation, app.validation1, app.Trend, app.evalution_metrices};
+            for k = 1:numel(trees)
+                n = trees{k}.CheckedNodes;
+                for j = 1:numel(n)
+                    c{end+1} = n(j).Text; %#ok<AGROW>
+                end
+            end
         end
 
-        function [m, n] = basinMean(app, prefix)
-            % Area-weighted basin mean of a loaded dataset (mm), by app
-            % property prefix ('JPLTWS', 'DengREC', ...) or extra id ('GFZ').
-            if isfield(app.Extra, prefix)
-                x = app.Extra.(prefix);
-                D = x.Data; la = x.Lat;
+        function [msg, fix] = explainError(~, ME)
+            % Plain-language reason and remedy for an error.
+            raw = regexprep(ME.message, '<[^>]*>', '');
+            raw = strtrim(strtok(raw, newline));
+            id = ME.identifier;
+            fix = 'Try again. If the problem repeats, send the log file to the TWS100 developers.';
+            msg = raw;
+            if startsWith(id, 'TWS:package')
+                fix = 'Keep TWS100.mlapp in the project folder next to the src folder (download the whole repository).';
+            elseif contains(id, 'nomem', 'IgnoreCase', true) || contains(raw, 'out of memory', 'IgnoreCase', true)
+                msg = 'MATLAB ran out of memory.';
+                fix = 'Choose a smaller region or a shorter period, or close other programs and try again.';
+            elseif contains(raw, 'Limits must be') || contains(id, 'ylim') || contains(id, 'xlim')
+                msg = 'The axis limits could not be set: the selected series have no valid values in this time window.';
+                fix = 'Widen the time span with the slider, or tick another dataset.';
+            elseif startsWith(id, 'MATLAB:imagesci:netcdf') || contains(raw, 'NetCDF', 'IgnoreCase', true)
+                msg = sprintf('A NetCDF file could not be read (%s).', raw);
+                fix = 'Use "Inspect NetCDF..." (step 2) to check the variables, dimensions and units of the file.';
+            elseif contains(id, 'shaperead') || contains(raw, 'shapefile', 'IgnoreCase', true)
+                msg = sprintf('The shapefile could not be read (%s).', raw);
+                fix = 'Keep the .shp, .shx and .dbf files of the shapefile together in one folder.';
+            elseif contains(raw, 'not found', 'IgnoreCase', true) || contains(raw, 'does not exist', 'IgnoreCase', true) ...
+                    || contains(raw, 'Unable to find', 'IgnoreCase', true) || contains(raw, 'could not be found', 'IgnoreCase', true) ...
+                    || contains(raw, 'No such file', 'IgnoreCase', true) || strcmp(id, 'MATLAB:load:couldNotReadFile')
+                msg = sprintf('A required file is missing (%s).', raw);
+                fix = 'Set the data folder with "Data folder..." and use "Check data" (step 2) to list the missing files.';
+            elseif strcmp(id, 'MATLAB:UndefinedFunction') || strcmp(id, 'MATLAB:license:checkouterror')
+                msg = sprintf('A MATLAB function or toolbox is not available (%s).', raw);
+                fix = 'Install the toolbox named in the README (Mapping, Statistics and Machine Learning, Deep Learning) and restart TWS100.';
+            elseif any(strcmp(id, {'MATLAB:badsubscript', 'MATLAB:index:outOfBounds', 'MATLAB:dimagree', ...
+                    'MATLAB:sizeDimensionsMustMatch', 'MATLAB:catenate:dimensionMismatch', 'MATLAB:subsassigndimmismatch'}))
+                msg = 'The selected datasets do not overlap in time or space for this region and period.';
+                fix = 'Open "Load report" (step 2) to see which datasets loaded and their periods, then choose datasets that overlap.';
+            end
+        end
+
+        function handleError(app, ME, label)
+            % Logs the error and tells the user what went wrong and what to
+            % do, without a stack trace.
+            f = app.logError(ME, label);
+            if strcmp(ME.identifier, 'TWS:handled')
+                % The message was already shown where the error occurred.
+                app.showMessage('error', sprintf('%s did not finish. Details are in the log file.', label));
+                return;
+            end
+            [msg, fix] = app.explainError(ME);
+            app.showMessage('error', sprintf('%s did not finish: %s', label, msg));
+            if ~isempty(app.UIFigure) && isvalid(app.UIFigure)
+                uialert(app.UIFigure, sprintf('%s did not finish.\n\n%s\n\nWhat to do: %s\n\nDetails were written to the log file:\n%s', ...
+                    label, msg, fix, f), label, 'Icon', 'error');
+            end
+        end
+
+        function changed = discardStaleData(app)
+            % A new region was selected after data were loaded: the data in
+            % memory belong to the old region and are cleared, so they are
+            % never plotted under the new region's name. changed: data were
+            % cleared (the message says so).
+            changed = false;
+            if isempty(app.CurrentBasin) || isequal(app.LoadedPolygon, app.SelectedRegionPolygon)
+                return;
+            end
+            changed = true;
+            old = app.CurrentBasin;
+            app.clearBasinData();
+            app.LoadReport = [];
+            app.LoadWarnings = {};
+            app.UncertaintyResult = [];
+            app.TairCache = [];
+            app.CGWBDepthMean = [];
+            app.LoadedPolygon = [];
+            if isfield(app.OptsUI, 'Unc') && isvalid(app.OptsUI.Unc)
+                app.OptsUI.Unc.Value = false;
+            end
+            app.updateAllPlots();
+            app.showMessage('step', sprintf(['Region changed from %s to %s; the data of %s were cleared. ' ...
+                'Step 2: press "Load data".'], old, app.SelectedRegionName, old));
+        end
+
+        % ---------- guarded handlers of the tree panels ----------
+
+        function onSeriesTreeChanged(app, tree)
+            % Datasets ticked before loading are kept and plotted after the
+            % load; nothing is drawn yet.
+            if app.handleProvideData(tree)
+                return;
+            end
+            if ~app.hasData()
+                if isempty(tree.CheckedNodes)
+                    app.showNextStep();
+                elseif ~app.hasRegion()
+                    app.showMessage('step', ['Your selection is kept. Step 1: press "Select region...", then ' ...
+                        '"Load data"; the ticked datasets are plotted after loading.']);
+                else
+                    app.showMessage('step', sprintf(['Your selection is kept. Step 2: press "Load data" for %s; ' ...
+                        'the ticked datasets are plotted after loading.'], app.SelectedRegionName));
+                end
+                return;
+            end
+            app.updateAllPlots();
+            if app.hasPlot()
+                app.showMessage('info', sprintf('%s: %s.', app.SelectedRegionName, app.plotSummary()));
             else
-                D = app.([prefix 'Data']); la = app.([prefix 'Lat']);
-            end
-            m = app.weightedBasinMean(D, la);
-            n = size(D, 1);
-        end
-
-        function loadData(app)
-            LoadDataButtonValueChanged(app, []);
-        end
-
-        function setOptions(app, varargin)
-            % Name-value pairs: 'Values' ('Absolute' | 'Anomaly (long-term
-            % mean)' | 'Anomaly (seasonal)'), 'Baseline' ('2004-2009'),
-            % 'Mean' (true/false), 'GWSASource' ('JPL' | 'CSR' | 'GSFC' |
-            % 'Mean of GRACE'), 'Uncertainty' (true/false). Redraws once.
-            app.ensureOptionsPanel();
-            map = struct('Values', 'Mode', 'Baseline', 'Base', 'Mean', 'Mean', ...
-                'GWSASource', 'GWSrc', 'Uncertainty', 'Unc');
-            for k = 1:2:numel(varargin)
-                app.OptsUI.(map.(varargin{k})).Value = varargin{k+1};
-            end
-            app.onOptionChanged();
-        end
-
-        function runUncertaintyMethod(app)
-            app.runUncertainty();
-        end
-
-        function refresh(app)
-            app.onOptionChanged();
-        end
-
-        function s = status(app)
-            % Snapshot of the state, for tests.
-            s = struct('region', app.SelectedRegionName, 'dataStart', tws.mnToDate(app.DataStartMN), ...
-                'dataEnd', tws.mnToDate(app.DataEndMN), 'nMonths', app.NMonths, ...
-                'sliderLimits', app.TimeSpan19012025Slider.Limits, 'sliderValue', app.TimeSpan19012025Slider.Value, ...
-                'selected', {app.SelNames}, 'loadReport', app.LoadReport, 'warnings', {app.LoadWarnings}, ...
-                'uncertainty', app.UncertaintyResult, 'gwsa', app.LastGWSA, ...
-                'statusText', '', 'extra', app.Extra, 'nWells', size(app.CGWBAnomalies, 1));
-            if isfield(app.OptsUI, 'Status') && isvalid(app.OptsUI.Status)
-                s.statusText = app.OptsUI.Status.Text;
+                app.showNextStep();
             end
         end
-    end
 
-    % Callbacks that handle component events
-    methods (Access = private)
+        function s = plotSummary(app)
+            n = numel(app.SelNames);
+            if n == 0
+                s = sprintf('%s plot', lower(app.PlotTypeDropDown.Value));
+            elseif n == 1
+                s = sprintf('1 series plotted (%s)', app.SelNames{1});
+            else
+                s = sprintf('%d series plotted', n);
+            end
+        end
 
-        % Code that executes after component creation
+        function redraw(app)
+            % Redraw after a change of view; tells the user the next step
+            % when nothing can be drawn yet.
+            app.updateAllPlots();
+            if app.hasPlot()
+                app.showMessage('info', sprintf('%s: %s, %s.', app.SelectedRegionName, app.plotSummary(), ...
+                    lower(app.TimescaleDropDown.Value)));
+            else
+                app.showNextStep();
+            end
+        end
+
+        function uncheckAll(~, tree)
+            tree.CheckedNodes = [];
+        end
+
         function updateAllPlots(app)
+            % Redraws the main plot from the current selection. An error is
+            % logged and explained; the axes are left empty, not half drawn.
+            app.ensureOptionsPanel();
+            if ~app.hasData()
+                % Nothing is loaded yet: keep the ticked selection, show a
+                % short instruction on empty axes and do not call the plot code.
+                app.SelSeries = {};
+                app.SelNames = {};
+                try
+                    cla(app.UIAxes, 'reset');
+                    app.UIAxes.FontName = 'Times New Roman';
+                    C = app.theme();
+                    text(app.UIAxes, 0.5, 0.5, {'No data loaded yet.', 'Select a region and press Load data; the ticked datasets are plotted here.'}, ...
+                        'Units', 'normalized', 'HorizontalAlignment', 'center', 'FontName', 'Times New Roman', ...
+                        'FontSize', 12, 'Color', C.muted);
+                    app.UIAxes.XTick = []; app.UIAxes.YTick = [];
+                catch
+                end
+                app.updateControlStates();
+                return;
+            end
+            try
+                app.drawPlots();
+            catch ME
+                try
+                    cla(app.UIAxes, 'reset');
+                    title(app.UIAxes, 'The plot could not be drawn (see the message below the panels).');
+                catch
+                end
+                app.handleError(ME, 'Drawing the plot');
+            end
+            app.updateControlStates();
+        end
+
+        function lim = validLimits(~, lim)
+            % Axis limits that MATLAB accepts: finite and increasing.
+            lim = double(lim(:)');
+            if numel(lim) ~= 2 || any(~isfinite(lim))
+                f = lim(isfinite(lim));
+                if isempty(f)
+                    lim = [0 1];
+                    return;
+                end
+                lim = [min(f) max(f)];
+            end
+            if lim(2) <= lim(1)
+                d = max(abs(lim(1)) * 0.05, 0.5);
+                lim = [lim(1) - d, lim(1) + d];
+            end
+        end
+
+        function doLoadData(app, event)
+            % Reads every dataset for the selected region (Load data).
+            % value = app.LoadDataButton.Value;
+            % Get screen size [x y width height]
+            % screenSize = get(0,'ScreenSize');
+            %
+            % % Design size (from your UIFigure in Design View)
+            % designWidth = 1212;
+            % designHeight = 764;
+            %
+            % % Compute scale factor relative to screen size
+            % scale = min(screenSize(3)/designWidth, screenSize(4)/designHeight);
+            %
+            % % Apply new scaled size (use 85% of available screen for safety)
+            % newWidth = round(designWidth * scale* 0.85);%* 0.85
+            % newHeight = round(designHeight * scale* 0.85);
+            %
+            % % Update UIFigure size
+            % app.UIFigure.Position = [50 50 newWidth newHeight];
+            %
+            % % Center the app
+            % movegui(app.UIFigure, 'onscreen');
+
+
+            % Set auto-resize behavior
+            %app.UIFigure.AutoResizeChildren = 'on';
+
+            % % Set normalized units for axes to make them responsive
+            % app.UIAxes.Units = 'normalized';
+            % app.UIAxes.Position = [0.1 0.25 0.85 0.75]; % Adjust as needed
+            % This function loads all required datasets into the app properties
+            % Ensure to set the correct paths and variable names for each dataset
+            % Path settings (update these paths as needed)
+            try
+                pathsShp = app.getGlobalDataPaths();
+                shapefilePath = pathsShp.BasinShp;
+
+                % Load the basin shapefile only if no region shapefile is
+                % already held (pickRegionFromShapefile stores it).
+                if isempty(app.Basins)
+                    app.Basins = shaperead(char(shapefilePath));
+                end
+
+            catch ME
+                warning(ME.identifier, 'Shapefile is not available at %s. Message: %s', ...
+                    shapefilePath, ME.message);
+            end
+            % value = app.LoadDataButton.Value;
+            % Load Data Button callback
+
+
+            % Clear existing data first (except basin shapefile)
+            app.clearBasinData();
+
+            % Get the selected region (basin / country / custom shapefile feature)
+            selectedBasin = app.SelectedRegionName;
+            basinPolygon  = app.SelectedRegionPolygon;
+
+            if isempty(selectedBasin) || isempty(basinPolygon)
+                uialert(app.UIFigure, ...
+                    'Choose a region first with "Select region..." (river basin, sub-basin, country or your own shapefile).', ...
+                    'No Region Selected', 'Icon', 'warning');
+                return;
+            end
+
+            app.LoadWarnings = {};
+            app.LoadReport = [];
+            app.TairCache = [];
+            app.UncertaintyResult = [];
+            app.CGWBDepthMean = [];
+
+            % Create progress dialog
+            d = uiprogressdlg(app.UIFigure, 'Title', 'Loading data', ...
+                'Message', sprintf('Loading data for %s...', selectedBasin), 'Value', 0);
+
+            try
+                % ==================== ALL GRIDDED DATASETS ====================
+                % One loop over config/datasets.json (plus user additions):
+                % precipitation, GRACE, published reconstructions and This
+                % Study. Each file is read for the region's bounding box,
+                % clipped to the polygon and converted to mm. Missing files
+                % and regions outside a dataset's domain are reported in the
+                % load report; they do not stop the load.
+                paths = app.getGlobalDataPaths();
+                app.loadRegistryDatasets(basinPolygon, d);
+
+                % Time axes for the plotting helpers come from the loaded,
+                % clipped data, so they always match the data columns.
+                app.IMD_datetime = app.IMDTime;
+                app.JPL_datetime = app.JPLTWSTime;
+
+                % ==================== GLDAS STORAGE COMPONENTS (Eq. 3) ====================
+                d.Message = 'Loading GLDAS NOAH 2.1 storage components (SM, SWE, runoff)...';
+                d.Value = 0.92;
+                [app.GLDAS_SMData, app.GLDAS_SWEData, app.GLDAS_SWSData, app.GLDAS_SMLat, app.GLDAS_SMLon, app.GLDAS_SMTime] = ...
+                    app.loadGLDASStorageComponents(basinPolygon);
+                app.GLDAS_datetime = app.GLDAS_SMTime;
+
+                % ==================== CGWB DATA ====================
+                d.Message = 'Loading groundwater wells...';
+                d.Value = 0.97;
+                try
+                    app.loadCGWBWells(paths.CGWB, basinPolygon);
+                    nW = size(app.CGWBAnomalies, 1);
+                    wsrc = tws.wellSource();
+                    st = 'loaded';
+                    if nW == 0, st = 'no coverage'; end
+                    app.addReport(struct('name', wsrc.label, 'file', string(paths.CGWB), 'var', 'depth to water', ...
+                        'units', 'm bgl', 'ok', nW > 0, 'msg', sprintf('%s: %d wells in region', wsrc.label, nW), ...
+                        'tStart', app.CGWBTime(1), 'tEnd', app.CGWBTime(end), 'nPoints', nW, 'status', st, 'id', wsrc.id));
+                catch ME2
+                    app.LoadWarnings{end+1} = sprintf('CGWB wells: %s', ME2.message);
+                    app.addReport(struct('name', 'Groundwater wells', 'file', string(paths.CGWB), 'ok', false, ...
+                        'msg', sprintf('Groundwater wells: %s', ME2.message), 'status', 'missing file'));
+                    app.CGWBData = [];
+                    app.CGWBAnomalies = [];
+                    app.CGWBAvg = [];
+                    app.CGWBLat = [];
+                    app.CGWBLon = [];
+                    app.CGWBTime = [];
+                end
+
+                % ==================== CLEANUP AND FINALIZATION ====================
+                close(d); % Close progress dialog
+                % Force garbage collection
+                pause(0.1);
+                % Store selected basin name for reference
+                app.CurrentBasin = selectedBasin;
+                app.LoadedPolygon = basinPolygon;
+
+                % Enable analysis buttons if needed
+                if ~isempty(app.IMDData)
+                    % Enable other buttons in your GUI
+                    % app.AnalysisButton.Enable = 'on';
+                    % app.PlotButton.Enable = 'on';
+                end
+
+                app.updateSliderRange();
+                app.setRegionLabel();
+                if app.anySeriesChecked()
+                    app.updateAllPlots();
+                end
+                app.showLoadSummary(selectedBasin);
+
+            catch ME
+                % Close progress dialog if it exists
+                if exist('d', 'var') && isvalid(d)
+                    close(d);
+                end
+
+                app.handleError(ME, 'Load data');
+
+                % Clear any partially loaded data
+                app.clearBasinData();
+            end
+
+
+        end
+
+        function doExportPlot(app, event)
+            % Saves the main plot to a file (Export plot).
+            % Get the button value (useful if it's a toggle button)
+            value = app.ExportPlotButton.Value;
+
+            % Only export if button is "pressed" (true)
+            if value
+                % Ask user where to save the plot
+                if isempty(app.ExportRequest)
+                    [file, path] = uiputfile({'*.png'; '*.jpg'; '*.pdf'}, 'Save Plot As');
+                else
+                    [path, file, ext] = fileparts(app.ExportRequest{1});
+                    file = [file ext];
+                end
+
+                % Check if user canceled
+                if isequal(file,0) || isequal(path,0)
+                    % Reset button value if canceled
+                    app.ExportPlotButton.Value = false;
+                    return;
+                end
+
+                % Full path to save
+                filename = fullfile(path, file);
+
+                % ========= Ask user for figure size =========
+                prompt = {'Enter figure width (inches):','Enter figure height (inches):'};
+                dlgtitle = 'Figure Size';
+                dims = [1 35];
+                definput = {'6','4'};  % default size
+                if isempty(app.ExportRequest)
+                    answer = inputdlg(prompt, dlgtitle, dims, definput);
+                else
+                    answer = {num2str(app.ExportRequest{2}), num2str(app.ExportRequest{3})};
+                end
+
+                % If user cancels input dialog
+                if isempty(answer)
+                    app.ExportPlotButton.Value = false;
+                    return;
+                end
+
+                % Convert input to numeric
+                widthInches  = str2double(answer{1});
+                heightInches = str2double(answer{2});
+
+                if isnan(widthInches) || isnan(heightInches) || widthInches<=0 || heightInches<=0
+                    uialert(app.UIFigure, "Invalid figure size entered.", 'Input Error', 'Icon', 'error');
+                    app.ExportPlotButton.Value = false;
+                    return;
+                end
+
+                % ========= Figure export with DPI fallback =========
+                % Get the figure containing the UIAxes
+                fig = ancestor(app.UIAxes, 'figure');
+
+                % Store original figure settings
+                originalUnits = fig.PaperUnits;
+                originalPos = fig.PaperPosition;
+
+                % Set units to inches and adjust figure size
+                fig.PaperUnits = 'inches';
+                fig.PaperPosition = [0 0 widthInches heightInches];
+
+                % DPI fallback list
+                dpiList = [2500, 1500, 800, 600];
+                success = false;
+                lastError = '';
+
+                for dpi = dpiList
+                    try
+                        exportgraphics(app.UIAxes, filename, 'Resolution', dpi);
+                        success = true;
+                        break; % stop trying if successful
+                    catch ME
+                        lastError = ME.message;
+                        % Try the next DPI
+                    end
+                end
+
+                if success
+                    uialert(app.UIFigure, ...
+                        sprintf("Plot saved successfully!\nSize: %.1f x %.1f in @ %d DPI", ...
+                        widthInches, heightInches, dpi), ...
+                        'Success', 'Icon', 'success');
+                else
+                    uialert(app.UIFigure, ...
+                        sprintf("Failed to export plot at all tested resolutions.\nLast error:\n%s", lastError), ...
+                        "Export Error");
+                end
+
+                % Restore original figure settings
+                fig.PaperUnits = originalUnits;
+                fig.PaperPosition = originalPos;
+
+                % Reset the button value after saving
+                app.ExportPlotButton.Value = false;
+            end
+
+
+        end
+
+        function doTrend(app, event)
+            % Adds or removes trend lines of the plotted series.
+
+            % Get selected trend methods
+            trendNodes = app.Trend.CheckedNodes;
+
+            % Handle case when no nodes are selected
+            if isempty(trendNodes)
+                checkedMethods = {};
+            else
+                checkedMethods = lower(strtrim(string({trendNodes.Text})));
+            end
+
+            % All possible trend methods (excluding the parent 'trends' node if present)
+            allMethods = {'linear', 'polynomial', 'loess', 'sens slope'};
+
+            % Remove trends for unchecked methods
+            for m = 1:numel(allMethods)
+                method = allMethods{m};
+                tagName = ['trend-' strrep(method, ' ', '-')];
+                if ~ismember(method, checkedMethods)
+                    % Safely delete trend lines and text
+                    lineObjs = findobj(app.UIAxes, 'Type', 'line', 'Tag', tagName);
+                    if ~isempty(lineObjs)
+                        delete(lineObjs);
+                    end
+                    textObjs = findobj(app.UIAxes, 'Type', 'text', 'Tag', tagName);
+                    if ~isempty(textObjs)
+                        delete(textObjs);
+                    end
+                end
+            end
+
+            % Stop if nothing is checked
+            if isempty(checkedMethods) || (numel(checkedMethods) == 1 && strcmp(checkedMethods{1}, 'trends'))
+                % Refresh legend and return
+                legend(app.UIAxes, 'off');
+                legend(app.UIAxes, 'on');
+                return;
+            end
+
+            % Filter out the parent 'trends' node if present
+            validMethods = setdiff(checkedMethods, 'trends');
+            if isempty(validMethods)
+                legend(app.UIAxes, 'off');
+                legend(app.UIAxes, 'on');
+                return;
+            end
+
+            % Find base lines (skip existing trends)
+            lineObjects = findobj(app.UIAxes, 'Type', 'line', '-not', 'LineStyle', '--');
+            if isempty(lineObjects)
+                app.showMessage('warn', 'No time series lines found on the plot. Please plot some data first.', 'Info');
+                return;
+            end
+
+            % Define consistent style mapping
+            trendStyles = containers.Map( ...
+                {'linear', 'polynomial', 'loess', 'sens slope'}, ...
+                {{'--', 2.5}, {':', 2.5}, {'-.', 2.5}, {'--', 2.5}} ...
+                );
+
+            hold(app.UIAxes, 'on');
+            trendResults = {};
+
+            % === Loop through each checked method ===
+            for t = 1:numel(validMethods)
+                trendMethod = validMethods{t};
+                tagName = ['trend-' strrep(trendMethod, ' ', '-')];
+
+                % Remove any existing plot of this method (avoid duplicates)
+                delete(findobj(app.UIAxes, 'Type', 'line', 'Tag', tagName));
+                delete(findobj(app.UIAxes, 'Type', 'text', 'Tag', tagName));
+
+                % === Loop through each base data line ===
+                for i = 1:numel(lineObjects)
+                    lineObj = lineObjects(i);
+
+                    % Skip if this is already a trend line
+                    if ~isempty(lineObj.Tag) && contains(lineObj.Tag, 'trends')
+                        continue;
+                    end
+
+                    % Extract data
+                    xData = lineObj.XData;
+                    yData = lineObj.YData;
+                    lineColor = lineObj.Color;
+                    lineName = lineObj.DisplayName;
+
+                    % Clean data
+                    validMask = ~isnan(xData) & ~isnan(yData);
+                    if sum(validMask) < 3
+                        continue;
+                    end
+                    x_clean = xData(validMask);
+                    y_clean = yData(validMask);
+
+                    % Sort data
+                    [x_clean, sortIdx] = sort(x_clean);
+                    y_clean = y_clean(sortIdx);
+
+                    % === Calculate trend ===
+                    try
+                        [trendLine, slope, ~, r2, pval] = app.calculateTrend(x_clean, y_clean, trendMethod);
+                        % x is a month index (Monthly), a year index (Annual)
+                        % or a decade index (Decadal); report mm/yr.
+                        switch app.TimescaleDropDown.Value
+                            case 'Monthly'
+                                slope = slope * 12;
+                            case 'Decadal'
+                                slope = slope / 10;
+                        end
+                    catch ME
+                        warning(ME.identifier,'Trend calculation failed for %s (%s): %s', lineName, trendMethod, ME.message);
+                        continue;
+                    end
+
+                    if isempty(trendLine) || numel(trendLine) ~= numel(x_clean)
+                        continue;
+                    end
+
+                    % Determine which Y-axis to use (default = left)
+                    axSide = getappdata(lineObj, 'YAxisLocation');
+                    if isempty(axSide)
+                        axSide = 'left';
+                    end
+                    yyaxis(app.UIAxes, axSide);
+
+                    % Respect inverted axes
+                    set(app.UIAxes, 'YDir', get(app.UIAxes, 'YDir'));
+
+                    % Style for this method
+                    if isKey(trendStyles, trendMethod)
+                        style = trendStyles(trendMethod);
+                        lineStyle = style{1};
+                        lineWidth = style{2};
+                    else
+                        lineStyle = '--';
+                        lineWidth = 2;
+                    end
+
+                    % === Plot trend line ===
+                    plot(app.UIAxes, x_clean, trendLine, lineStyle, ...
+                        'Color', lineColor, ...
+                        'LineWidth', lineWidth, ...
+                        'DisplayName', sprintf('%s - %s Trend', lineName, trendMethod), ...
+                        'Tag', tagName);
+
+                    % === Add annotation text ===
+                    yRange = range(app.UIAxes.YLim);
+                    xRange = range(app.UIAxes.XLim);
+                    textX = min(x_clean) + 0.02 * xRange;
+                    textY = max(app.UIAxes.YLim) - (i-1) * 0.05 * yRange;
+
+                    if strcmp(trendMethod, 'sens slope')
+                        txt = sprintf('%s (%s): %.3f mm/yr (p=%.3f)', lineName, trendMethod, slope, pval);
+                    else
+                        txt = sprintf('%s (%s): %.3f mm/yr (R²=%.3f, p=%.3f)', lineName, trendMethod, slope, r2, pval);
+                    end
+
+                    text(app.UIAxes, textX, textY, txt, ...
+                        'Color', lineColor, 'FontSize', 10, 'FontWeight', 'bold', ...
+                        'BackgroundColor', 'white', 'EdgeColor', lineColor, ...
+                        'Margin', 2, 'VerticalAlignment', 'bottom', ...
+                        'Tag', tagName);
+
+                    % Store results
+                    trendResults{end+1} = struct('Name', lineName, ...
+                        'Method', trendMethod, ...
+                        'Axis', axSide, ...
+                        'Slope', slope, ...
+                        'R2', r2, ...
+                        'PValue', pval);
+                end
+            end
+
+            legend(app.UIAxes, 'show');
+            hold(app.UIAxes, 'off');
+
+            % === Print results ===
+            if ~isempty(trendResults)
+                fprintf('\n=== Trend Analysis Results ===\n');
+                for i = 1:numel(trendResults)
+                    r = trendResults{i};
+                    fprintf('%s (%s, %s-axis): slope = %.4f mm/yr, R² = %.4f, p = %.4f\n', ...
+                        r.Name, r.Method, r.Axis, r.Slope, r.R2, r.PValue);
+                end
+                fprintf('============================================\n\n');
+            end
+
+
+
+        end
+
+        function doEvaluation(app, event)
+            % Evaluation metrics and sensitivity analysis.
+            % Only run evaluation metrics if sensitivity analysis is NOT checked
+            if ~any(app.evalution_metrices.CheckedNodes == app.SensitivityAnalysisNode)
+                % --- Get selected evaluation metrics ---
+                checkedNodes = app.evalution_metrices.CheckedNodes;
+
+                % Remove previous evaluation metric annotations
+                allText = findobj(app.UIAxes, 'Type', 'text');
+                for i = 1:length(allText)
+                    if contains(allText(i).String, 'CC:') || contains(allText(i).String, 'NSE:') || ...
+                            contains(allText(i).String, 'RMSE:') || contains(allText(i).String, 'Evaluation:')
+                        delete(allText(i));
+                    end
+                end
+
+                % If no metrics are checked, exit silently
+                if isempty(checkedNodes)
+                    return;
+                end
+
+                % --- Get all line objects from the axes ---
+                lineObjects = findobj(app.UIAxes, 'Type', 'line', '-and', 'LineStyle', '-');
+                if isempty(lineObjects)
+                    app.showMessage('warn', 'No time series lines found on the plot. Please plot some data first.', 'Info');
+                    return;
+                end
+
+                % Check if we have at least 2 datasets
+                if length(lineObjects) < 2
+                    app.showMessage('warn', 'Evaluation metrics require at least 2 datasets for comparison. Please plot more datasets.', 'Info');
+                    return;
+                end
+
+                % --- Let user choose reference dataset if more than 2 ---
+                if length(lineObjects) > 2
+                    datasetNames = {};
+                    for i = 1:length(lineObjects)
+                        name = lineObjects(i).DisplayName;
+                        if isempty(name)
+                            name = sprintf('Dataset %d', i);
+                        end
+                        datasetNames{end+1} = name;
+                    end
+
+                    [selection, ok] = listdlg('ListString', datasetNames, ...
+                        'Name', 'Select Reference Dataset', ...
+                        'PromptString', 'Choose the reference dataset (observed data):', ...
+                        'SelectionMode', 'single', ...
+                        'ListSize', [300 150]);
+
+                    if ~ok
+                        return;
+                    end
+
+                    referenceIdx = selection;
+                    comparisonIndices = setdiff(1:length(lineObjects), referenceIdx);
+                else
+                    % With exactly 2 datasets, use first as reference
+                    referenceIdx = 1;
+                    comparisonIndices = 2;
+                end
+
+                hold(app.UIAxes, 'on');
+
+                % --- Get the selected metrics ---
+                selectedMetrics = {};
+                for i = 1:length(checkedNodes)
+                    if isempty(checkedNodes(i).Children)
+                        metricName = lower(strtrim(checkedNodes(i).Text));
+                        selectedMetrics{end+1} = metricName;
+                    end
+                end
+
+                % --- Calculate metrics ---
+                referenceLine = lineObjects(referenceIdx);
+                referenceName = referenceLine.DisplayName;
+                if isempty(referenceName)
+                    referenceName = sprintf('Dataset %d', referenceIdx);
+                end
+
+                results = {};
+
+                for i = 1:length(comparisonIndices)
+                    compIdx = comparisonIndices(i);
+                    compLine = lineObjects(compIdx);
+                    compName = compLine.DisplayName;
+                    if isempty(compName)
+                        compName = sprintf('Dataset %d', compIdx);
+                    end
+
+                    % Get data
+                    y_obs = referenceLine.YData;
+                    y_sim = compLine.YData;
+
+                    % Align data
+                    [y_obs_aligned, y_sim_aligned] = alignData(app, referenceLine.XData, y_obs, compLine.XData, y_sim);
+
+                    if length(y_obs_aligned) < 2
+                        continue;
+                    end
+
+                    % Calculate metrics
+                    metrics = struct();
+                    for k = 1:length(selectedMetrics)
+                        switch selectedMetrics{k}
+                            case 'cc'
+                                metrics.CC = calculateCorrelationCoefficient(app, y_obs_aligned, y_sim_aligned);
+                            case 'nse'
+                                metrics.NSE = calculateNSE(app, y_obs_aligned, y_sim_aligned);
+                            case 'rmse'
+                                metrics.RMSE = calculateRMSE(app, y_obs_aligned, y_sim_aligned);
+                        end
+                    end
+
+                    results{end+1} = struct(...
+                        'Reference', referenceName, ...
+                        'Comparison', compName, ...
+                        'Color', compLine.Color, ...
+                        'Metrics', metrics, ...
+                        'N', length(y_obs_aligned));
+                end
+
+                % --- Display results ---
+                if ~isempty(results)
+                    yRange = range(app.UIAxes.YLim);
+                    xRange = range(app.UIAxes.XLim);
+                    textX = min(app.UIAxes.XLim) + 0.02 * xRange;
+                    textY = max(app.UIAxes.YLim) - 0.05 * yRange;
+
+                    % Title with reference dataset
+                    text(app.UIAxes, textX, textY, sprintf('Evaluation Metrics (Reference: %s):', referenceName), ...
+                        'Color', 'k', 'FontSize', 12, 'FontWeight', 'bold', ...
+                        'BackgroundColor', 'white', 'EdgeColor', 'k', ...
+                        'Margin', 2, 'VerticalAlignment', 'bottom');
+
+                    % Display each comparison result
+                    for i = 1:length(results)
+                        result = results{i};
+                        textY = textY - 0.08 * yRange;
+
+                        metricStr = sprintf('%s: ', result.Comparison);
+                        metricParts = {};
+
+                        if isfield(result.Metrics, 'CC')
+                            metricParts{end+1} = sprintf('CC=%.3f', result.Metrics.CC);
+                        end
+                        if isfield(result.Metrics, 'NSE')
+                            metricParts{end+1} = sprintf('NSE=%.3f', result.Metrics.NSE);
+                        end
+                        if isfield(result.Metrics, 'RMSE')
+                            metricParts{end+1} = sprintf('RMSE=%.3f', result.Metrics.RMSE);
+                        end
+
+                        metricStr = [metricStr strjoin(metricParts, ', ')];
+                        metricStr = [metricStr sprintf(' (n=%d)', result.N)];
+
+                        text(app.UIAxes, textX, textY, metricStr, ...
+                            'Color', result.Color, 'FontSize', 10, 'FontWeight', 'bold', ...
+                            'BackgroundColor', 'white', 'EdgeColor', result.Color, ...
+                            'Margin', 2, 'VerticalAlignment', 'bottom');
+                    end
+                end
+                hold(app.UIAxes, 'off');
+            end
+            if any(app.evalution_metrices.CheckedNodes == app.SensitivityAnalysisNode)
+                try
+                    selectedBasin = app.SelectedRegionName;
+                    if strcmpi(selectedBasin, 'Select Basin') || isempty(selectedBasin)
+                        uialert(app.UIFigure, 'Please select a basin from the dropdown first.', 'No Basin Selected', 'Icon', 'warning');
+                        return;
+                    end
+                    disp('Sensitivity Analysis tab is selected.');
+
+                    % Ask user for reconstruction type
+                    choice = questdlg('Select reconstruction type:', ...
+                        'Sensitivity Analysis Type', ...
+                        'Basin Average', 'All Points', 'Basin Average');
+
+                    % Handle reconstruction type response
+                    if isempty(choice)
+                        return;
+                    end
+
+                    % Ask user for method type
+                    methodChoice = app.showListPickerDialog( ...
+                        {'Random Forest', 'Neural Network', 'LSTM', 'BiLSTM'}, ...
+                        'Reconstruction Method', 'Select reconstruction method:');
+
+                    % Handle method type response
+                    if isempty(methodChoice)
+                        return;
+                    end
+
+                    % Map method choice to method type string
+                    switch methodChoice
+                        case 'Random Forest'
+                            methodType = 'RF';
+                        case 'Neural Network'
+                            methodType = 'ANN';
+                        case 'LSTM'
+                            methodType = 'LSTM';
+                        case 'BiLSTM'
+                            methodType = 'BiLSTM';
+                        otherwise
+                            methodType = 'RF';
+                    end
+
+                    % Call the function with both parameters
+                    switch choice
+                        case 'Basin Average'
+                            readAndPlotSensitivityAnalysis(app, 'basin_average', methodType);
+
+                        case 'All Points'
+                            readAndPlotSensitivityAnalysis(app, 'all_points', methodType);
+
+                        otherwise
+                            return;
+                    end
+
+                catch ME
+                    % Provide more detailed error message
+                    if contains(ME.message, 'file not found')
+                        errMsg = sprintf(['Sensitivity analysis file not found.\n\n' ...
+                            'Please ensure you have run the reconstruction with %s method ' ...
+                            'for %s analysis type.\n\n' ...
+                            'Error: %s'], methodChoice, choice, ME.message);
+                    else
+                        errMsg = sprintf('Error in sensitivity analysis: %s', ME.message);
+                    end
+
+                    uialert(app.UIFigure, errMsg, "Plotting Error", "Icon", "error");
+                    fprintf('Error details: %s\n', ME.message);
+                end
+            end
+        end
+
+        function doValidation(app, event)
+            % Validation against in-situ wells and GRACE groundwater.
+            if app.handleProvideData(app.validation1)
+                return;
+            end
+            app.updateAllPlots();
+            % if ~ismember(app.SensitivityAnalysisNode, app.validation1.CheckedNodes)
+            % --- Step 1: Get checked nodes ---
+            checkedNodes = app.validation1.CheckedNodes;
+            if isempty(checkedNodes)
+                checkedTexts = {};
+            elseif isa(checkedNodes, 'matlab.ui.container.TreeNode')
+                checkedTexts = {checkedNodes.Text};
+            elseif iscell(checkedNodes)
+                checkedTexts = cellfun(@(n) n.Text, checkedNodes, 'UniformOutput', false);
+            else
+                checkedTexts = {};
+            end
+
+            % --- Step 2: Handle dynamic axes based on checked state ---
+            if isempty(checkedTexts)  % Nothing selected - remove dynamic axes
+                validation1Clicked(app);
+            else  % Something selected - create/show dynamic axes
+                createDynamicAxes(app);
+                plotOnDynamicAxes(app, checkedTexts);
+            end
+
+            drawnow;
+        end
+
+        function doThisStudy(app, event)
+            % This Study tree: plots the ticked series; "Reconstruction" starts a new reconstruction.
+            if any(app.This_Study.CheckedNodes == app.ReconstructionNode) && ~app.hasData()
+                c = app.This_Study.CheckedNodes;
+                % untick Reconstruction (and a parent node that would tick it again)
+                keep = c(arrayfun(@(n) n ~= app.ReconstructionNode && ~isequal(n, app.ReconstructionNode.Parent), c));
+                if isempty(keep)
+                    keep = [];
+                end
+                app.This_Study.CheckedNodes = keep;
+                app.checkPrerequisites('Reconstruction', {'data'});
+                return;
+            end
+            app.onSeriesTreeChanged(app.This_Study);
+            if any(app.This_Study.CheckedNodes == app.ReconstructionNode)
+                app.setBusy('Reconstruction');
+                busy = onCleanup(@() app.setBusy(''));
+                disp('Reconstruction tab is selected.');
+
+
+                choice = questdlg('Select reconstruction type:', ...
+                    'Reconstruction Type', ...
+                    'Basin Average', 'All Points', 'Basin Average'); % Ask user for reconstruction method
+                choice2 = app.showListPickerDialog({'RF', 'ANN', 'LSTM', 'BiLSTM'}, ...
+                    'Reconstruction Method', 'Select reconstruction method:');
+                if isempty(choice2)
+                    return;
+                end
+
+                switch choice
+                    case 'Basin Average'
+                        app.reconstructTWSWithMethod('basin_average', choice2);
+                    case 'All Points'
+                        app.reconstructTWSWithMethod('all_points', choice2);
+                end
+            end
+        end
+
+        function drawPlots(app)
+            % Draws the main plot from the current selection (called through updateAllPlots).
             % % Get dropdown selection
             screenSize = get(0,'ScreenSize');
 
@@ -6715,7 +7723,7 @@ classdef TWS100 < matlab.apps.AppBase
                             % Get start & end years of current visible time range
                             tStart = year(selectedTimeRange(1));
                             tEnd   = year(selectedTimeRange(end));
-                            xlim(app.UIAxes, [sIdx eIdx]);
+                            xlim(app.UIAxes, app.validLimits([sIdx eIdx]));
                             % Calculate total span in years
                             spanYears = tEnd - tStart;
 
@@ -6743,7 +7751,7 @@ classdef TWS100 < matlab.apps.AppBase
                             app.UIAxes.XTickLabel = cellstr(datestr(xt, 'yyyy'));
                             app.keepXTicks();
                             % Set axis limits (numeric)
-                            xlim(app.UIAxes, [sIdx eIdx]);
+                            xlim(app.UIAxes, app.validLimits([sIdx eIdx]));
                             timescales = app.TimescaleDropDown.Value;
                             legendItems = {};
 
@@ -7135,7 +8143,7 @@ classdef TWS100 < matlab.apps.AppBase
                                     twsLimits = [twsMin , twsMax + pad];
 
                                     % Apply limits to left axis
-                                    ylim(app.UIAxes, twsLimits);
+                                    ylim(app.UIAxes, app.validLimits(twsLimits));
 
                                     % Dynamic ticks
                                     step = app.niceStep((twsMax - twsMin) / 5);
@@ -7145,7 +8153,7 @@ classdef TWS100 < matlab.apps.AppBase
                                     yyaxis(app.UIAxes,'right');
                                     Pmax = max(p_max,[],'omitnan');   % already computed from precip data
                                     gap  = 1.2 * (twsLimits(2) - twsLimits(1)); % proportional gap
-                                    ylim(app.UIAxes, [0 Pmax + gap]);
+                                    ylim(app.UIAxes, app.validLimits([0 Pmax + gap]));
                                     yticks(app.UIAxes, 0:app.niceStep(Pmax/5):Pmax);
                                 end
 
@@ -7230,7 +8238,7 @@ classdef TWS100 < matlab.apps.AppBase
                             app.keepXTicks();
 
                             % Set axis limits (numeric)
-                            xlim(app.UIAxes, [sIdx eIdx]);
+                            xlim(app.UIAxes, app.validLimits([sIdx eIdx]));
                             timescales = app.TimescaleDropDown.Value;
                             legendItems = {};
                             %% ==================== RECONSTRUCTED TREE ====================
@@ -7793,7 +8801,7 @@ classdef TWS100 < matlab.apps.AppBase
 
 
                                     % Apply limits to left axis
-                                    ylim(app.UIAxes, twsLimits);
+                                    ylim(app.UIAxes, app.validLimits(twsLimits));
 
                                     % Dynamic ticks
                                     step = app.niceStep((twsMax - twsMin) / 5);
@@ -7803,7 +8811,7 @@ classdef TWS100 < matlab.apps.AppBase
                                     yyaxis(app.UIAxes,'right');
                                     Pmax = max(p_max,[],'omitnan');
                                     gap  = 1.2 * (twsLimits(2) - twsLimits(1)); % proportional gap
-                                    ylim(app.UIAxes, [0 Pmax + gap]);
+                                    ylim(app.UIAxes, app.validLimits([0 Pmax + gap]));
                                     yticks(app.UIAxes, 0:app.niceStep(Pmax/5):Pmax);
                                 end
                             end
@@ -7883,7 +8891,7 @@ classdef TWS100 < matlab.apps.AppBase
                             app.keepXTicks();
 
                             % Set axis limits
-                            xlim(app.UIAxes, [0.5 numel(decadeStarts)+0.5]);
+                            xlim(app.UIAxes, app.validLimits([0.5 numel(decadeStarts)+0.5]));
 
                             timescales = app.TimescaleDropDown.Value;
                             legendItems = {};
@@ -8541,7 +9549,7 @@ classdef TWS100 < matlab.apps.AppBase
                                     twsLimits = [twsMin - pad, twsMax + pad];
 
                                     % Apply limits to left axis
-                                    ylim(app.UIAxes, twsLimits);
+                                    ylim(app.UIAxes, app.validLimits(twsLimits));
 
                                     % Dynamic ticks
                                     step = app.niceStep((twsMax - twsMin) / 5);
@@ -8551,7 +9559,7 @@ classdef TWS100 < matlab.apps.AppBase
                                     yyaxis(app.UIAxes,'right');
                                     Pmax = max(p_max,[],'omitnan');
                                     gap  = 1.2 * (twsLimits(2) - twsLimits(1)); % proportional gap
-                                    ylim(app.UIAxes, [0 Pmax + gap]);
+                                    ylim(app.UIAxes, app.validLimits([0 Pmax + gap]));
                                     yticks(app.UIAxes, 0:app.niceStep(Pmax/5):Pmax);
                                 end
                             end
@@ -8916,7 +9924,7 @@ classdef TWS100 < matlab.apps.AppBase
                     % Get start & end years of current visible time range
                     tStart = year(selectedTimeRange(1));
                     tEnd   = year(selectedTimeRange(end));
-                    xlim(app.UIAxes, [sIdx eIdx]);
+                    xlim(app.UIAxes, app.validLimits([sIdx eIdx]));
                     % Calculate total span in years
                     spanYears = tEnd - tStart;
 
@@ -9396,795 +10404,319 @@ classdef TWS100 < matlab.apps.AppBase
 
             end
         end
+    end
+    % Scripted use: batch runs and tests without the dialogs
+    methods (Access = public)
+        function selectRegion(app, regionName, polygon)
+            % app.selectRegion('Godavari') looks the name up in the default
+            % basin layer; app.selectRegion('Amazon', 'MRB520') or
+            % app.selectRegion('Brazil', 'COUNTRIES') uses any boundary
+            % layer id of config/datasets.json; app.selectRegion(name,
+            % [lon lat]) uses your own polygon (NaN rows separate parts).
+            if nargin < 3 || isempty(polygon) || ischar(polygon) || isstring(polygon)
+                R = tws.registry();
+                B = R.boundaries;
+                if nargin < 3 || isempty(polygon)
+                    k = find([B.default] & strcmpi({B.type}, 'Basin'), 1);
+                else
+                    k = find(strcmpi({B.id}, char(polygon)), 1);
+                    if isempty(k)
+                        error('TWS:layer', 'Boundary layer "%s" is not in config/datasets.json (known: %s).', ...
+                            char(polygon), strjoin({B.id}, ', '));
+                    end
+                end
+                b = B(k);
+                f = tws.resolveDataset(b, app.DataRootOverride);
+                if f == ""
+                    error('TWS:layerMissing', 'Boundary layer file %s was not found in the data folder.', b.file);
+                end
+                S = tws.readShapeLonLat(char(f));
+                i = find(strcmpi(strtrim(string({S.(b.field)})), regionName), 1);
+                if isempty(i)
+                    error('TWS:region', '"%s" not found in field %s of %s.', regionName, b.field, f);
+                end
+                polygon = [S(i).X(:), S(i).Y(:)];
+                if strcmpi(b.type, 'Basin')
+                    app.Basins = S;
+                end
+                app.SelectedRegionType = b.type;
+                app.SelectedRegionAttribute = b.field;
+                app.RegionLayer = b.label;
+            end
+            app.SelectedRegionName = char(regionName);
+            app.SelectedRegionPolygon = app.cleanPolygon(polygon);
+            app.setRegionLabel();
+            if ~app.discardStaleData()
+                app.showNextStep();
+            end
+            app.updateControlStates();
+        end
+
+        function setDataFolder(app, folder)
+            % Use FOLDER for this session (does not change the saved preference).
+            app.DataRootOverride = string(folder);
+            app.updateDataLabel();
+        end
+
+        function setWellSource(app, id)
+            % Well table id from config/datasets.json (wells list).
+            tws.wellSource(id);
+            app.refreshWellList();
+        end
+
+        function T = dataCheck(app)
+            T = tws.checkData(app.DataRootOverride, false);
+        end
+
+        function [m, n] = basinMean(app, prefix)
+            % Area-weighted basin mean of a loaded dataset (mm), by app
+            % property prefix ('JPLTWS', 'DengREC', ...) or extra id ('GFZ').
+            if isfield(app.Extra, prefix)
+                x = app.Extra.(prefix);
+                D = x.Data; la = x.Lat;
+            else
+                D = app.([prefix 'Data']); la = app.([prefix 'Lat']);
+            end
+            m = app.weightedBasinMean(D, la);
+            n = size(D, 1);
+        end
+
+        function loadData(app)
+            LoadDataButtonValueChanged(app, []);
+        end
+
+        function exportPlot(app, file, widthInches, heightInches)
+            % Saves the main plot to FILE (.png, .jpg or .pdf) without the
+            % file and size dialogs. Size in inches (default 6 x 4).
+            if nargin < 3, widthInches = 6; end
+            if nargin < 4, heightInches = 4; end
+            app.ExportRequest = {char(file), widthInches, heightInches};
+            app.ExportPlotButton.Value = true;
+            ExportPlotButtonValueChanged(app, []);   % errors are caught and explained there
+            app.ExportRequest = {};
+        end
+
+        function setOptions(app, varargin)
+            % Name-value pairs: 'Values' ('Absolute' | 'Anomaly (long-term
+            % mean)' | 'Anomaly (seasonal)'), 'Baseline' ('2004-2009'),
+            % 'Mean' (true/false), 'GWSASource' ('JPL' | 'CSR' | 'GSFC' |
+            % 'Mean of GRACE'), 'Uncertainty' (true/false). Redraws once.
+            app.ensureOptionsPanel();
+            map = struct('Values', 'Mode', 'Baseline', 'Base', 'Mean', 'Mean', ...
+                'GWSASource', 'GWSrc', 'Uncertainty', 'Unc');
+            for k = 1:2:numel(varargin)
+                app.OptsUI.(map.(varargin{k})).Value = varargin{k+1};
+            end
+            app.onOptionChanged();
+        end
+
+        function runUncertaintyMethod(app)
+            app.runUncertainty();
+        end
+
+        function refresh(app)
+            app.onOptionChanged();
+        end
+
+        function s = status(app)
+            % Snapshot of the state, for tests.
+            s = struct('region', app.SelectedRegionName, 'dataStart', tws.mnToDate(app.DataStartMN), ...
+                'dataEnd', tws.mnToDate(app.DataEndMN), 'nMonths', app.NMonths, ...
+                'sliderLimits', app.TimeSpan19012025Slider.Limits, 'sliderValue', app.TimeSpan19012025Slider.Value, ...
+                'selected', {app.SelNames}, 'loadReport', app.LoadReport, 'warnings', {app.LoadWarnings}, ...
+                'uncertainty', app.UncertaintyResult, 'gwsa', app.LastGWSA, ...
+                'statusText', '', 'extra', app.Extra, 'nWells', size(app.CGWBAnomalies, 1));
+            if isfield(app.OptsUI, 'Status') && isvalid(app.OptsUI.Status)
+                s.statusText = app.OptsUI.Status.Text;
+            end
+        end
+    end
+
+    % Callbacks that handle component events
+    methods (Access = private)
+
+        % Code that executes after component creation
+        function startupFcn(app)
+            try
+                app.ensureOptionsPanel();
+                app.updateAllPlots();
+            catch ME
+                app.handleError(ME, 'Starting TWS100');
+            end
+            app.updateControlStates();
+            app.showNextStep();
+        end
 
         % Value changed function: LoadDataButton
         function LoadDataButtonValueChanged(app, event)
-            % value = app.LoadDataButton.Value;
-            % Get screen size [x y width height]
-            % screenSize = get(0,'ScreenSize');
-            %
-            % % Design size (from your UIFigure in Design View)
-            % designWidth = 1212;
-            % designHeight = 764;
-            %
-            % % Compute scale factor relative to screen size
-            % scale = min(screenSize(3)/designWidth, screenSize(4)/designHeight);
-            %
-            % % Apply new scaled size (use 85% of available screen for safety)
-            % newWidth = round(designWidth * scale* 0.85);%* 0.85
-            % newHeight = round(designHeight * scale* 0.85);
-            %
-            % % Update UIFigure size
-            % app.UIFigure.Position = [50 50 newWidth newHeight];
-            %
-            % % Center the app
-            % movegui(app.UIFigure, 'onscreen');
-
-
-            % Set auto-resize behavior
-            %app.UIFigure.AutoResizeChildren = 'on';
-
-            % % Set normalized units for axes to make them responsive
-            % app.UIAxes.Units = 'normalized';
-            % app.UIAxes.Position = [0.1 0.25 0.85 0.75]; % Adjust as needed
-            % This function loads all required datasets into the app properties
-            % Ensure to set the correct paths and variable names for each dataset
-            % Path settings (update these paths as needed)
-            try
-                pathsShp = app.getGlobalDataPaths();
-                shapefilePath = pathsShp.BasinShp;
-
-                % Load the basin shapefile only if no region shapefile is
-                % already held (pickRegionFromShapefile stores it).
-                if isempty(app.Basins)
-                    app.Basins = shaperead(char(shapefilePath));
-                end
-
-            catch ME
-                warning(ME.identifier, 'Shapefile is not available at %s. Message: %s', ...
-                    shapefilePath, ME.message);
+            app.runAction('Load data', {'region', 'long'}, @() app.doLoadData(event));
+            app.LoadDataButton.Value = false;
+            if app.hasData() && ~app.hasPlot()
+                app.showMessage('success', [app.OptsUI.Status.Text ' Step 3: tick datasets below the plot.']);
             end
-            % value = app.LoadDataButton.Value;
-            % Load Data Button callback
-
-
-            % Clear existing data first (except basin shapefile)
-            app.clearBasinData();
-
-            % Get the selected region (basin / country / custom shapefile feature)
-            selectedBasin = app.SelectedRegionName;
-            basinPolygon  = app.SelectedRegionPolygon;
-
-            if isempty(selectedBasin) || isempty(basinPolygon)
-                uialert(app.UIFigure, ...
-                    'Choose a region first with "Select region..." (river basin, sub-basin, country or your own shapefile).', ...
-                    'No Region Selected', 'Icon', 'warning');
-                return;
-            end
-
-            app.LoadWarnings = {};
-            app.LoadReport = [];
-            app.TairCache = [];
-            app.UncertaintyResult = [];
-            app.CGWBDepthMean = [];
-
-            % Create progress dialog
-            d = uiprogressdlg(app.UIFigure, 'Title', 'Loading data', ...
-                'Message', sprintf('Loading data for %s...', selectedBasin), 'Value', 0);
-
-            try
-                % ==================== ALL GRIDDED DATASETS ====================
-                % One loop over config/datasets.json (plus user additions):
-                % precipitation, GRACE, published reconstructions and This
-                % Study. Each file is read for the region's bounding box,
-                % clipped to the polygon and converted to mm. Missing files
-                % and regions outside a dataset's domain are reported in the
-                % load report; they do not stop the load.
-                paths = app.getGlobalDataPaths();
-                app.loadRegistryDatasets(basinPolygon, d);
-
-                % Time axes for the plotting helpers come from the loaded,
-                % clipped data, so they always match the data columns.
-                app.IMD_datetime = app.IMDTime;
-                app.JPL_datetime = app.JPLTWSTime;
-
-                % ==================== GLDAS STORAGE COMPONENTS (Eq. 3) ====================
-                d.Message = 'Loading GLDAS NOAH 2.1 storage components (SM, SWE, runoff)...';
-                d.Value = 0.92;
-                [app.GLDAS_SMData, app.GLDAS_SWEData, app.GLDAS_SWSData, app.GLDAS_SMLat, app.GLDAS_SMLon, app.GLDAS_SMTime] = ...
-                    app.loadGLDASStorageComponents(basinPolygon);
-                app.GLDAS_datetime = app.GLDAS_SMTime;
-
-                % ==================== CGWB DATA ====================
-                d.Message = 'Loading groundwater wells...';
-                d.Value = 0.97;
-                try
-                    app.loadCGWBWells(paths.CGWB, basinPolygon);
-                    nW = size(app.CGWBAnomalies, 1);
-                    wsrc = tws.wellSource();
-                    st = 'loaded';
-                    if nW == 0, st = 'no coverage'; end
-                    app.addReport(struct('name', wsrc.label, 'file', string(paths.CGWB), 'var', 'depth to water', ...
-                        'units', 'm bgl', 'ok', nW > 0, 'msg', sprintf('%s: %d wells in region', wsrc.label, nW), ...
-                        'tStart', app.CGWBTime(1), 'tEnd', app.CGWBTime(end), 'nPoints', nW, 'status', st, 'id', wsrc.id));
-                catch ME2
-                    app.LoadWarnings{end+1} = sprintf('CGWB wells: %s', ME2.message);
-                    app.addReport(struct('name', 'Groundwater wells', 'file', string(paths.CGWB), 'ok', false, ...
-                        'msg', sprintf('Groundwater wells: %s', ME2.message), 'status', 'missing file'));
-                    app.CGWBData = [];
-                    app.CGWBAnomalies = [];
-                    app.CGWBAvg = [];
-                    app.CGWBLat = [];
-                    app.CGWBLon = [];
-                    app.CGWBTime = [];
-                end
-
-                % ==================== CLEANUP AND FINALIZATION ====================
-                close(d); % Close progress dialog
-                % Force garbage collection
-                pause(0.1);
-                % Store selected basin name for reference
-                app.CurrentBasin = selectedBasin;
-
-                % Enable analysis buttons if needed
-                if ~isempty(app.IMDData)
-                    % Enable other buttons in your GUI
-                    % app.AnalysisButton.Enable = 'on';
-                    % app.PlotButton.Enable = 'on';
-                end
-
-                app.updateSliderRange();
-                app.setRegionLabel();
-                app.showLoadSummary(selectedBasin);
-
-            catch ME
-                % Close progress dialog if it exists
-                if exist('d', 'var') && isvalid(d)
-                    close(d);
-                end
-
-                fprintf(2, '[TWS100] Load failed: %s\n', getReport(ME, 'extended', 'hyperlinks', 'off'));
-                uialert(app.UIFigure, ...
-                    sprintf('Error loading data: %s\n\nLine: %d', ME.message, ME.stack(1).line), ...
-                    'Data Loading Failed', 'Icon', 'error');
-
-                % Clear any partially loaded data
-                app.clearBasinData();
-            end
-
-
         end
 
         % Value changed function: TimeSpan19012025Slider
         function TimeSpanTimeSpan19012025SliderValueChanging(app, event)
-            % Slider positions are month indices (1 = Jan 1901); the limits
-            % are set from the loaded data in updateSliderRange. This
-            % callback runs when the thumb is released.
-            app.updateSliderLabels(event.Value);
-            updateAllPlots(app);
+            % Runs when the thumb is released (slider positions are month
+            % indices, 1 = Jan 1901; limits come from the loaded data).
+            app.runAction('Change the time span', {}, @() app.updateSliderLabels(event.Value));
+            app.runAction('Change the time span', {}, @() app.redraw());
         end
 
         % Value changed function: PlotTypeDropDown
         function PlotTypeDropDownValueChanged(app, event)
-            updateAllPlots(app);
+            app.runAction('Change the plot type', {}, @() app.redraw());
         end
 
         % Value changed function: TimescaleDropDown
         function TimescaleDropDownValueChanged(app, event)
-            updateAllPlots(app);
+            app.runAction('Change the time scale', {}, @() app.redraw());
         end
 
         % Callback function: RTWSA
         function RTWSACheckedNodesChanged(app, event)
-            if app.handleProvideData(app.RTWSA)
-                return;
-            end
-            updateAllPlots(app);
+            app.runAction('Plot datasets', {}, @() app.onSeriesTreeChanged(app.RTWSA));
         end
 
         % Callback function: TWSA
         function TWSACheckedNodesChanged(app, event)
-            if app.handleProvideData(app.TWSA)
-                return;
-            end
-            updateAllPlots(app);
+            app.runAction('Plot datasets', {}, @() app.onSeriesTreeChanged(app.TWSA));
         end
 
         % Callback function: This_Study
         function This_StudyCheckedNodesChanged(app, event)
-            if app.handleProvideData(app.This_Study)
-                return;
-            end
-            updateAllPlots(app);
-            if any(app.This_Study.CheckedNodes == app.ReconstructionNode)
-                disp('Reconstruction tab is selected.');
-
-
-                choice = questdlg('Select reconstruction type:', ...
-                    'Reconstruction Type', ...
-                    'Basin Average', 'All Points', 'Basin Average'); % Ask user for reconstruction method
-                choice2 = app.showListPickerDialog({'RF', 'ANN', 'LSTM', 'BiLSTM'}, ...
-                    'Reconstruction Method', 'Select reconstruction method:');
-                if isempty(choice2)
-                    return;
-                end
-
-                switch choice
-                    case 'Basin Average'
-                        app.reconstructTWSWithMethod('basin_average', choice2);
-                    case 'All Points'
-                        app.reconstructTWSWithMethod('all_points', choice2);
-                end
-            end
+            app.runAction('This Study', {}, @() app.doThisStudy(event));
         end
 
         % Callback function: Precipitation
         function PrecipitationCheckedNodesChanged(app, event)
-            if app.handleProvideData(app.Precipitation)
-                return;
-            end
-            updateAllPlots(app);
+            app.runAction('Plot datasets', {}, @() app.onSeriesTreeChanged(app.Precipitation));
         end
 
         % Value changed function: ExportPlotButton
         function ExportPlotButtonValueChanged(app, event)
-            % Get the button value (useful if it's a toggle button)
-            value = app.ExportPlotButton.Value;
-
-            % Only export if button is "pressed" (true)
-            if value
-                % Ask user where to save the plot
-                [file, path] = uiputfile({'*.png'; '*.jpg'; '*.pdf'}, 'Save Plot As');
-
-                % Check if user canceled
-                if isequal(file,0) || isequal(path,0)
-                    % Reset button value if canceled
-                    app.ExportPlotButton.Value = false;
-                    return;
-                end
-
-                % Full path to save
-                filename = fullfile(path, file);
-
-                % ========= Ask user for figure size =========
-                prompt = {'Enter figure width (inches):','Enter figure height (inches):'};
-                dlgtitle = 'Figure Size';
-                dims = [1 35];
-                definput = {'6','4'};  % default size
-                answer = inputdlg(prompt, dlgtitle, dims, definput);
-
-                % If user cancels input dialog
-                if isempty(answer)
-                    app.ExportPlotButton.Value = false;
-                    return;
-                end
-
-                % Convert input to numeric
-                widthInches  = str2double(answer{1});
-                heightInches = str2double(answer{2});
-
-                if isnan(widthInches) || isnan(heightInches) || widthInches<=0 || heightInches<=0
-                    uialert(app.UIFigure, "Invalid figure size entered.", 'Input Error', 'Icon', 'error');
-                    app.ExportPlotButton.Value = false;
-                    return;
-                end
-
-                % ========= Figure export with DPI fallback =========
-                % Get the figure containing the UIAxes
-                fig = ancestor(app.UIAxes, 'figure');
-
-                % Store original figure settings
-                originalUnits = fig.PaperUnits;
-                originalPos = fig.PaperPosition;
-
-                % Set units to inches and adjust figure size
-                fig.PaperUnits = 'inches';
-                fig.PaperPosition = [0 0 widthInches heightInches];
-
-                % DPI fallback list
-                dpiList = [2500, 1500, 800, 600];
-                success = false;
-                lastError = '';
-
-                for dpi = dpiList
-                    try
-                        exportgraphics(app.UIAxes, filename, 'Resolution', dpi);
-                        success = true;
-                        break; % stop trying if successful
-                    catch ME
-                        lastError = ME.message;
-                        % Try the next DPI
-                    end
-                end
-
-                if success
-                    uialert(app.UIFigure, ...
-                        sprintf("Plot saved successfully!\nSize: %.1f x %.1f in @ %d DPI", ...
-                        widthInches, heightInches, dpi), ...
-                        'Success', 'Icon', 'success');
-                else
-                    uialert(app.UIFigure, ...
-                        sprintf("Failed to export plot at all tested resolutions.\nLast error:\n%s", lastError), ...
-                        "Export Error");
-                end
-
-                % Restore original figure settings
-                fig.PaperUnits = originalUnits;
-                fig.PaperPosition = originalPos;
-
-                % Reset the button value after saving
-                app.ExportPlotButton.Value = false;
+            if app.ExportPlotButton.Value
+                app.runAction('Export plot', {'plot'}, @() app.doExportPlot(event));
             end
-
-
+            app.ExportPlotButton.Value = false;
         end
 
         % Callback function: Trend
         function TrendCheckedNodesChanged(app, event)
-
-            % Get selected trend methods
-            trendNodes = app.Trend.CheckedNodes;
-
-            % Handle case when no nodes are selected
-            if isempty(trendNodes)
-                checkedMethods = {};
-            else
-                checkedMethods = lower(strtrim(string({trendNodes.Text})));
+            need = {};
+            if ~isempty(app.Trend.CheckedNodes)
+                need = {'plot'};
             end
-
-            % All possible trend methods (excluding the parent 'trends' node if present)
-            allMethods = {'linear', 'polynomial', 'loess', 'sens slope'};
-
-            % Remove trends for unchecked methods
-            for m = 1:numel(allMethods)
-                method = allMethods{m};
-                tagName = ['trend-' strrep(method, ' ', '-')];
-                if ~ismember(method, checkedMethods)
-                    % Safely delete trend lines and text
-                    lineObjs = findobj(app.UIAxes, 'Type', 'line', 'Tag', tagName);
-                    if ~isempty(lineObjs)
-                        delete(lineObjs);
-                    end
-                    textObjs = findobj(app.UIAxes, 'Type', 'text', 'Tag', tagName);
-                    if ~isempty(textObjs)
-                        delete(textObjs);
-                    end
-                end
+            if ~app.runAction('Trend lines', need, @() app.doTrend(event)) && ~app.hasPlot()
+                app.uncheckAll(app.Trend);
             end
-
-            % Stop if nothing is checked
-            if isempty(checkedMethods) || (numel(checkedMethods) == 1 && strcmp(checkedMethods{1}, 'trends'))
-                % Refresh legend and return
-                legend(app.UIAxes, 'off');
-                legend(app.UIAxes, 'on');
-                return;
-            end
-
-            % Filter out the parent 'trends' node if present
-            validMethods = setdiff(checkedMethods, 'trends');
-            if isempty(validMethods)
-                legend(app.UIAxes, 'off');
-                legend(app.UIAxes, 'on');
-                return;
-            end
-
-            % Find base lines (skip existing trends)
-            lineObjects = findobj(app.UIAxes, 'Type', 'line', '-not', 'LineStyle', '--');
-            if isempty(lineObjects)
-                msgbox('No time series lines found on the plot. Please plot some data first.', 'Info');
-                return;
-            end
-
-            % Define consistent style mapping
-            trendStyles = containers.Map( ...
-                {'linear', 'polynomial', 'loess', 'sens slope'}, ...
-                {{'--', 2.5}, {':', 2.5}, {'-.', 2.5}, {'--', 2.5}} ...
-                );
-
-            hold(app.UIAxes, 'on');
-            trendResults = {};
-
-            % === Loop through each checked method ===
-            for t = 1:numel(validMethods)
-                trendMethod = validMethods{t};
-                tagName = ['trend-' strrep(trendMethod, ' ', '-')];
-
-                % Remove any existing plot of this method (avoid duplicates)
-                delete(findobj(app.UIAxes, 'Type', 'line', 'Tag', tagName));
-                delete(findobj(app.UIAxes, 'Type', 'text', 'Tag', tagName));
-
-                % === Loop through each base data line ===
-                for i = 1:numel(lineObjects)
-                    lineObj = lineObjects(i);
-
-                    % Skip if this is already a trend line
-                    if ~isempty(lineObj.Tag) && contains(lineObj.Tag, 'trends')
-                        continue;
-                    end
-
-                    % Extract data
-                    xData = lineObj.XData;
-                    yData = lineObj.YData;
-                    lineColor = lineObj.Color;
-                    lineName = lineObj.DisplayName;
-
-                    % Clean data
-                    validMask = ~isnan(xData) & ~isnan(yData);
-                    if sum(validMask) < 3
-                        continue;
-                    end
-                    x_clean = xData(validMask);
-                    y_clean = yData(validMask);
-
-                    % Sort data
-                    [x_clean, sortIdx] = sort(x_clean);
-                    y_clean = y_clean(sortIdx);
-
-                    % === Calculate trend ===
-                    try
-                        [trendLine, slope, ~, r2, pval] = app.calculateTrend(x_clean, y_clean, trendMethod);
-                        % x is a month index (Monthly), a year index (Annual)
-                        % or a decade index (Decadal); report mm/yr.
-                        switch app.TimescaleDropDown.Value
-                            case 'Monthly'
-                                slope = slope * 12;
-                            case 'Decadal'
-                                slope = slope / 10;
-                        end
-                    catch ME
-                        warning(ME.identifier,'Trend calculation failed for %s (%s): %s', lineName, trendMethod, ME.message);
-                        continue;
-                    end
-
-                    if isempty(trendLine) || numel(trendLine) ~= numel(x_clean)
-                        continue;
-                    end
-
-                    % Determine which Y-axis to use (default = left)
-                    axSide = getappdata(lineObj, 'YAxisLocation');
-                    if isempty(axSide)
-                        axSide = 'left';
-                    end
-                    yyaxis(app.UIAxes, axSide);
-
-                    % Respect inverted axes
-                    set(app.UIAxes, 'YDir', get(app.UIAxes, 'YDir'));
-
-                    % Style for this method
-                    if isKey(trendStyles, trendMethod)
-                        style = trendStyles(trendMethod);
-                        lineStyle = style{1};
-                        lineWidth = style{2};
-                    else
-                        lineStyle = '--';
-                        lineWidth = 2;
-                    end
-
-                    % === Plot trend line ===
-                    plot(app.UIAxes, x_clean, trendLine, lineStyle, ...
-                        'Color', lineColor, ...
-                        'LineWidth', lineWidth, ...
-                        'DisplayName', sprintf('%s - %s Trend', lineName, trendMethod), ...
-                        'Tag', tagName);
-
-                    % === Add annotation text ===
-                    yRange = range(app.UIAxes.YLim);
-                    xRange = range(app.UIAxes.XLim);
-                    textX = min(x_clean) + 0.02 * xRange;
-                    textY = max(app.UIAxes.YLim) - (i-1) * 0.05 * yRange;
-
-                    if strcmp(trendMethod, 'sens slope')
-                        txt = sprintf('%s (%s): %.3f mm/yr (p=%.3f)', lineName, trendMethod, slope, pval);
-                    else
-                        txt = sprintf('%s (%s): %.3f mm/yr (R²=%.3f, p=%.3f)', lineName, trendMethod, slope, r2, pval);
-                    end
-
-                    text(app.UIAxes, textX, textY, txt, ...
-                        'Color', lineColor, 'FontSize', 10, 'FontWeight', 'bold', ...
-                        'BackgroundColor', 'white', 'EdgeColor', lineColor, ...
-                        'Margin', 2, 'VerticalAlignment', 'bottom', ...
-                        'Tag', tagName);
-
-                    % Store results
-                    trendResults{end+1} = struct('Name', lineName, ...
-                        'Method', trendMethod, ...
-                        'Axis', axSide, ...
-                        'Slope', slope, ...
-                        'R2', r2, ...
-                        'PValue', pval);
-                end
-            end
-
-            legend(app.UIAxes, 'show');
-            hold(app.UIAxes, 'off');
-
-            % === Print results ===
-            if ~isempty(trendResults)
-                fprintf('\n=== Trend Analysis Results ===\n');
-                for i = 1:numel(trendResults)
-                    r = trendResults{i};
-                    fprintf('%s (%s, %s-axis): slope = %.4f mm/yr, R² = %.4f, p = %.4f\n', ...
-                        r.Name, r.Method, r.Axis, r.Slope, r.R2, r.PValue);
-                end
-                fprintf('============================================\n\n');
-            end
-
-
-
         end
 
         % Callback function: evalution_metrices
         function evalution_metricesCheckedNodesChanged(app, event)
-            % Only run evaluation metrics if sensitivity analysis is NOT checked
-            if ~any(app.evalution_metrices.CheckedNodes == app.SensitivityAnalysisNode)
-                % --- Get selected evaluation metrics ---
-                checkedNodes = app.evalution_metrices.CheckedNodes;
-
-                % Remove previous evaluation metric annotations
-                allText = findobj(app.UIAxes, 'Type', 'text');
-                for i = 1:length(allText)
-                    if contains(allText(i).String, 'CC:') || contains(allText(i).String, 'NSE:') || ...
-                            contains(allText(i).String, 'RMSE:') || contains(allText(i).String, 'Evaluation:')
-                        delete(allText(i));
-                    end
-                end
-
-                % If no metrics are checked, exit silently
-                if isempty(checkedNodes)
-                    return;
-                end
-
-                % --- Get all line objects from the axes ---
-                lineObjects = findobj(app.UIAxes, 'Type', 'line', '-and', 'LineStyle', '-');
-                if isempty(lineObjects)
-                    msgbox('No time series lines found on the plot. Please plot some data first.', 'Info');
-                    return;
-                end
-
-                % Check if we have at least 2 datasets
-                if length(lineObjects) < 2
-                    msgbox('Evaluation metrics require at least 2 datasets for comparison. Please plot more datasets.', 'Info');
-                    return;
-                end
-
-                % --- Let user choose reference dataset if more than 2 ---
-                if length(lineObjects) > 2
-                    datasetNames = {};
-                    for i = 1:length(lineObjects)
-                        name = lineObjects(i).DisplayName;
-                        if isempty(name)
-                            name = sprintf('Dataset %d', i);
-                        end
-                        datasetNames{end+1} = name;
-                    end
-
-                    [selection, ok] = listdlg('ListString', datasetNames, ...
-                        'Name', 'Select Reference Dataset', ...
-                        'PromptString', 'Choose the reference dataset (observed data):', ...
-                        'SelectionMode', 'single', ...
-                        'ListSize', [300 150]);
-
-                    if ~ok
-                        return;
-                    end
-
-                    referenceIdx = selection;
-                    comparisonIndices = setdiff(1:length(lineObjects), referenceIdx);
-                else
-                    % With exactly 2 datasets, use first as reference
-                    referenceIdx = 1;
-                    comparisonIndices = 2;
-                end
-
-                hold(app.UIAxes, 'on');
-
-                % --- Get the selected metrics ---
-                selectedMetrics = {};
-                for i = 1:length(checkedNodes)
-                    if isempty(checkedNodes(i).Children)
-                        metricName = lower(strtrim(checkedNodes(i).Text));
-                        selectedMetrics{end+1} = metricName;
-                    end
-                end
-
-                % --- Calculate metrics ---
-                referenceLine = lineObjects(referenceIdx);
-                referenceName = referenceLine.DisplayName;
-                if isempty(referenceName)
-                    referenceName = sprintf('Dataset %d', referenceIdx);
-                end
-
-                results = {};
-
-                for i = 1:length(comparisonIndices)
-                    compIdx = comparisonIndices(i);
-                    compLine = lineObjects(compIdx);
-                    compName = compLine.DisplayName;
-                    if isempty(compName)
-                        compName = sprintf('Dataset %d', compIdx);
-                    end
-
-                    % Get data
-                    y_obs = referenceLine.YData;
-                    y_sim = compLine.YData;
-
-                    % Align data
-                    [y_obs_aligned, y_sim_aligned] = alignData(app, referenceLine.XData, y_obs, compLine.XData, y_sim);
-
-                    if length(y_obs_aligned) < 2
-                        continue;
-                    end
-
-                    % Calculate metrics
-                    metrics = struct();
-                    for k = 1:length(selectedMetrics)
-                        switch selectedMetrics{k}
-                            case 'cc'
-                                metrics.CC = calculateCorrelationCoefficient(app, y_obs_aligned, y_sim_aligned);
-                            case 'nse'
-                                metrics.NSE = calculateNSE(app, y_obs_aligned, y_sim_aligned);
-                            case 'rmse'
-                                metrics.RMSE = calculateRMSE(app, y_obs_aligned, y_sim_aligned);
-                        end
-                    end
-
-                    results{end+1} = struct(...
-                        'Reference', referenceName, ...
-                        'Comparison', compName, ...
-                        'Color', compLine.Color, ...
-                        'Metrics', metrics, ...
-                        'N', length(y_obs_aligned));
-                end
-
-                % --- Display results ---
-                if ~isempty(results)
-                    yRange = range(app.UIAxes.YLim);
-                    xRange = range(app.UIAxes.XLim);
-                    textX = min(app.UIAxes.XLim) + 0.02 * xRange;
-                    textY = max(app.UIAxes.YLim) - 0.05 * yRange;
-
-                    % Title with reference dataset
-                    text(app.UIAxes, textX, textY, sprintf('Evaluation Metrics (Reference: %s):', referenceName), ...
-                        'Color', 'k', 'FontSize', 12, 'FontWeight', 'bold', ...
-                        'BackgroundColor', 'white', 'EdgeColor', 'k', ...
-                        'Margin', 2, 'VerticalAlignment', 'bottom');
-
-                    % Display each comparison result
-                    for i = 1:length(results)
-                        result = results{i};
-                        textY = textY - 0.08 * yRange;
-
-                        metricStr = sprintf('%s: ', result.Comparison);
-                        metricParts = {};
-
-                        if isfield(result.Metrics, 'CC')
-                            metricParts{end+1} = sprintf('CC=%.3f', result.Metrics.CC);
-                        end
-                        if isfield(result.Metrics, 'NSE')
-                            metricParts{end+1} = sprintf('NSE=%.3f', result.Metrics.NSE);
-                        end
-                        if isfield(result.Metrics, 'RMSE')
-                            metricParts{end+1} = sprintf('RMSE=%.3f', result.Metrics.RMSE);
-                        end
-
-                        metricStr = [metricStr strjoin(metricParts, ', ')];
-                        metricStr = [metricStr sprintf(' (n=%d)', result.N)];
-
-                        text(app.UIAxes, textX, textY, metricStr, ...
-                            'Color', result.Color, 'FontSize', 10, 'FontWeight', 'bold', ...
-                            'BackgroundColor', 'white', 'EdgeColor', result.Color, ...
-                            'Margin', 2, 'VerticalAlignment', 'bottom');
-                    end
-                end
-                hold(app.UIAxes, 'off');
+            need = {};
+            if ~isempty(app.evalution_metrices.CheckedNodes)
+                need = {'plot'};
             end
-            if any(app.evalution_metrices.CheckedNodes == app.SensitivityAnalysisNode)
-                try
-                    selectedBasin = app.SelectedRegionName;
-                    if strcmpi(selectedBasin, 'Select Basin') || isempty(selectedBasin)
-                        uialert(app.UIFigure, 'Please select a basin from the dropdown first.', 'No Basin Selected', 'Icon', 'warning');
-                        return;
-                    end
-                    disp('Sensitivity Analysis tab is selected.');
-
-                    % Ask user for reconstruction type
-                    choice = questdlg('Select reconstruction type:', ...
-                        'Sensitivity Analysis Type', ...
-                        'Basin Average', 'All Points', 'Basin Average');
-
-                    % Handle reconstruction type response
-                    if isempty(choice)
-                        return;
-                    end
-
-                    % Ask user for method type
-                    methodChoice = app.showListPickerDialog( ...
-                        {'Random Forest', 'Neural Network', 'LSTM', 'BiLSTM'}, ...
-                        'Reconstruction Method', 'Select reconstruction method:');
-
-                    % Handle method type response
-                    if isempty(methodChoice)
-                        return;
-                    end
-
-                    % Map method choice to method type string
-                    switch methodChoice
-                        case 'Random Forest'
-                            methodType = 'RF';
-                        case 'Neural Network'
-                            methodType = 'ANN';
-                        case 'LSTM'
-                            methodType = 'LSTM';
-                        case 'BiLSTM'
-                            methodType = 'BiLSTM';
-                        otherwise
-                            methodType = 'RF';
-                    end
-
-                    % Call the function with both parameters
-                    switch choice
-                        case 'Basin Average'
-                            readAndPlotSensitivityAnalysis(app, 'basin_average', methodType);
-
-                        case 'All Points'
-                            readAndPlotSensitivityAnalysis(app, 'all_points', methodType);
-
-                        otherwise
-                            return;
-                    end
-
-                catch ME
-                    % Provide more detailed error message
-                    if contains(ME.message, 'file not found')
-                        errMsg = sprintf(['Sensitivity analysis file not found.\n\n' ...
-                            'Please ensure you have run the reconstruction with %s method ' ...
-                            'for %s analysis type.\n\n' ...
-                            'Error: %s'], methodChoice, choice, ME.message);
-                    else
-                        errMsg = sprintf('Error in sensitivity analysis: %s', ME.message);
-                    end
-
-                    uialert(app.UIFigure, errMsg, "Plotting Error", "Icon", "error");
-                    fprintf('Error details: %s\n', ME.message);
-                end
+            if ~app.runAction('Evaluation metrics', need, @() app.doEvaluation(event)) && ~app.hasPlot()
+                app.uncheckAll(app.evalution_metrices);
             end
         end
 
         % Callback function: validation1
         function validation1CheckedNodesChanged(app, event)
-            if app.handleProvideData(app.validation1)
-                return;
+            need = {};
+            if ~isempty(app.validation1.CheckedNodes)
+                need = {'data'};
             end
-            updateAllPlots(app);
-            % if ~ismember(app.SensitivityAnalysisNode, app.validation1.CheckedNodes)
-            % --- Step 1: Get checked nodes ---
-            checkedNodes = app.validation1.CheckedNodes;
-            if isempty(checkedNodes)
-                checkedTexts = {};
-            elseif isa(checkedNodes, 'matlab.ui.container.TreeNode')
-                checkedTexts = {checkedNodes.Text};
-            elseif iscell(checkedNodes)
-                checkedTexts = cellfun(@(n) n.Text, checkedNodes, 'UniformOutput', false);
-            else
-                checkedTexts = {};
+            if ~app.runAction('Validation', need, @() app.doValidation(event)) && ~app.hasData()
+                app.uncheckAll(app.validation1);
             end
-
-            % --- Step 2: Handle dynamic axes based on checked state ---
-            if isempty(checkedTexts)  % Nothing selected - remove dynamic axes
-                validation1Clicked(app);
-            else  % Something selected - create/show dynamic axes
-                createDynamicAxes(app);
-                plotOnDynamicAxes(app, checkedTexts);
-            end
-
-            drawnow;
         end
 
         % Button pushed function: SelectPolygonBasinCountryetcButton
         function SelectPolygonBasinCountryetcButtonPushed(app, event)
             % Region from any boundary layer listed in config/datasets.json
             % (river basins, sub-basins, countries) or the user's shapefile.
-            app.selectRegionDialog();
+            if app.runAction('Select region', {}, @() app.selectRegionDialog())
+                if ~app.discardStaleData()
+                    app.showNextStep();
+                end
+                app.updateControlStates();
+            end
+        end
+
+        % Button pushed function: DataFolderButton
+        function DataFolderButtonPushed(app, event)
+            app.runAction('Data folder', {}, @() app.chooseDataFolder());
+        end
+
+        % Button pushed function: CheckDataButton
+        function CheckDataButtonPushed(app, event)
+            app.runAction('Check data', {}, @() app.showDataCheck());
+        end
+
+        % Value changed function: WellsDropDown
+        function WellsDropDownValueChanged(app, event)
+            app.runAction('Groundwater wells', {}, @() app.onWellSourceChanged(app.WellsDropDown.Value));
+        end
+
+        % Button pushed function: LoadReportButton
+        function LoadReportButtonPushed(app, event)
+            app.runAction('Load report', {}, @() app.showLoadReport());
+        end
+
+        % Button pushed function: InspectNetCDFButton
+        function InspectNetCDFButtonPushed(app, event)
+            app.runAction('Inspect NetCDF', {}, @() app.inspectFileDialog(''));
+        end
+
+        % Value changed function: BaselineEditField, GWSAfromDropDown, 
+        % ...and 3 other components
+        function DisplayOptionChanged(app, event)
+            % Values, Baseline, Mean and range, GWSA from, uncertainty band
+            b = strtrim(app.BaselineEditField.Value);
+            bad = ~isempty(b) && isempty(regexp(b, '^\s*\d{4}\D+\d{4}\s*$', 'once'));
+            if bad
+                app.BaselineEditField.Value = '';
+            end
+            app.runAction('Display options', {}, @() app.onOptionChanged());
+            if bad
+                % shown after the redraw so that the plot status does not hide it
+                app.showMessage('warn', sprintf(['Baseline "%s" was not understood. Enter two years such as ' ...
+                    '2004-2009, or leave it empty to use the full record.'], b), 'Baseline');
+            end
+        end
+
+        % Button pushed function: RunGRACERECButton
+        function RunGRACERECButtonPushed(app, event)
+            app.runAction('GRACE-REC method', {'data', 'long'}, @() app.runUncertainty());
+        end
+
+        % Size changed function: PlotPanel
+        function PlotPanelSizeChanged(app, event)
+            try
+                app.layoutPlotPanel();
+            catch ME
+                app.logError(ME, 'Resize plot panel');
+            end
+        end
+
+        % Value changing function: TimeSpan19012025Slider
+        function TimeSpanSliderValueChanging(app, event)
+            % Labels follow the thumbs while dragging; the plot is redrawn
+            % once, when the thumb is released.
+            try
+                app.updateSliderLabels(event.Value);
+            catch ME
+                app.logError(ME, 'Time span labels');
+            end
+        end
+
+        % Menu selected function: PlotNetCDFVariableMenu
+        function PlotNetCDFVariableMenuSelected(app, event)
+            app.runAction('Plot a NetCDF variable', {'region'}, @() app.LoadCustomPlotDataButtonPushed(event));
         end
     end
 
@@ -10196,202 +10728,60 @@ classdef TWS100 < matlab.apps.AppBase
 
             % Create UIFigure and hide until all components are created
             app.UIFigure = uifigure('Visible', 'off');
+            app.UIFigure.AutoResizeChildren = 'off';
             app.UIFigure.Color = [1 1 1];
-            app.UIFigure.Position = [100 100 1303 1031];
-            app.UIFigure.Name = 'MATLAB App';
+            app.UIFigure.Position = [100 100 1440 860];
+            app.UIFigure.Name = 'TWS100';
 
-            % Create UIAxes
-            app.UIAxes = uiaxes(app.UIFigure);
-            title(app.UIAxes, 'Welcome to the Global TWSA analysing GUI: TWS100')
-            zlabel(app.UIAxes, 'Z')
-            app.UIAxes.PlotBoxAspectRatio = [2 1 1];
-            app.UIAxes.FontName = 'Times New Romant';
-            app.UIAxes.FontWeight = 'bold';
-            app.UIAxes.GridLineStyle = ':';
-            app.UIAxes.XTick = [0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1];
-            app.UIAxes.GridColor = [0 0.4471 0.7412];
-            app.UIAxes.XGrid = 'on';
-            app.UIAxes.YGrid = 'on';
-            app.UIAxes.FontSize = 14;
-            app.UIAxes.Position = [38 281 1231 734];
+            % Create RootGrid
+            app.RootGrid = uigridlayout(app.UIFigure);
+            app.RootGrid.ColumnWidth = {272, '1x'};
+            app.RootGrid.RowHeight = {58, '1x'};
+            app.RootGrid.ColumnSpacing = 0;
+            app.RootGrid.RowSpacing = 0;
+            app.RootGrid.Padding = [0 0 0 0];
+            app.RootGrid.BackgroundColor = [1 1 1];
 
-            % Create TWSA
-            app.TWSA = uitree(app.UIFigure, 'checkbox');
-            app.TWSA.FontName = 'Times New Roman';
-            app.TWSA.FontWeight = 'bold';
-            app.TWSA.BackgroundColor = [0.9804 0.8627 0.4157];
-            app.TWSA.Position = [501 60 150 169];
+            % Create MainGrid
+            app.MainGrid = uigridlayout(app.RootGrid);
+            app.MainGrid.ColumnWidth = {'1x'};
+            app.MainGrid.RowHeight = {'1x', 56, 20, 176, 22};
+            app.MainGrid.RowSpacing = 6;
+            app.MainGrid.Padding = [14 6 14 6];
+            app.MainGrid.Layout.Row = 2;
+            app.MainGrid.Layout.Column = 2;
+            app.MainGrid.BackgroundColor = [1 1 1];
 
-            % Create GRACETWSANode
-            app.GRACETWSANode = uitreenode(app.TWSA);
-            app.GRACETWSANode.Text = 'GRACE TWSA';
+            % Create StatusLabel
+            app.StatusLabel = uilabel(app.MainGrid);
+            app.StatusLabel.FontName = 'Segoe UI';
+            app.StatusLabel.FontSize = 11;
+            app.StatusLabel.FontAngle = 'italic';
+            app.StatusLabel.FontColor = [0 0.4 0.69];
+            app.StatusLabel.Layout.Row = 5;
+            app.StatusLabel.Layout.Column = 1;
+            app.StatusLabel.Text = 'Step 1 of 3: press "Select region..." to choose a river basin, country or your own shapefile.';
 
-            % Create JPLNode
-            app.JPLNode = uitreenode(app.GRACETWSANode);
-            app.JPLNode.Text = 'JPL';
-
-            % Create CSRNode
-            app.CSRNode = uitreenode(app.GRACETWSANode);
-            app.CSRNode.Text = 'CSR';
-
-            % Create GSFCNode
-            app.GSFCNode = uitreenode(app.GRACETWSANode);
-            app.GSFCNode.Text = 'GSFC';
-
-            % Create Provide_dataNode_2
-            app.Provide_dataNode_2 = uitreenode(app.GRACETWSANode);
-            app.Provide_dataNode_2.Text = 'Provide_data';
-
-            % Assign Checked Nodes
-            app.TWSA.CheckedNodesChangedFcn = createCallbackFcn(app, @TWSACheckedNodesChanged, true);
-
-            % Create RTWSA
-            app.RTWSA = uitree(app.UIFigure, 'checkbox');
-            app.RTWSA.FontName = 'Times New Roman';
-            app.RTWSA.FontWeight = 'bold';
-            app.RTWSA.BackgroundColor = [0.5882 0.8078 0.9843];
-            app.RTWSA.Position = [341 60 150 169];
-
-            % Create Previous_TWSANode
-            app.Previous_TWSANode = uitreenode(app.RTWSA);
-            app.Previous_TWSANode.Text = 'Previous_TWSA';
-
-            % Create HG19Node
-            app.HG19Node = uitreenode(app.Previous_TWSANode);
-            app.HG19Node.Text = 'HG19';
-
-            % Create D23Node
-            app.D23Node = uitreenode(app.Previous_TWSANode);
-            app.D23Node.Text = 'D23';
-
-            % Create L21Node
-            app.L21Node = uitreenode(app.Previous_TWSANode);
-            app.L21Node.Text = 'L21';
-
-            % Create M25Node
-            app.M25Node = uitreenode(app.Previous_TWSANode);
-            app.M25Node.Text = 'M25';
-
-            % Create P25Node
-            app.P25Node = uitreenode(app.Previous_TWSANode);
-            app.P25Node.Text = 'P25';
-
-            % Create Provide_dataNode
-            app.Provide_dataNode = uitreenode(app.Previous_TWSANode);
-            app.Provide_dataNode.Text = 'Provide_data';
-
-            % Assign Checked Nodes
-            app.RTWSA.CheckedNodesChangedFcn = createCallbackFcn(app, @RTWSACheckedNodesChanged, true);
-
-            % Create This_Study
-            app.This_Study = uitree(app.UIFigure, 'checkbox');
-            app.This_Study.FontName = 'Times New Roman';
-            app.This_Study.FontWeight = 'bold';
-            app.This_Study.BackgroundColor = [0.4706 0.8118 0.7765];
-            app.This_Study.Position = [181 60 150 169];
-
-            % Create ThisStudyNode
-            app.ThisStudyNode = uitreenode(app.This_Study);
-            app.ThisStudyNode.Text = 'This Study';
-
-            % Create ANN_GNode
-            app.ANN_GNode = uitreenode(app.ThisStudyNode);
-            app.ANN_GNode.Text = 'ANN_G';
-
-            % Create RF_GNode
-            app.RF_GNode = uitreenode(app.ThisStudyNode);
-            app.RF_GNode.Text = 'RF_G';
-
-            % Create ANN_IMDNode
-            app.ANN_IMDNode = uitreenode(app.ThisStudyNode);
-            app.ANN_IMDNode.Text = 'ANN_IMD';
-
-            % Create RF_IMDNode
-            app.RF_IMDNode = uitreenode(app.ThisStudyNode);
-            app.RF_IMDNode.Text = 'RF_IMD';
-
-            % Create ReconstructionNode
-            app.ReconstructionNode = uitreenode(app.This_Study);
-            app.ReconstructionNode.Text = 'Reconstruction';
-
-            % Assign Checked Nodes
-            app.This_Study.CheckedNodesChangedFcn = createCallbackFcn(app, @This_StudyCheckedNodesChanged, true);
-
-            % Create Precipitation
-            app.Precipitation = uitree(app.UIFigure, 'checkbox');
-            app.Precipitation.FontName = 'Times New Roman';
-            app.Precipitation.FontWeight = 'bold';
-            app.Precipitation.BackgroundColor = [0.4667 0.698 0.7216];
-            app.Precipitation.Position = [661 60 150 169];
-
-            % Create PrecipitationNode
-            app.PrecipitationNode = uitreenode(app.Precipitation);
-            app.PrecipitationNode.Text = 'Precipitation';
-
-            % Create IMDNode
-            app.IMDNode = uitreenode(app.PrecipitationNode);
-            app.IMDNode.Text = 'IMD';
-
-            % Create ERA5Node
-            app.ERA5Node = uitreenode(app.PrecipitationNode);
-            app.ERA5Node.Text = 'ERA5';
-
-            % Create GPCPNode
-            app.GPCPNode = uitreenode(app.PrecipitationNode);
-            app.GPCPNode.Text = 'GPCP';
-
-            % Create Provide_dataNode_3
-            app.Provide_dataNode_3 = uitreenode(app.PrecipitationNode);
-            app.Provide_dataNode_3.Text = 'Provide_data';
-
-            % Assign Checked Nodes
-            app.Precipitation.CheckedNodesChangedFcn = createCallbackFcn(app, @PrecipitationCheckedNodesChanged, true);
-
-            % Create Trend
-            app.Trend = uitree(app.UIFigure, 'checkbox');
-            app.Trend.FontName = 'Times New Roman';
-            app.Trend.FontWeight = 'bold';
-            app.Trend.BackgroundColor = [0.9686 0.8118 0.4353];
-            app.Trend.Position = [981 60 150 169];
-
-            % Create TrendsNode
-            app.TrendsNode = uitreenode(app.Trend);
-            app.TrendsNode.Text = 'Trends';
-
-            % Create LinearNode
-            app.LinearNode = uitreenode(app.TrendsNode);
-            app.LinearNode.Text = 'Linear';
-
-            % Create PolynomialNode
-            app.PolynomialNode = uitreenode(app.TrendsNode);
-            app.PolynomialNode.Text = 'Polynomial';
-
-            % Create LoessNode
-            app.LoessNode = uitreenode(app.TrendsNode);
-            app.LoessNode.Text = 'Loess';
-
-            % Create SensslopeNode
-            app.SensslopeNode = uitreenode(app.TrendsNode);
-            app.SensslopeNode.Text = 'Sens slope';
-
-            % Assign Checked Nodes
-            app.Trend.CheckedNodesChangedFcn = createCallbackFcn(app, @TrendCheckedNodesChanged, true);
-
-            % Create ExportPlotButton
-            app.ExportPlotButton = uibutton(app.UIFigure, 'state');
-            app.ExportPlotButton.ValueChangedFcn = createCallbackFcn(app, @ExportPlotButtonValueChanged, true);
-            app.ExportPlotButton.Text = 'Export Plot';
-            app.ExportPlotButton.BackgroundColor = [0.9843 0.5373 0.4353];
-            app.ExportPlotButton.FontName = 'Times New Roman';
-            app.ExportPlotButton.FontWeight = 'bold';
-            app.ExportPlotButton.Position = [1162 24 100 23];
+            % Create TreesGrid
+            app.TreesGrid = uigridlayout(app.MainGrid);
+            app.TreesGrid.ColumnWidth = {'1x', '1x', '1x', '1x', '1x', '1x', '1x'};
+            app.TreesGrid.RowHeight = {16, '1x'};
+            app.TreesGrid.ColumnSpacing = 8;
+            app.TreesGrid.RowSpacing = 2;
+            app.TreesGrid.Padding = [0 0 0 0];
+            app.TreesGrid.Layout.Row = 4;
+            app.TreesGrid.Layout.Column = 1;
+            app.TreesGrid.BackgroundColor = [1 1 1];
 
             % Create evalution_metrices
-            app.evalution_metrices = uitree(app.UIFigure, 'checkbox');
-            app.evalution_metrices.FontName = 'Times New Roman';
+            app.evalution_metrices = uitree(app.TreesGrid, 'checkbox');
+            app.evalution_metrices.FontName = 'Segoe UI';
+            app.evalution_metrices.FontSize = 11;
             app.evalution_metrices.FontWeight = 'bold';
-            app.evalution_metrices.BackgroundColor = [0.5333 0.7961 0.7176];
-            app.evalution_metrices.Position = [1141 60 150 169];
+            app.evalution_metrices.BackgroundColor = [0.985 0.988 0.992];
+            app.evalution_metrices.Tooltip = 'CC, NSE and RMSE between plotted series (needs at least two series)';
+            app.evalution_metrices.Layout.Row = 2;
+            app.evalution_metrices.Layout.Column = 7;
 
             % Create EvaluationMetricsNode
             app.EvaluationMetricsNode = uitreenode(app.evalution_metrices);
@@ -10416,12 +10806,68 @@ classdef TWS100 < matlab.apps.AppBase
             % Assign Checked Nodes
             app.evalution_metrices.CheckedNodesChangedFcn = createCallbackFcn(app, @evalution_metricesCheckedNodesChanged, true);
 
+            % Create EvaluationCaption
+            app.EvaluationCaption = uilabel(app.TreesGrid);
+            app.EvaluationCaption.FontName = 'Segoe UI';
+            app.EvaluationCaption.FontSize = 10;
+            app.EvaluationCaption.FontWeight = 'bold';
+            app.EvaluationCaption.FontColor = [0.4 0.43 0.48];
+            app.EvaluationCaption.Layout.Row = 1;
+            app.EvaluationCaption.Layout.Column = 7;
+            app.EvaluationCaption.Text = 'Evaluation';
+
+            % Create Trend
+            app.Trend = uitree(app.TreesGrid, 'checkbox');
+            app.Trend.FontName = 'Segoe UI';
+            app.Trend.FontSize = 11;
+            app.Trend.FontWeight = 'bold';
+            app.Trend.BackgroundColor = [0.985 0.988 0.992];
+            app.Trend.Tooltip = 'Trend lines of the plotted series (tick a dataset first)';
+            app.Trend.Layout.Row = 2;
+            app.Trend.Layout.Column = 6;
+
+            % Create TrendsNode
+            app.TrendsNode = uitreenode(app.Trend);
+            app.TrendsNode.Text = 'Trends';
+
+            % Create LinearNode
+            app.LinearNode = uitreenode(app.TrendsNode);
+            app.LinearNode.Text = 'Linear';
+
+            % Create PolynomialNode
+            app.PolynomialNode = uitreenode(app.TrendsNode);
+            app.PolynomialNode.Text = 'Polynomial';
+
+            % Create LoessNode
+            app.LoessNode = uitreenode(app.TrendsNode);
+            app.LoessNode.Text = 'Loess';
+
+            % Create SensslopeNode
+            app.SensslopeNode = uitreenode(app.TrendsNode);
+            app.SensslopeNode.Text = 'Sens slope';
+
+            % Assign Checked Nodes
+            app.Trend.CheckedNodesChangedFcn = createCallbackFcn(app, @TrendCheckedNodesChanged, true);
+
+            % Create TrendCaption
+            app.TrendCaption = uilabel(app.TreesGrid);
+            app.TrendCaption.FontName = 'Segoe UI';
+            app.TrendCaption.FontSize = 10;
+            app.TrendCaption.FontWeight = 'bold';
+            app.TrendCaption.FontColor = [0.4 0.43 0.48];
+            app.TrendCaption.Layout.Row = 1;
+            app.TrendCaption.Layout.Column = 6;
+            app.TrendCaption.Text = 'Trend';
+
             % Create validation1
-            app.validation1 = uitree(app.UIFigure, 'checkbox');
-            app.validation1.FontName = 'Times New Roman';
+            app.validation1 = uitree(app.TreesGrid, 'checkbox');
+            app.validation1.FontName = 'Segoe UI';
+            app.validation1.FontSize = 11;
             app.validation1.FontWeight = 'bold';
-            app.validation1.BackgroundColor = [0.9922 0.702 0.6353];
-            app.validation1.Position = [821 60 150 169];
+            app.validation1.BackgroundColor = [0.985 0.988 0.992];
+            app.validation1.Tooltip = 'Groundwater from wells (CGWB) and from GRACE (needs loaded data)';
+            app.validation1.Layout.Row = 2;
+            app.validation1.Layout.Column = 5;
 
             % Create GroundwaterNode
             app.GroundwaterNode = uitreenode(app.validation1);
@@ -10458,82 +10904,660 @@ classdef TWS100 < matlab.apps.AppBase
             % Assign Checked Nodes
             app.validation1.CheckedNodesChangedFcn = createCallbackFcn(app, @validation1CheckedNodesChanged, true);
 
-            % Create TimeSpan19012025SliderLabel
-            app.TimeSpan19012025SliderLabel = uilabel(app.UIFigure);
-            app.TimeSpan19012025SliderLabel.HorizontalAlignment = 'center';
-            app.TimeSpan19012025SliderLabel.WordWrap = 'on';
-            app.TimeSpan19012025SliderLabel.FontName = 'Times New Roman';
-            app.TimeSpan19012025SliderLabel.FontWeight = 'bold';
-            app.TimeSpan19012025SliderLabel.FontAngle = 'italic';
-            app.TimeSpan19012025SliderLabel.FontColor = [0.0745 0.6235 1];
-            app.TimeSpan19012025SliderLabel.Position = [39 242 72 44];
-            app.TimeSpan19012025SliderLabel.Text = 'Time Span (1901-2025)';
+            % Create ValidationCaption
+            app.ValidationCaption = uilabel(app.TreesGrid);
+            app.ValidationCaption.FontName = 'Segoe UI';
+            app.ValidationCaption.FontSize = 10;
+            app.ValidationCaption.FontWeight = 'bold';
+            app.ValidationCaption.FontColor = [0.4 0.43 0.48];
+            app.ValidationCaption.Layout.Row = 1;
+            app.ValidationCaption.Layout.Column = 5;
+            app.ValidationCaption.Text = 'Validation';
+
+            % Create Precipitation
+            app.Precipitation = uitree(app.TreesGrid, 'checkbox');
+            app.Precipitation.FontName = 'Segoe UI';
+            app.Precipitation.FontSize = 11;
+            app.Precipitation.FontWeight = 'bold';
+            app.Precipitation.BackgroundColor = [0.985 0.988 0.992];
+            app.Precipitation.Tooltip = 'Precipitation datasets (plotted on the right axis)';
+            app.Precipitation.Layout.Row = 2;
+            app.Precipitation.Layout.Column = 4;
+
+            % Create PrecipitationNode
+            app.PrecipitationNode = uitreenode(app.Precipitation);
+            app.PrecipitationNode.Text = 'Precipitation';
+
+            % Create IMDNode
+            app.IMDNode = uitreenode(app.PrecipitationNode);
+            app.IMDNode.Text = 'IMD';
+
+            % Create ERA5Node
+            app.ERA5Node = uitreenode(app.PrecipitationNode);
+            app.ERA5Node.Text = 'ERA5';
+
+            % Create GPCPNode
+            app.GPCPNode = uitreenode(app.PrecipitationNode);
+            app.GPCPNode.Text = 'GPCP';
+
+            % Create Provide_dataNode_3
+            app.Provide_dataNode_3 = uitreenode(app.PrecipitationNode);
+            app.Provide_dataNode_3.Text = 'Provide_data';
+
+            % Assign Checked Nodes
+            app.Precipitation.CheckedNodesChangedFcn = createCallbackFcn(app, @PrecipitationCheckedNodesChanged, true);
+
+            % Create PrecipitationCaption
+            app.PrecipitationCaption = uilabel(app.TreesGrid);
+            app.PrecipitationCaption.FontName = 'Segoe UI';
+            app.PrecipitationCaption.FontSize = 10;
+            app.PrecipitationCaption.FontWeight = 'bold';
+            app.PrecipitationCaption.FontColor = [0.4 0.43 0.48];
+            app.PrecipitationCaption.Layout.Row = 1;
+            app.PrecipitationCaption.Layout.Column = 4;
+            app.PrecipitationCaption.Text = 'Precipitation';
+
+            % Create TWSA
+            app.TWSA = uitree(app.TreesGrid, 'checkbox');
+            app.TWSA.FontName = 'Segoe UI';
+            app.TWSA.FontSize = 11;
+            app.TWSA.FontWeight = 'bold';
+            app.TWSA.BackgroundColor = [0.985 0.988 0.992];
+            app.TWSA.Tooltip = 'GRACE and GRACE-FO mascon solutions';
+            app.TWSA.Layout.Row = 2;
+            app.TWSA.Layout.Column = 3;
+
+            % Create GRACETWSANode
+            app.GRACETWSANode = uitreenode(app.TWSA);
+            app.GRACETWSANode.Text = 'GRACE TWSA';
+
+            % Create JPLNode
+            app.JPLNode = uitreenode(app.GRACETWSANode);
+            app.JPLNode.Text = 'JPL';
+
+            % Create CSRNode
+            app.CSRNode = uitreenode(app.GRACETWSANode);
+            app.CSRNode.Text = 'CSR';
+
+            % Create GSFCNode
+            app.GSFCNode = uitreenode(app.GRACETWSANode);
+            app.GSFCNode.Text = 'GSFC';
+
+            % Create Provide_dataNode_2
+            app.Provide_dataNode_2 = uitreenode(app.GRACETWSANode);
+            app.Provide_dataNode_2.Text = 'Provide_data';
+
+            % Assign Checked Nodes
+            app.TWSA.CheckedNodesChangedFcn = createCallbackFcn(app, @TWSACheckedNodesChanged, true);
+
+            % Create GRACECaption
+            app.GRACECaption = uilabel(app.TreesGrid);
+            app.GRACECaption.FontName = 'Segoe UI';
+            app.GRACECaption.FontSize = 10;
+            app.GRACECaption.FontWeight = 'bold';
+            app.GRACECaption.FontColor = [0.4 0.43 0.48];
+            app.GRACECaption.Layout.Row = 1;
+            app.GRACECaption.Layout.Column = 3;
+            app.GRACECaption.Text = 'GRACE / GRACE-FO';
+
+            % Create RTWSA
+            app.RTWSA = uitree(app.TreesGrid, 'checkbox');
+            app.RTWSA.FontName = 'Segoe UI';
+            app.RTWSA.FontSize = 11;
+            app.RTWSA.FontWeight = 'bold';
+            app.RTWSA.BackgroundColor = [0.985 0.988 0.992];
+            app.RTWSA.Tooltip = 'Published TWSA reconstructions';
+            app.RTWSA.Layout.Row = 2;
+            app.RTWSA.Layout.Column = 2;
+
+            % Create Previous_TWSANode
+            app.Previous_TWSANode = uitreenode(app.RTWSA);
+            app.Previous_TWSANode.Text = 'Previous_TWSA';
+
+            % Create HG19Node
+            app.HG19Node = uitreenode(app.Previous_TWSANode);
+            app.HG19Node.Text = 'HG19';
+
+            % Create D23Node
+            app.D23Node = uitreenode(app.Previous_TWSANode);
+            app.D23Node.Text = 'D23';
+
+            % Create L21Node
+            app.L21Node = uitreenode(app.Previous_TWSANode);
+            app.L21Node.Text = 'L21';
+
+            % Create M25Node
+            app.M25Node = uitreenode(app.Previous_TWSANode);
+            app.M25Node.Text = 'M25';
+
+            % Create P25Node
+            app.P25Node = uitreenode(app.Previous_TWSANode);
+            app.P25Node.Text = 'P25';
+
+            % Create Provide_dataNode
+            app.Provide_dataNode = uitreenode(app.Previous_TWSANode);
+            app.Provide_dataNode.Text = 'Provide_data';
+
+            % Assign Checked Nodes
+            app.RTWSA.CheckedNodesChangedFcn = createCallbackFcn(app, @RTWSACheckedNodesChanged, true);
+
+            % Create PublishedCaption
+            app.PublishedCaption = uilabel(app.TreesGrid);
+            app.PublishedCaption.FontName = 'Segoe UI';
+            app.PublishedCaption.FontSize = 10;
+            app.PublishedCaption.FontWeight = 'bold';
+            app.PublishedCaption.FontColor = [0.4 0.43 0.48];
+            app.PublishedCaption.Layout.Row = 1;
+            app.PublishedCaption.Layout.Column = 2;
+            app.PublishedCaption.Text = 'Published reconstructions';
+
+            % Create This_Study
+            app.This_Study = uitree(app.TreesGrid, 'checkbox');
+            app.This_Study.FontName = 'Segoe UI';
+            app.This_Study.FontSize = 11;
+            app.This_Study.FontWeight = 'bold';
+            app.This_Study.BackgroundColor = [0.985 0.988 0.992];
+            app.This_Study.Tooltip = 'Reconstructions of this study (ANN and RF). Tick "Reconstruction" to run a new reconstruction (needs loaded data).';
+            app.This_Study.Layout.Row = 2;
+            app.This_Study.Layout.Column = 1;
+
+            % Create ThisStudyNode
+            app.ThisStudyNode = uitreenode(app.This_Study);
+            app.ThisStudyNode.Text = 'This Study';
+
+            % Create ANN_GNode
+            app.ANN_GNode = uitreenode(app.ThisStudyNode);
+            app.ANN_GNode.Text = 'ANN_G';
+
+            % Create RF_GNode
+            app.RF_GNode = uitreenode(app.ThisStudyNode);
+            app.RF_GNode.Text = 'RF_G';
+
+            % Create ANN_IMDNode
+            app.ANN_IMDNode = uitreenode(app.ThisStudyNode);
+            app.ANN_IMDNode.Text = 'ANN_IMD';
+
+            % Create RF_IMDNode
+            app.RF_IMDNode = uitreenode(app.ThisStudyNode);
+            app.RF_IMDNode.Text = 'RF_IMD';
+
+            % Create ReconstructionNode
+            app.ReconstructionNode = uitreenode(app.This_Study);
+            app.ReconstructionNode.Text = 'Reconstruction';
+
+            % Assign Checked Nodes
+            app.This_Study.CheckedNodesChangedFcn = createCallbackFcn(app, @This_StudyCheckedNodesChanged, true);
+
+            % Create ThisStudyCaption
+            app.ThisStudyCaption = uilabel(app.TreesGrid);
+            app.ThisStudyCaption.FontName = 'Segoe UI';
+            app.ThisStudyCaption.FontSize = 10;
+            app.ThisStudyCaption.FontWeight = 'bold';
+            app.ThisStudyCaption.FontColor = [0.4 0.43 0.48];
+            app.ThisStudyCaption.Layout.Row = 1;
+            app.ThisStudyCaption.Layout.Column = 1;
+            app.ThisStudyCaption.Text = 'This study';
+
+            % Create TreesHeaderGrid
+            app.TreesHeaderGrid = uigridlayout(app.MainGrid);
+            app.TreesHeaderGrid.ColumnWidth = {'fit', '1x'};
+            app.TreesHeaderGrid.RowHeight = {'1x'};
+            app.TreesHeaderGrid.Padding = [0 0 0 0];
+            app.TreesHeaderGrid.Layout.Row = 3;
+            app.TreesHeaderGrid.Layout.Column = 1;
+            app.TreesHeaderGrid.BackgroundColor = [1 1 1];
+
+            % Create ProvideHintLabel
+            app.ProvideHintLabel = uilabel(app.TreesHeaderGrid);
+            app.ProvideHintLabel.HorizontalAlignment = 'right';
+            app.ProvideHintLabel.FontName = 'Segoe UI';
+            app.ProvideHintLabel.FontSize = 10;
+            app.ProvideHintLabel.FontColor = [0.4 0.43 0.48];
+            app.ProvideHintLabel.Layout.Row = 1;
+            app.ProvideHintLabel.Layout.Column = 2;
+            app.ProvideHintLabel.Text = '"Provide_data" adds your own NetCDF file or well table to a group.';
+
+            % Create TreesHeading
+            app.TreesHeading = uilabel(app.TreesHeaderGrid);
+            app.TreesHeading.VerticalAlignment = 'bottom';
+            app.TreesHeading.FontName = 'Segoe UI';
+            app.TreesHeading.FontSize = 11;
+            app.TreesHeading.FontWeight = 'bold';
+            app.TreesHeading.FontColor = [0.11 0.208 0.341];
+            app.TreesHeading.Layout.Row = 1;
+            app.TreesHeading.Layout.Column = 1;
+            app.TreesHeading.Text = 'DATASETS AND ANALYSES (TICK TO PLOT)';
+
+            % Create TimeSpanGrid
+            app.TimeSpanGrid = uigridlayout(app.MainGrid);
+            app.TimeSpanGrid.ColumnWidth = {96, '1x'};
+            app.TimeSpanGrid.RowHeight = {'1x'};
+            app.TimeSpanGrid.Padding = [0 0 6 0];
+            app.TimeSpanGrid.Layout.Row = 2;
+            app.TimeSpanGrid.Layout.Column = 1;
+            app.TimeSpanGrid.BackgroundColor = [1 1 1];
 
             % Create TimeSpan19012025Slider
-            app.TimeSpan19012025Slider = uislider(app.UIFigure, 'range');
+            app.TimeSpan19012025Slider = uislider(app.TimeSpanGrid, 'range');
             app.TimeSpan19012025Slider.Limits = [0 1500];
             app.TimeSpan19012025Slider.MajorTicks = [0 100 200 300 400 500 600 700 800 900 1000 1100 1200 1300 1400 1500];
             app.TimeSpan19012025Slider.MajorTickLabels = {'0', '100', '200', '300', '400', '500', '600', '700', '800', '900', '1000', '1100', '1200', '1300', '1400', '1500'};
             app.TimeSpan19012025Slider.ValueChangedFcn = createCallbackFcn(app, @TimeSpanTimeSpan19012025SliderValueChanging, true);
+            app.TimeSpan19012025Slider.ValueChangingFcn = createCallbackFcn(app, @TimeSpanSliderValueChanging, true);
             app.TimeSpan19012025Slider.Step = 100;
-            app.TimeSpan19012025Slider.FontName = 'Times New Roman';
+            app.TimeSpan19012025Slider.FontName = 'Segoe UI';
+            app.TimeSpan19012025Slider.FontSize = 11;
             app.TimeSpan19012025Slider.FontWeight = 'bold';
             app.TimeSpan19012025Slider.FontColor = [0.0745 0.6235 1];
-            app.TimeSpan19012025Slider.Position = [129 273 1120 3];
+            app.TimeSpan19012025Slider.Tooltip = 'Drag the two thumbs to choose the period shown in the plot';
+            app.TimeSpan19012025Slider.Layout.Row = 1;
+            app.TimeSpan19012025Slider.Layout.Column = 2;
             app.TimeSpan19012025Slider.Value = [0 1500];
 
-            % Create LoadDataButton
-            app.LoadDataButton = uibutton(app.UIFigure, 'state');
-            app.LoadDataButton.ValueChangedFcn = createCallbackFcn(app, @LoadDataButtonValueChanged, true);
-            app.LoadDataButton.Text = 'Load Data';
-            app.LoadDataButton.BackgroundColor = [0.6784 0.7686 0.502];
-            app.LoadDataButton.FontName = 'Times New Roman';
-            app.LoadDataButton.FontWeight = 'bold';
-            app.LoadDataButton.Position = [47 142 100 23];
+            % Create TimeSpan19012025SliderLabel
+            app.TimeSpan19012025SliderLabel = uilabel(app.TimeSpanGrid);
+            app.TimeSpan19012025SliderLabel.HorizontalAlignment = 'right';
+            app.TimeSpan19012025SliderLabel.WordWrap = 'on';
+            app.TimeSpan19012025SliderLabel.FontName = 'Segoe UI';
+            app.TimeSpan19012025SliderLabel.FontSize = 11;
+            app.TimeSpan19012025SliderLabel.FontWeight = 'bold';
+            app.TimeSpan19012025SliderLabel.FontAngle = 'italic';
+            app.TimeSpan19012025SliderLabel.FontColor = [0.15 0.17 0.2];
+            app.TimeSpan19012025SliderLabel.Layout.Row = 1;
+            app.TimeSpan19012025SliderLabel.Layout.Column = 1;
+            app.TimeSpan19012025SliderLabel.Text = 'Time Span (1901-2025)';
 
-            % Create PlotTypeDropDownLabel
-            app.PlotTypeDropDownLabel = uilabel(app.UIFigure);
-            app.PlotTypeDropDownLabel.HorizontalAlignment = 'center';
-            app.PlotTypeDropDownLabel.FontName = 'Times New Roman';
-            app.PlotTypeDropDownLabel.FontWeight = 'bold';
-            app.PlotTypeDropDownLabel.Position = [16 103 70 26];
-            app.PlotTypeDropDownLabel.Text = 'Plot Type';
+            % Create PlotPanel
+            app.PlotPanel = uipanel(app.MainGrid);
+            app.PlotPanel.AutoResizeChildren = 'off';
+            app.PlotPanel.BorderColor = [0.82 0.85 0.89];
+            app.PlotPanel.HighlightColor = [0.82 0.85 0.89];
+            app.PlotPanel.BackgroundColor = [1 1 1];
+            app.PlotPanel.SizeChangedFcn = createCallbackFcn(app, @PlotPanelSizeChanged, true);
+            app.PlotPanel.Layout.Row = 1;
+            app.PlotPanel.Layout.Column = 1;
 
-            % Create PlotTypeDropDown
-            app.PlotTypeDropDown = uidropdown(app.UIFigure);
-            app.PlotTypeDropDown.Items = {'Temporal', 'Spatial', 'Regional Mean'};
-            app.PlotTypeDropDown.ValueChangedFcn = createCallbackFcn(app, @PlotTypeDropDownValueChanged, true);
-            app.PlotTypeDropDown.FontName = 'Times New Romant';
-            app.PlotTypeDropDown.FontWeight = 'bold';
-            app.PlotTypeDropDown.Position = [91 103 85 26];
-            app.PlotTypeDropDown.Value = 'Temporal';
+            % Create UIAxes
+            app.UIAxes = uiaxes(app.PlotPanel);
+            app.UIAxes.FontName = 'Times New Roman';
+            app.UIAxes.FontWeight = 'bold';
+            app.UIAxes.GridLineStyle = ':';
+            app.UIAxes.GridColor = [0 0.4471 0.7412];
+            app.UIAxes.XGrid = 'on';
+            app.UIAxes.YGrid = 'on';
+            app.UIAxes.FontSize = 14;
+            app.UIAxes.Position = [10 8 1119 475];
+
+            % Create SideGrid
+            app.SideGrid = uigridlayout(app.RootGrid);
+            app.SideGrid.ColumnWidth = {84, '1x'};
+            app.SideGrid.RowHeight = {24, 32, 34, 24, 26, 16, 24, 34, 26, 24, 24, 24, 24, 24, 22, 24, 24, 22, 28, 24, 28, '1x', 30};
+            app.SideGrid.ColumnSpacing = 8;
+            app.SideGrid.RowSpacing = 5;
+            app.SideGrid.Padding = [16 10 14 10];
+            app.SideGrid.Layout.Row = 2;
+            app.SideGrid.Layout.Column = 1;
+            app.SideGrid.Scrollable = 'on';
+            app.SideGrid.BackgroundColor = [0.949 0.957 0.969];
+
+            % Create DataInfoLabel
+            app.DataInfoLabel = uilabel(app.SideGrid);
+            app.DataInfoLabel.VerticalAlignment = 'bottom';
+            app.DataInfoLabel.WordWrap = 'on';
+            app.DataInfoLabel.FontName = 'Segoe UI';
+            app.DataInfoLabel.FontSize = 10;
+            app.DataInfoLabel.FontColor = [0.4 0.43 0.48];
+            app.DataInfoLabel.Layout.Row = 23;
+            app.DataInfoLabel.Layout.Column = [1 2];
+            app.DataInfoLabel.Text = 'Data folder: (checked at start-up)';
+
+            % Create ExportPlotButton
+            app.ExportPlotButton = uibutton(app.SideGrid, 'state');
+            app.ExportPlotButton.ValueChangedFcn = createCallbackFcn(app, @ExportPlotButtonValueChanged, true);
+            app.ExportPlotButton.Enable = 'off';
+            app.ExportPlotButton.Tooltip = 'Plot at least one dataset first';
+            app.ExportPlotButton.Text = 'Export plot...';
+            app.ExportPlotButton.BackgroundColor = [1 1 1];
+            app.ExportPlotButton.FontName = 'Segoe UI';
+            app.ExportPlotButton.FontColor = [0.15 0.17 0.2];
+            app.ExportPlotButton.Layout.Row = 21;
+            app.ExportPlotButton.Layout.Column = [1 2];
+
+            % Create Step5Heading
+            app.Step5Heading = uilabel(app.SideGrid);
+            app.Step5Heading.VerticalAlignment = 'bottom';
+            app.Step5Heading.FontName = 'Segoe UI';
+            app.Step5Heading.FontSize = 11;
+            app.Step5Heading.FontWeight = 'bold';
+            app.Step5Heading.FontColor = [0.11 0.208 0.341];
+            app.Step5Heading.Layout.Row = 20;
+            app.Step5Heading.Layout.Column = [1 2];
+            app.Step5Heading.Text = '5  EXPORT';
+
+            % Create RunGRACERECButton
+            app.RunGRACERECButton = uibutton(app.SideGrid, 'push');
+            app.RunGRACERECButton.ButtonPushedFcn = createCallbackFcn(app, @RunGRACERECButtonPushed, true);
+            app.RunGRACERECButton.BackgroundColor = [1 1 1];
+            app.RunGRACERECButton.FontName = 'Segoe UI';
+            app.RunGRACERECButton.FontColor = [0.15 0.17 0.2];
+            app.RunGRACERECButton.Enable = 'off';
+            app.RunGRACERECButton.Tooltip = 'Load data first (step 2)';
+            app.RunGRACERECButton.Layout.Row = 19;
+            app.RunGRACERECButton.Layout.Column = [1 2];
+            app.RunGRACERECButton.Text = 'Run GRACE-REC method';
+
+            % Create UncertaintyCheckBox
+            app.UncertaintyCheckBox = uicheckbox(app.SideGrid);
+            app.UncertaintyCheckBox.ValueChangedFcn = createCallbackFcn(app, @DisplayOptionChanged, true);
+            app.UncertaintyCheckBox.Enable = 'off';
+            app.UncertaintyCheckBox.Tooltip = 'Available after "Run GRACE-REC method" (step 4)';
+            app.UncertaintyCheckBox.Text = 'Show GRACE-REC uncertainty band';
+            app.UncertaintyCheckBox.FontName = 'Segoe UI';
+            app.UncertaintyCheckBox.FontSize = 11;
+            app.UncertaintyCheckBox.Layout.Row = 18;
+            app.UncertaintyCheckBox.Layout.Column = [1 2];
+
+            % Create GWSAfromDropDown
+            app.GWSAfromDropDown = uidropdown(app.SideGrid);
+            app.GWSAfromDropDown.Items = {'JPL', 'CSR', 'GSFC', 'Mean of GRACE'};
+            app.GWSAfromDropDown.ValueChangedFcn = createCallbackFcn(app, @DisplayOptionChanged, true);
+            app.GWSAfromDropDown.Tooltip = 'GRACE product used for TWSA in GWSA = TWSA - SM - SWE - SW, and for the uncertainty method';
+            app.GWSAfromDropDown.FontName = 'Segoe UI';
+            app.GWSAfromDropDown.Layout.Row = 17;
+            app.GWSAfromDropDown.Layout.Column = 2;
+            app.GWSAfromDropDown.Value = 'JPL';
+
+            % Create GWSAfromLabel
+            app.GWSAfromLabel = uilabel(app.SideGrid);
+            app.GWSAfromLabel.FontName = 'Segoe UI';
+            app.GWSAfromLabel.FontColor = [0.15 0.17 0.2];
+            app.GWSAfromLabel.Layout.Row = 17;
+            app.GWSAfromLabel.Layout.Column = 1;
+            app.GWSAfromLabel.Text = 'GWSA from';
+
+            % Create Step4Heading
+            app.Step4Heading = uilabel(app.SideGrid);
+            app.Step4Heading.VerticalAlignment = 'bottom';
+            app.Step4Heading.FontName = 'Segoe UI';
+            app.Step4Heading.FontSize = 11;
+            app.Step4Heading.FontWeight = 'bold';
+            app.Step4Heading.FontColor = [0.11 0.208 0.341];
+            app.Step4Heading.Layout.Row = 16;
+            app.Step4Heading.Layout.Column = [1 2];
+            app.Step4Heading.Text = '4  ANALYSIS';
+
+            % Create MeanRangeCheckBox
+            app.MeanRangeCheckBox = uicheckbox(app.SideGrid);
+            app.MeanRangeCheckBox.ValueChangedFcn = createCallbackFcn(app, @DisplayOptionChanged, true);
+            app.MeanRangeCheckBox.Tooltip = 'Plot the mean and the min-max range of all checked TWSA series';
+            app.MeanRangeCheckBox.Text = 'Mean and range of checked TWSA series';
+            app.MeanRangeCheckBox.FontName = 'Segoe UI';
+            app.MeanRangeCheckBox.FontSize = 11;
+            app.MeanRangeCheckBox.Layout.Row = 15;
+            app.MeanRangeCheckBox.Layout.Column = [1 2];
+
+            % Create BaselineEditField
+            app.BaselineEditField = uieditfield(app.SideGrid, 'text');
+            app.BaselineEditField.ValueChangedFcn = createCallbackFcn(app, @DisplayOptionChanged, true);
+            app.BaselineEditField.FontName = 'Segoe UI';
+            app.BaselineEditField.Tooltip = 'Reference years for anomalies, e.g. 2004-2009. Empty = full record of each series.';
+            app.BaselineEditField.Placeholder = 'full record, or e.g. 2004-2009';
+            app.BaselineEditField.Layout.Row = 14;
+            app.BaselineEditField.Layout.Column = 2;
+
+            % Create BaselineLabel
+            app.BaselineLabel = uilabel(app.SideGrid);
+            app.BaselineLabel.FontName = 'Segoe UI';
+            app.BaselineLabel.FontColor = [0.15 0.17 0.2];
+            app.BaselineLabel.Layout.Row = 14;
+            app.BaselineLabel.Layout.Column = 1;
+            app.BaselineLabel.Text = 'Baseline';
+
+            % Create ValuesDropDown
+            app.ValuesDropDown = uidropdown(app.SideGrid);
+            app.ValuesDropDown.Items = {'Absolute', 'Anomaly (long-term mean)', 'Anomaly (seasonal)'};
+            app.ValuesDropDown.ValueChangedFcn = createCallbackFcn(app, @DisplayOptionChanged, true);
+            app.ValuesDropDown.Tooltip = 'Absolute values, or deviations from the mean of the baseline years (seasonal: from the calendar-month mean)';
+            app.ValuesDropDown.FontName = 'Segoe UI';
+            app.ValuesDropDown.Layout.Row = 13;
+            app.ValuesDropDown.Layout.Column = 2;
+            app.ValuesDropDown.Value = 'Absolute';
+
+            % Create ValuesLabel
+            app.ValuesLabel = uilabel(app.SideGrid);
+            app.ValuesLabel.FontName = 'Segoe UI';
+            app.ValuesLabel.FontColor = [0.15 0.17 0.2];
+            app.ValuesLabel.Layout.Row = 13;
+            app.ValuesLabel.Layout.Column = 1;
+            app.ValuesLabel.Text = 'Values';
 
             % Create TimescaleDropDown
-            app.TimescaleDropDown = uidropdown(app.UIFigure);
+            app.TimescaleDropDown = uidropdown(app.SideGrid);
             app.TimescaleDropDown.Items = {'Monthly', 'Annual', 'Decadal'};
             app.TimescaleDropDown.ValueChangedFcn = createCallbackFcn(app, @TimescaleDropDownValueChanged, true);
-            app.TimescaleDropDown.FontName = 'Times New Roman';
+            app.TimescaleDropDown.Tooltip = 'Monthly, annual or decadal values';
+            app.TimescaleDropDown.FontName = 'Segoe UI';
             app.TimescaleDropDown.FontWeight = 'bold';
-            app.TimescaleDropDown.Position = [87 68 77 22];
+            app.TimescaleDropDown.BackgroundColor = [1 1 1];
+            app.TimescaleDropDown.Layout.Row = 12;
+            app.TimescaleDropDown.Layout.Column = 2;
             app.TimescaleDropDown.Value = 'Monthly';
 
             % Create TimescaleDropDownLabel
-            app.TimescaleDropDownLabel = uilabel(app.UIFigure);
-            app.TimescaleDropDownLabel.BackgroundColor = [1 1 1];
-            app.TimescaleDropDownLabel.HorizontalAlignment = 'center';
-            app.TimescaleDropDownLabel.FontName = 'Times New Roman';
+            app.TimescaleDropDownLabel = uilabel(app.SideGrid);
+            app.TimescaleDropDownLabel.FontName = 'Segoe UI';
             app.TimescaleDropDownLabel.FontWeight = 'bold';
-            app.TimescaleDropDownLabel.Position = [16 68 66 22];
+            app.TimescaleDropDownLabel.FontColor = [0.15 0.17 0.2];
+            app.TimescaleDropDownLabel.Layout.Row = 12;
+            app.TimescaleDropDownLabel.Layout.Column = 1;
             app.TimescaleDropDownLabel.Text = 'Time scale';
 
+            % Create PlotTypeDropDown
+            app.PlotTypeDropDown = uidropdown(app.SideGrid);
+            app.PlotTypeDropDown.Items = {'Temporal', 'Spatial', 'Regional Mean'};
+            app.PlotTypeDropDown.ValueChangedFcn = createCallbackFcn(app, @PlotTypeDropDownValueChanged, true);
+            app.PlotTypeDropDown.Tooltip = 'Temporal: basin-mean time series. Spatial and Regional Mean: maps of one dataset at a time.';
+            app.PlotTypeDropDown.FontName = 'Segoe UI';
+            app.PlotTypeDropDown.FontWeight = 'bold';
+            app.PlotTypeDropDown.BackgroundColor = [1 1 1];
+            app.PlotTypeDropDown.Layout.Row = 11;
+            app.PlotTypeDropDown.Layout.Column = 2;
+            app.PlotTypeDropDown.Value = 'Temporal';
+
+            % Create PlotTypeDropDownLabel
+            app.PlotTypeDropDownLabel = uilabel(app.SideGrid);
+            app.PlotTypeDropDownLabel.FontName = 'Segoe UI';
+            app.PlotTypeDropDownLabel.FontWeight = 'bold';
+            app.PlotTypeDropDownLabel.FontColor = [0.15 0.17 0.2];
+            app.PlotTypeDropDownLabel.Layout.Row = 11;
+            app.PlotTypeDropDownLabel.Layout.Column = 1;
+            app.PlotTypeDropDownLabel.Text = 'Plot type';
+
+            % Create Step3Heading
+            app.Step3Heading = uilabel(app.SideGrid);
+            app.Step3Heading.VerticalAlignment = 'bottom';
+            app.Step3Heading.FontName = 'Segoe UI';
+            app.Step3Heading.FontSize = 11;
+            app.Step3Heading.FontWeight = 'bold';
+            app.Step3Heading.FontColor = [0.11 0.208 0.341];
+            app.Step3Heading.Layout.Row = 10;
+            app.Step3Heading.Layout.Column = [1 2];
+            app.Step3Heading.Text = '3  VIEW';
+
+            % Create InspectNetCDFButton
+            app.InspectNetCDFButton = uibutton(app.SideGrid, 'push');
+            app.InspectNetCDFButton.ButtonPushedFcn = createCallbackFcn(app, @InspectNetCDFButtonPushed, true);
+            app.InspectNetCDFButton.BackgroundColor = [1 1 1];
+            app.InspectNetCDFButton.FontName = 'Segoe UI';
+            app.InspectNetCDFButton.FontColor = [0.15 0.17 0.2];
+            app.InspectNetCDFButton.Tooltip = 'Show the metadata of any NetCDF file: variables, dimensions, coordinates, time, units, fill values, scale factors, compression; and which variable and unit conversion TWS100 would use';
+            app.InspectNetCDFButton.Layout.Row = 9;
+            app.InspectNetCDFButton.Layout.Column = 2;
+            app.InspectNetCDFButton.Text = 'Inspect NetCDF...';
+
+            % Create LoadReportButton
+            app.LoadReportButton = uibutton(app.SideGrid, 'push');
+            app.LoadReportButton.ButtonPushedFcn = createCallbackFcn(app, @LoadReportButtonPushed, true);
+            app.LoadReportButton.BackgroundColor = [1 1 1];
+            app.LoadReportButton.FontName = 'Segoe UI';
+            app.LoadReportButton.FontColor = [0.15 0.17 0.2];
+            app.LoadReportButton.Enable = 'off';
+            app.LoadReportButton.Tooltip = 'Which files were loaded, the variable and units read, unit conversions and any problems';
+            app.LoadReportButton.Layout.Row = 9;
+            app.LoadReportButton.Layout.Column = 1;
+            app.LoadReportButton.Text = 'Load report';
+
+            % Create LoadDataButton
+            app.LoadDataButton = uibutton(app.SideGrid, 'state');
+            app.LoadDataButton.ValueChangedFcn = createCallbackFcn(app, @LoadDataButtonValueChanged, true);
+            app.LoadDataButton.Enable = 'off';
+            app.LoadDataButton.Tooltip = 'Select a region first (step 1)';
+            app.LoadDataButton.Text = 'Load data';
+            app.LoadDataButton.BackgroundColor = [0.106 0.553 0.412];
+            app.LoadDataButton.FontName = 'Segoe UI';
+            app.LoadDataButton.FontWeight = 'bold';
+            app.LoadDataButton.FontColor = [1 1 1];
+            app.LoadDataButton.Layout.Row = 8;
+            app.LoadDataButton.Layout.Column = [1 2];
+
+            % Create WellsDropDown
+            app.WellsDropDown = uidropdown(app.SideGrid);
+            app.WellsDropDown.Items = {'CGWB wells, all India (29,035 wells, 1996-2023)', 'CGWB Godavari wells used in the paper (825 wells, 2002-2018)', 'CGWB Godavari wells after QC (flag_retained, 1996-2023)'};
+            app.WellsDropDown.ItemsData = {'CGWB_INDIA', 'CGWB_GODAVARI_PAPER', 'CGWB_GODAVARI_QC'};
+            app.WellsDropDown.ValueChangedFcn = createCallbackFcn(app, @WellsDropDownValueChanged, true);
+            app.WellsDropDown.Tooltip = 'In-situ well file used for CGWB groundwater (wells are clipped to the region)';
+            app.WellsDropDown.FontName = 'Segoe UI';
+            app.WellsDropDown.FontSize = 11;
+            app.WellsDropDown.Layout.Row = 7;
+            app.WellsDropDown.Layout.Column = [1 2];
+            app.WellsDropDown.Value = 'CGWB_INDIA';
+
+            % Create WellsLabel
+            app.WellsLabel = uilabel(app.SideGrid);
+            app.WellsLabel.FontName = 'Segoe UI';
+            app.WellsLabel.FontSize = 11;
+            app.WellsLabel.FontColor = [0.4 0.43 0.48];
+            app.WellsLabel.Layout.Row = 6;
+            app.WellsLabel.Layout.Column = [1 2];
+            app.WellsLabel.Text = 'Groundwater wells';
+
+            % Create CheckDataButton
+            app.CheckDataButton = uibutton(app.SideGrid, 'push');
+            app.CheckDataButton.ButtonPushedFcn = createCallbackFcn(app, @CheckDataButtonPushed, true);
+            app.CheckDataButton.BackgroundColor = [1 1 1];
+            app.CheckDataButton.FontName = 'Segoe UI';
+            app.CheckDataButton.FontColor = [0.15 0.17 0.2];
+            app.CheckDataButton.Tooltip = 'List every dataset, boundary layer and well file, and whether it was found';
+            app.CheckDataButton.Layout.Row = 5;
+            app.CheckDataButton.Layout.Column = 2;
+            app.CheckDataButton.Text = 'Check data';
+
+            % Create DataFolderButton
+            app.DataFolderButton = uibutton(app.SideGrid, 'push');
+            app.DataFolderButton.ButtonPushedFcn = createCallbackFcn(app, @DataFolderButtonPushed, true);
+            app.DataFolderButton.BackgroundColor = [1 1 1];
+            app.DataFolderButton.FontName = 'Segoe UI';
+            app.DataFolderButton.FontColor = [0.15 0.17 0.2];
+            app.DataFolderButton.Tooltip = 'Choose the folder that holds the downloaded TWS100 data (remembered between sessions)';
+            app.DataFolderButton.Layout.Row = 5;
+            app.DataFolderButton.Layout.Column = 1;
+            app.DataFolderButton.Text = 'Data folder...';
+
+            % Create Step2Heading
+            app.Step2Heading = uilabel(app.SideGrid);
+            app.Step2Heading.VerticalAlignment = 'bottom';
+            app.Step2Heading.FontName = 'Segoe UI';
+            app.Step2Heading.FontSize = 11;
+            app.Step2Heading.FontWeight = 'bold';
+            app.Step2Heading.FontColor = [0.11 0.208 0.341];
+            app.Step2Heading.Layout.Row = 4;
+            app.Step2Heading.Layout.Column = [1 2];
+            app.Step2Heading.Text = '2  DATA';
+
+            % Create RegionInfoLabel
+            app.RegionInfoLabel = uilabel(app.SideGrid);
+            app.RegionInfoLabel.VerticalAlignment = 'top';
+            app.RegionInfoLabel.WordWrap = 'on';
+            app.RegionInfoLabel.FontName = 'Segoe UI';
+            app.RegionInfoLabel.FontSize = 11;
+            app.RegionInfoLabel.FontColor = [0.4 0.43 0.48];
+            app.RegionInfoLabel.Layout.Row = 3;
+            app.RegionInfoLabel.Layout.Column = [1 2];
+            app.RegionInfoLabel.Text = 'No region selected yet.';
+
             % Create SelectPolygonBasinCountryetcButton
-            app.SelectPolygonBasinCountryetcButton = uibutton(app.UIFigure, 'push');
+            app.SelectPolygonBasinCountryetcButton = uibutton(app.SideGrid, 'push');
             app.SelectPolygonBasinCountryetcButton.ButtonPushedFcn = createCallbackFcn(app, @SelectPolygonBasinCountryetcButtonPushed, true);
-            app.SelectPolygonBasinCountryetcButton.BackgroundColor = [0.302 0.7451 0.9333];
-            app.SelectPolygonBasinCountryetcButton.FontName = 'Times New Roman';
+            app.SelectPolygonBasinCountryetcButton.BackgroundColor = [0 0.4 0.69];
+            app.SelectPolygonBasinCountryetcButton.FontName = 'Segoe UI';
             app.SelectPolygonBasinCountryetcButton.FontWeight = 'bold';
-            app.SelectPolygonBasinCountryetcButton.Position = [48 181 119 37];
-            app.SelectPolygonBasinCountryetcButton.Text = {'Select Polygon'; '(Basin/Country/etc.)'};
+            app.SelectPolygonBasinCountryetcButton.FontColor = [1 1 1];
+            app.SelectPolygonBasinCountryetcButton.Tooltip = 'Pick a river basin, sub-basin, country or your own shapefile polygon. Right-click: plot any NetCDF variable over the region.';
+            app.SelectPolygonBasinCountryetcButton.Layout.Row = 2;
+            app.SelectPolygonBasinCountryetcButton.Layout.Column = [1 2];
+            app.SelectPolygonBasinCountryetcButton.Text = 'Select region...';
+
+            % Create Step1Heading
+            app.Step1Heading = uilabel(app.SideGrid);
+            app.Step1Heading.VerticalAlignment = 'bottom';
+            app.Step1Heading.FontName = 'Segoe UI';
+            app.Step1Heading.FontSize = 11;
+            app.Step1Heading.FontWeight = 'bold';
+            app.Step1Heading.FontColor = [0.11 0.208 0.341];
+            app.Step1Heading.Layout.Row = 1;
+            app.Step1Heading.Layout.Column = [1 2];
+            app.Step1Heading.Text = '1  REGION';
+
+            % Create HeaderGrid
+            app.HeaderGrid = uigridlayout(app.RootGrid);
+            app.HeaderGrid.ColumnWidth = {'1x', 'fit'};
+            app.HeaderGrid.RowHeight = {30, 18};
+            app.HeaderGrid.RowSpacing = 0;
+            app.HeaderGrid.Padding = [18 5 18 5];
+            app.HeaderGrid.Layout.Row = 1;
+            app.HeaderGrid.Layout.Column = [1 2];
+            app.HeaderGrid.BackgroundColor = [0.11 0.208 0.341];
+
+            % Create RegionLabel
+            app.RegionLabel = uilabel(app.HeaderGrid);
+            app.RegionLabel.HorizontalAlignment = 'right';
+            app.RegionLabel.FontName = 'Segoe UI';
+            app.RegionLabel.FontSize = 13;
+            app.RegionLabel.FontWeight = 'bold';
+            app.RegionLabel.FontColor = [1 1 1];
+            app.RegionLabel.Layout.Row = [1 2];
+            app.RegionLabel.Layout.Column = 2;
+            app.RegionLabel.Text = 'No region selected';
+
+            % Create SubtitleLabel
+            app.SubtitleLabel = uilabel(app.HeaderGrid);
+            app.SubtitleLabel.FontName = 'Segoe UI';
+            app.SubtitleLabel.FontSize = 11;
+            app.SubtitleLabel.FontColor = [0.78 0.85 0.93];
+            app.SubtitleLabel.Layout.Row = 2;
+            app.SubtitleLabel.Layout.Column = 1;
+            app.SubtitleLabel.Text = 'Terrestrial water storage anomalies: GRACE, published and new reconstructions since 1901, precipitation and groundwater';
+
+            % Create TitleLabel
+            app.TitleLabel = uilabel(app.HeaderGrid);
+            app.TitleLabel.FontName = 'Segoe UI';
+            app.TitleLabel.FontSize = 21;
+            app.TitleLabel.FontWeight = 'bold';
+            app.TitleLabel.FontColor = [1 1 1];
+            app.TitleLabel.Layout.Row = 1;
+            app.TitleLabel.Layout.Column = 1;
+            app.TitleLabel.Text = 'TWS100';
+
+            % Create RegionContextMenu
+            app.RegionContextMenu = uicontextmenu(app.UIFigure);
+
+            % Create PlotNetCDFVariableMenu
+            app.PlotNetCDFVariableMenu = uimenu(app.RegionContextMenu);
+            app.PlotNetCDFVariableMenu.MenuSelectedFcn = createCallbackFcn(app, @PlotNetCDFVariableMenuSelected, true);
+            app.PlotNetCDFVariableMenu.Text = 'Plot a NetCDF variable over this region...';
+            
+            % Assign app.RegionContextMenu
+            app.SelectPolygonBasinCountryetcButton.ContextMenu = app.RegionContextMenu;
 
             % Show the figure after all components are created
             app.UIFigure.Visible = 'on';
@@ -10553,7 +11577,7 @@ classdef TWS100 < matlab.apps.AppBase
             registerApp(app, app.UIFigure)
 
             % Execute the startup function
-            runStartupFcn(app, @updateAllPlots)
+            runStartupFcn(app, @startupFcn)
 
             if nargout == 0
                 clear app

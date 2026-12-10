@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.1.0 (unreleased)
+
+- The layout is part of the App Designer design. Design View shows the interface the user sees, including grids, all controls, tooltips and the 23 callbacks. The start-up code no longer builds or restyles components.
+- Workflow checks. An action used before its prerequisite (region, loaded data, a plot, a GRACE-REC run) does not run. The status line names the missing step instead. Controls whose prerequisite is missing are disabled, with a tooltip. The step headings show the current step and the finished ones.
+- Error handling. Failures show a short dialog with the cause and what to do. Details go to `logs/TWS100_log.txt`, not to the Command Window. Fixed:
+  - the `ylim` error with precipitation only;
+  - map plots before loading;
+  - the error when a tick was undone;
+  - export before a plot;
+  - data of the previous region kept after a region change.
+- `app.exportPlot(file, width, height)` saves the plot without dialogs.
+- Tests: `tests/tws_v4_workflow_test.m` (60 interface steps, wrong order and normal workflow). Calculations are unchanged: GWSA and GRACE-REC for Godavari equal 2.0.0.
+- See `documentation/gui_hardening_v4.md` and `documentation/testing_report_v4.md`.
+- Input-data DOI 10.5281/zenodo.25038017 (reserved Zenodo record, published after the paper is accepted) added to `README.md`, `data/README.md`, `CITATION.cff` and `.zenodo.json`.
+
 ## 3.0.0 (unreleased)
 
 - Dataset registry `config/datasets.json`, with user additions in `config/user_datasets.json`. It lists 33 gridded datasets, 6 boundary layers and 3 well tables. The registry replaces the hard-coded file list.
