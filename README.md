@@ -26,12 +26,7 @@
 **TWS100** is a MATLAB App Designer application for reconstructing and analysing GRACE/GRACE-FO terrestrial water storage anomalies (TWSA). It extends the GRACE record back to 1925 for the Godavari Basin, benchmarks the result against GRACE and five published reconstructions, and checks the derived groundwater storage anomalies (GWSA) against observation wells. Version 3 works for any river basin or country: datasets are listed in a registry, read from their own metadata and converted to mm when loaded. Everything runs from one window, with no programming needed.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/godavari_twsa_1925_2024_dark.png">
-    <img src="docs/images/godavari_twsa_1925_2024_light.png" alt="Basin-mean TWSA for the Godavari Basin, 1925 to 2024, from TWS100, with GRACE/GRACE-FO JPL mascons from 2002" width="100%">
-  </picture>
-  <br>
-  <sub>Basin-mean TWSA for the Godavari Basin from the TWS100 reconstruction and the JPL mascons (area-weighted, monthly).</sub>
+  <img src="documentation/images/tws100_godavari_monthly.jpg" alt="TWS100 main window: Godavari basin, published reconstructions and GRACE mascons with their mean and range" width="100%">
 </p>
 
 ## ✨ What it does
@@ -131,7 +126,7 @@ More examples are in [`examples/`](examples).
 ## 🆕 New in version 3
 
 <p align="center">
-  <img src="documentation/images/tws100_godavari_monthly.jpg" alt="TWS100 main window: Godavari basin, published reconstructions and GRACE mascons with their mean and range" width="100%">
+  <img src="documentation/images/tws100_region_amazon.jpg" alt="Amazon basin selected from the 174 major river basins" width="100%">
 </p>
 
 | | |
@@ -151,10 +146,9 @@ More examples are in [`examples/`](examples).
 </details>
 
 <details>
-<summary><b>Any region: India and the Amazon</b></summary>
+<summary><b>Any region: India</b></summary>
 <br>
 <img src="documentation/images/tws100_region_india.jpg" alt="India from the country layer" width="100%">
-<img src="documentation/images/tws100_region_amazon.jpg" alt="Amazon basin from the 174 major basins" width="100%">
 </details>
 
 <details>
@@ -245,7 +239,7 @@ The GLDAS files are variable subsets of the monthly GLDAS-2.0 and 2.1 files: the
 <br>
 Press <b>Select region...</b>, choose a boundary layer and a feature; every analysis is clipped to it. Then press <b>Load data</b>. A dataset whose domain does not cover the region is reported as "no coverage" (IMD covers India only).
 <br><br>
-<img src="https://github.com/user-attachments/assets/773ecc06-0ab3-41bb-8319-8a1aa4fa29b2" alt="Basin selection" width="100%">
+<img src="documentation/images/tws100_region_india.jpg" alt="Region selection" width="100%">
 <img src="documentation/images/tws100_load_report.jpg" alt="Load report" width="100%">
 </details>
 
@@ -253,8 +247,6 @@ Press <b>Select region...</b>, choose a boundary layer and a feature; every anal
 <summary><b>2 · Reconstruction</b></summary>
 <br>
 Train Random Forest or ANN models on the GRACE period and predict TWSA back in time. Results can be saved per grid cell and as basin averages.
-<br><br>
-<img src="https://github.com/user-attachments/assets/1c678130-2316-4c52-805f-3bb215ea5e97" alt="Reconstruction module" width="100%">
 </details>
 
 <details>
@@ -263,7 +255,7 @@ Train Random Forest or ANN models on the GRACE period and predict TWSA back in t
 Tick datasets in the strip under the plot. Choose Temporal or Spatial, and Monthly, Annual or Decadal. Values can be absolute or anomalies about a baseline, and the mean and range of the ticked TWSA series can be added.
 <br><br>
 <img src="documentation/images/tws100_godavari_monthly.jpg" alt="Temporal comparison" width="100%">
-<img src="https://github.com/user-attachments/assets/6e2b11a9-d509-4ea4-8f33-42e2660e94cb" alt="Spatial comparison" width="100%">
+<img src="documentation/images/tws100_grace_precipitation.jpg" alt="GRACE mascons with IMD rainfall" width="100%">
 </details>
 
 <details>
@@ -287,24 +279,18 @@ Plot a time series first, then tick one or more trend options. GRACE-REC (Humphr
 <summary><b>6 · Evaluation metrics</b></summary>
 <br>
 r, NSE and RMSE for the plotted series over the selected period.
-<br><br>
-<img src="https://github.com/user-attachments/assets/a81fc7f0-dccc-40d6-9dde-8f4d99dfd11e" alt="Evaluation metrics" width="100%">
 </details>
 
 <details>
 <summary><b>7 · SHAP sensitivity analysis</b></summary>
 <br>
 Available after a reconstruction. Shows each predictor's contribution to the reconstructed TWSA, for the basin average or individual grid cells.
-<br><br>
-<img src="https://github.com/user-attachments/assets/63be691d-e998-4910-8807-410440f0791f" alt="SHAP sensitivity" width="100%">
 </details>
 
 <details>
 <summary><b>8 · Export</b></summary>
 <br>
 Maps, time series, regional means, trends, sensitivity results and reconstructed fields export as PNG, TIFF or PDF figures and CSV or XLSX tables.
-<br><br>
-<img src="https://github.com/user-attachments/assets/69b06cda-6d3d-4c2a-b91e-569bfd5fd754" alt="Export options" width="100%">
 </details>
 
 ## 🛠️ Troubleshooting
