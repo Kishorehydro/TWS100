@@ -1,8 +1,3 @@
-% TWS100 app code (read-only copy)
-% Plain-text export of the class inside ../TWS100.mlapp, so it can be read on GitHub.
-% Editing this file does not change the app; open TWS100.mlapp in App Designer instead.
-% This file is not on the MATLAB path used by the app.
-
 classdef TWS100 < matlab.apps.AppBase
 
     % Properties that correspond to app components
@@ -173,6 +168,9 @@ classdef TWS100 < matlab.apps.AppBase
         TairCache = []                      % basin air temperature for GRACE-REC, per region
         CGWBDepthMean = []                  % mean depth to water of the wells in the region (m bgl)
         LastGWSA = []                       % last GRACE-derived GWSA (basin mean)
+        Extra = struct()                    % datasets without an app property (GFZ, user files, ...), see loadRegistryDatasets
+        UI = struct()                       % layout handles built at start-up (buildLayout)
+        RegionLayer = ''                    % boundary layer of the selected region
     end
     properties (Access = public)
         DataRootOverride = ""               % optional folder that holds the Data tree
@@ -535,7 +533,10 @@ classdef TWS100 < matlab.apps.AppBase
             if nargin < 9
                 applyGain = false;
             end
-            opts = struct('applyGain', applyGain && app.ApplyJPLScaleFactor);
+            % Units are kept as stored (toMM = false): this wrapper serves
+            % GLDAS components, custom variables and forcing files. Registry
+            % datasets go through loadEntry, which converts to mm.
+            opts = struct('applyGain', applyGain && app.ApplyJPLScaleFactor, 'toMM', false);
             [basinData, basinTime, basinLat, basinLon, mappedTime, S] = tws.loadBasinDataset( ...
                 string(filepath), varname, latname, lonname, timename, basinPolygon, dataName, opts);
             app.addReport(S);
@@ -912,7 +913,7 @@ classdef TWS100 < matlab.apps.AppBase
             designHeight = 764;
 
             % Compute scale factor relative to screen size
-            scale = min(screenSize(3)/designWidth, screenSize(4)/designHeight);
+            scale = app.plotFontScale();   % was screen size / design size
             % 1. Define fine grid
             res = 0.025;
             lonRange = min(basinPolygon(:,1)):res:max(basinPolygon(:,1));
@@ -1724,6 +1725,13 @@ classdef TWS100 < matlab.apps.AppBase
                 'Position', [20 435 440 16]);
             lbSM = uilistbox(d, 'Position', [20 370 440 60], 'Items', allVars, 'Multiselect', 'on');
             smGuessIdx = find(contains(lower(allVars), 'soilmoi'));
+            % CLSM stores overlapping layers (SoilMoist_S 0-2 cm, _RZ root
+            % zone, _P whole profile); summing them counts the same water
+            % two or three times. Use the profile alone when it exists.
+            pIdx = find(strcmpi(allVars, 'SoilMoist_P_inst'));
+            if ~isempty(pIdx)
+                smGuessIdx = pIdx;
+            end
             if ~isempty(smGuessIdx)
                 lbSM.Value = allVars(smGuessIdx);
             end
@@ -2026,17 +2034,17 @@ classdef TWS100 < matlab.apps.AppBase
                 % product was selected, instead of always using JPLTWSTime.
                 switch config.graceProduct
                     case 'JPL'
-                        jpl_tws_masked = 10 * app.JPLTWSData;
+                        jpl_tws_masked = app.JPLTWSData;
                         lat_masked     = app.JPLTWSLat;
                         lon_masked     = app.JPLTWSLon;
                         product_time   = app.JPLTWSTime(:);
                     case 'CSR'
-                        jpl_tws_masked = 10 * app.CSRTWSData;
+                        jpl_tws_masked = app.CSRTWSData;
                         lat_masked     = app.CSRTWSLat;
                         lon_masked     = app.CSRTWSLon;
                         product_time   = app.CSRTWSTime(:);
                     case 'GSFC'
-                        jpl_tws_masked = 10 * app.GFSCTWSData;   % GFSC, matches app property
+                        jpl_tws_masked = app.GFSCTWSData;   % GFSC, matches app property
                         lat_masked     = app.GFSCTWSLat;
                         lon_masked     = app.GFSCTWSLon;
                         product_time   = app.GFSCTWSTime(:);
@@ -3419,7 +3427,7 @@ classdef TWS100 < matlab.apps.AppBase
             % whether the shapefile is the bundled basin or country
             % shapefile, or one the user supplied themselves.
             try
-                S = shaperead(char(shpPath));
+                [S, shpInfo] = tws.readShapeLonLat(char(shpPath));
             catch ME
                 uialert(app.UIFigure, ...
                     sprintf('Could not read shapefile:\n%s\n\n%s', shpPath, ME.message), ...
@@ -3509,8 +3517,12 @@ classdef TWS100 < matlab.apps.AppBase
                 app.Basins = S;
             end
 
-            uialert(app.UIFigure, sprintf('%s "%s" selected.', regionType, app.SelectedRegionName), ...
-                'Polygon Selected', 'Icon', 'success');
+            app.setRegionLabel();
+            note = '';
+            if shpInfo.projected
+                note = sprintf(' Coordinates converted from %s to longitude/latitude.', shpInfo.crs);
+            end
+            app.setStatus(sprintf('%s "%s" selected.%s Press Load data.', regionType, app.SelectedRegionName, note));
         end
         function validation1Clicked(app)
             % Delete dynamic axes if exists
@@ -3519,7 +3531,7 @@ classdef TWS100 < matlab.apps.AppBase
                 %app.DynamicAxes = []; % Clear the reference
             end
 
-            % Restore main axes to original position if we have it stored
+            % Restore main axes to original position if we have it stored (set by layoutPlotPanel)
             if ~isempty(app.MainAxesOriginalPosition)
                 currentUnits = app.UIAxes.Units;
                 app.UIAxes.Units = app.MainAxesOriginalUnits;
@@ -3546,7 +3558,7 @@ classdef TWS100 < matlab.apps.AppBase
             app.UIFigure.Units = 'pixels';
 
             % Get current layout information
-            figPos = app.UIFigure.Position;
+            figPos = getpixelposition(app.UIAxes.Parent);   % plot panel
             figWidth = figPos(3);
             currentMainPos = app.UIAxes.Position;
 
@@ -3591,7 +3603,7 @@ classdef TWS100 < matlab.apps.AppBase
             axHeight = currentMainPos(4);
 
             if isempty(app.DynamicAxes) || ~isvalid(app.DynamicAxes)
-                app.DynamicAxes = uiaxes(app.UIFigure);
+                app.DynamicAxes = uiaxes(app.UIAxes.Parent);
             end
 
             app.DynamicAxes.Units = 'pixels';
@@ -3755,10 +3767,12 @@ classdef TWS100 < matlab.apps.AppBase
             % level in m below ground. In-situ GWSA (mm):
             %   GWSA = -Sy * (d - mean d over 2004-2009) * 1000
             % so a falling water table (larger depth) gives a storage loss.
+            w = tws.wellSource();
             if strlength(string(excelFile)) == 0 || ~isfile(excelFile)
-                error('TWS:CGWBMissing', 'CGWB well file not found (expected CGWB\OB_Wells_Godavari.xlsx).');
+                error('TWS:CGWBMissing', 'Well file for "%s" not found (%s). Choose another well source or see data/README.md.', ...
+                    w.label, w.file);
             end
-            T = readtable(excelFile, 'VariableNamingRule', 'preserve');
+            T = tws.readWellTable(excelFile, w.filter);
             names = T.Properties.VariableNames;
             seasonKeys = {'POMRB', 'PREMON', 'MONSOON', 'POMKH'};
             seasonMonth = [1, 5, 8, 11];
@@ -3787,7 +3801,10 @@ classdef TWS100 < matlab.apps.AppBase
             wLon = T{:, lonCol};
             inRegion = true(size(wLat));
             if ~isempty(basinPolygon)
-                inRegion = inpolygon(wLon, wLat, basinPolygon(:,1), basinPolygon(:,2));
+                % bounding box first: the national table has ~29,000 wells
+                inRegion = wLon >= min(basinPolygon(:,1)) & wLon <= max(basinPolygon(:,1)) & ...
+                    wLat >= min(basinPolygon(:,2)) & wLat <= max(basinPolygon(:,2));
+                inRegion(inRegion) = tws.inPolygonParts(wLon(inRegion), wLat(inRegion), basinPolygon);
             end
             if ~any(inRegion)
                 app.LoadWarnings{end+1} = 'CGWB wells: none of the wells fall inside the selected region';
@@ -4854,48 +4871,14 @@ classdef TWS100 < matlab.apps.AppBase
 
         % ================= v2: options panel, display modes, uncertainty =================
         function ensureOptionsPanel(app)
-            % Builds the display and analysis controls once, in the strip
-            % below the selection trees. Called at the start of updateAllPlots.
+            % Builds the interface once (header, sidebar, plot area, dataset
+            % strip). Called at the start of updateAllPlots, the start-up
+            % function, so App Designer's own layout is only the starting point.
             if isfield(app.OptsUI, 'Panel') && isvalid(app.OptsUI.Panel)
                 return;
             end
-            if isempty(which('tws.dataPaths'))
-                appDir = fileparts(which('TWS100'));
-                if ~isempty(appDir)
-                    addpath(appDir);
-                end
-            end
-            p = uipanel(app.UIFigure, 'Position', [181 4 975 52], 'BorderType', 'none');
-            app.OptsUI.Panel = p;
-            uilabel(p, 'Position', [0 28 45 22], 'Text', 'Values', 'FontWeight', 'bold');
-            app.OptsUI.Mode = uidropdown(p, 'Position', [45 28 175 22], ...
-                'Items', {'Absolute', 'Anomaly (long-term mean)', 'Anomaly (seasonal)'}, 'Value', 'Absolute', ...
-                'Tooltip', 'Absolute values, or deviations from the mean of the baseline years (seasonal: from the calendar-month mean)', ...
-                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
-            uilabel(p, 'Position', [0 3 55 22], 'Text', 'Baseline');
-            app.OptsUI.Base = uieditfield(p, 'text', 'Position', [55 3 85 22], 'Value', '', ...
-                'Placeholder', 'full record', ...
-                'Tooltip', 'Reference years for anomalies, e.g. 2004-2009. Empty = full record of each series.', ...
-                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
-            app.OptsUI.Mean = uicheckbox(p, 'Position', [230 28 130 22], 'Text', 'Mean of selected', ...
-                'Tooltip', 'Plot the mean and the min-max range of all checked TWSA series', ...
-                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
-            uilabel(p, 'Position', [365 28 70 22], 'Text', 'GWSA from');
-            app.OptsUI.GWSrc = uidropdown(p, 'Position', [432 28 125 22], ...
-                'Items', {'JPL', 'CSR', 'GSFC', 'Mean of GRACE'}, 'Value', 'JPL', ...
-                'Tooltip', 'GRACE product used for TWSA in GWSA = TWSA - SM - SWE - SW, and for the uncertainty method', ...
-                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
-            app.OptsUI.Unc = uicheckbox(p, 'Position', [567 28 170 22], 'Text', 'Uncertainty (GRACE-REC)', ...
-                'Tooltip', 'Show the ensemble band of the last run (Humphrey and Gudmundsson 2019, ESSD 11, 1153)', ...
-                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
-            app.OptsUI.RunUnc = uibutton(p, 'push', 'Position', [740 28 95 22], 'Text', 'Run method', ...
-                'Tooltip', 'Calibrate GRACE-REC on the loaded data and build a 100-member ensemble', ...
-                'ButtonPushedFcn', @(~, ~) app.runUncertainty());
-            app.OptsUI.Report = uibutton(p, 'push', 'Position', [845 28 95 22], 'Text', 'Load report', ...
-                'Tooltip', 'Which files were loaded, their periods and any problems', ...
-                'ButtonPushedFcn', @(~, ~) app.showLoadReport());
-            app.OptsUI.Status = uilabel(p, 'Position', [150 3 820 22], 'Text', 'No data loaded yet.', ...
-                'FontAngle', 'italic', 'FontColor', [0.3 0.3 0.3]);
+            app.ensurePath();
+            app.buildLayout();
             % Slider: the labels follow the thumbs while dragging; plots
             % are redrawn once, when the thumb is released.
             app.TimeSpan19012025Slider.ValueChangingFcn = @(~, e) app.updateSliderLabels(e.Value);
@@ -4965,6 +4948,10 @@ classdef TWS100 < matlab.apps.AppBase
                 return;
             end
             n = size(REC, 2);
+            if all(isnan(REC(end, :)))
+                app.setStatus(sprintf('%s has no data for %s (outside its coverage, or the file is missing: see Load report).', ...
+                    char(string(name)), app.SelectedRegionName));
+            end
             if n == app.NMonths
                 t = datetime(1901, 1, 1) + calmonths(0:n-1);
             elseif n == app.NYears
@@ -5099,6 +5086,13 @@ classdef TWS100 < matlab.apps.AppBase
             if ~isempty(app.CGWBTime)
                 mns = [mns, tws.monthIndex(app.CGWBTime([1 end]))'];
             end
+            xk = fieldnames(app.Extra);
+            for k = 1:numel(xk)
+                v = app.Extra.(xk{k}).MN;
+                if ~isempty(v)
+                    mns = [mns, min(v(:)), max(v(:))]; %#ok<AGROW>
+                end
+            end
             if isempty(mns)
                 lo = 1;
                 hi = 1500;
@@ -5154,8 +5148,9 @@ classdef TWS100 < matlab.apps.AppBase
         end
 
         function addReport(app, S)
-            keys = {'name', 'file', 'var', 'units', 'ok', 'msg', 'tStart', 'tEnd', 'nPoints', 'gainApplied'};
-            defs = {'', "", '', '', false, '', NaT, NaT, 0, false};
+            keys = {'name', 'file', 'var', 'units', 'ok', 'msg', 'tStart', 'tEnd', 'nPoints', 'gainApplied', 'status', 'scale', 'id', ...
+                'varUsed', 'unitsFile', 'unitsSource', 'unitStatus', 'unitNote', 'unitsOut', 'quantity'};
+            defs = {'', "", '', '', false, '', NaT, NaT, 0, false, '', 1, '', '', '', '', '', '', '', ''};
             r = struct();
             for k = 1:numel(keys)
                 if isfield(S, keys{k})
@@ -5198,6 +5193,13 @@ classdef TWS100 < matlab.apps.AppBase
                 sprintf('GLDAS storage for GRACE GWSA: %s', yn{hasL + 1})
                 sprintf('Groundwater in situ (CGWB wells): %s', yn{hasW + 1})
                 sprintf('Datasets loaded: %d of %d', nOk, numel(R))};
+            if ~isempty(R)
+                nc = nnz(ismember(string({R.status}), ["units unconfirmed", "variable unconfirmed"]));
+                if nc > 0
+                    lines{end+1} = sprintf(['%d dataset(s) not used because their variable or units could not be ' ...
+                        'confirmed from the metadata: open Load report and use "Confirm variable / units".'], nc);
+                end
+            end
             if ~isempty(late)
                 lines{end+1} = sprintf('Data after 2025: %s', strjoin(late, ', '));
             end
@@ -5215,6 +5217,12 @@ classdef TWS100 < matlab.apps.AppBase
         end
 
         function showLoadReport(app)
+            % Table of every file read: status, period, points, the variable
+            % used, the units found in the file, where the units came from,
+            % the conversion applied and the message. Rows whose variable
+            % or units could not be confirmed are red and can be confirmed
+            % with the button below the table (the choice is saved in
+            % config/user_datasets.json and the dataset is read again).
             R = app.LoadReport;
             if isempty(R)
                 uialert(app.UIFigure, 'Nothing has been loaded yet. Select a region and press Load Data.', ...
@@ -5222,11 +5230,13 @@ classdef TWS100 < matlab.apps.AppBase
                 return;
             end
             n = numel(R);
-            ds = strings(n, 1); st = ds; t1 = ds; t2 = ds; un = ds; ms = ds; np = zeros(n, 1);
+            ds = strings(n, 1); st = ds; t1 = ds; t2 = ds; vr = ds; uf = ds; us = ds; cv = ds; ms = ds; np = zeros(n, 1);
             for k = 1:n
                 ds(k) = string(R(k).name);
                 if R(k).ok
                     st(k) = "loaded";
+                elseif ~isempty(R(k).status)
+                    st(k) = string(R(k).status);
                 else
                     st(k) = "NOT loaded";
                 end
@@ -5234,18 +5244,58 @@ classdef TWS100 < matlab.apps.AppBase
                     t1(k) = string(R(k).tStart, 'MMM yyyy');
                     t2(k) = string(R(k).tEnd, 'MMM yyyy');
                 end
-                un(k) = string(R(k).units);
+                vr(k) = string(R(k).varUsed);
+                if vr(k) == "", vr(k) = string(R(k).var); end
+                uf(k) = string(R(k).unitsFile);
+                us(k) = string(R(k).unitsSource);
+                cv(k) = string(R(k).unitNote);
                 ms(k) = string(R(k).msg);
                 np(k) = R(k).nPoints;
             end
-            T = table(ds, st, t1, t2, np, un, ms, ...
-                'VariableNames', {'Dataset', 'Status', 'From', 'To', 'Points', 'Units', 'Message'});
-            f = uifigure('Name', sprintf('Load report: %s', app.CurrentBasin), 'Position', [150 150 1000 460]);
-            g = uigridlayout(f, [1 1]);
-            uit = uitable(g, 'Data', T, 'ColumnWidth', {170, 80, 75, 75, 55, 70, 'auto'});
+            T = table(ds, st, t1, t2, np, vr, uf, us, cv, ms, ...
+                'VariableNames', {'Dataset', 'Status', 'From', 'To', 'Points', 'Variable', 'Units in file', ...
+                'Units from', 'Conversion', 'Message'});
+            f = uifigure('Name', sprintf('Load report: %s', app.CurrentBasin), 'Position', [120 140 1240 500]);
+            g = uigridlayout(f, [2 3], 'RowHeight', {'1x', 34}, 'ColumnWidth', {'1x', 260, 120});
+            uit = uitable(g, 'Data', T, 'ColumnWidth', {170, 110, 70, 70, 50, 110, 110, 70, 230, 'auto'}, ...
+                'SelectionType', 'row');
+            uit.Layout.Row = 1; uit.Layout.Column = [1 3];
             bad = find(~[R.ok]);
             if ~isempty(bad)
                 addStyle(uit, uistyle('FontColor', [0.75 0 0]), 'row', bad);
+            end
+            need = find(ismember(st, ["units unconfirmed", "variable unconfirmed"]))';
+            lbl = uilabel(g, 'Text', sprintf('%d loaded, %d not loaded, %d need confirmation.', nnz([R.ok]), ...
+                nnz(~[R.ok]), numel(need)));
+            lbl.Layout.Row = 2; lbl.Layout.Column = 1;
+            b = uibutton(g, 'push', 'Text', 'Confirm variable / units...', 'Enable', matlab.lang.OnOffSwitchState(~isempty(need)), ...
+                'Tooltip', 'Select a red row, then confirm which variable and units to use for it', ...
+                'ButtonPushedFcn', @(~, ~) confirmSel());
+            b.Layout.Row = 2; b.Layout.Column = 2;
+            b2 = uibutton(g, 'push', 'Text', 'Inspect file', 'ButtonPushedFcn', @(~, ~) inspectSel());
+            b2.Layout.Row = 2; b2.Layout.Column = 3;
+            function k = selRow()
+                k = [];
+                if ~isempty(uit.Selection), k = uit.Selection(1); end
+            end
+            function confirmSel()
+                k = selRow();
+                if isempty(k) && numel(need) == 1, k = need; end
+                if isempty(k)
+                    uialert(f, 'Select a row first.', 'Confirm', 'Icon', 'info');
+                    return;
+                end
+                app.confirmFromReport(k);
+                delete(f);
+                app.showLoadReport();
+            end
+            function inspectSel()
+                k = selRow();
+                if isempty(k) || strlength(string(R(k).file)) == 0 || ~isfile(R(k).file)
+                    uialert(f, 'Select a row whose file was found.', 'Inspect', 'Icon', 'info');
+                    return;
+                end
+                app.inspectFileDialog(char(R(k).file));
             end
         end
 
@@ -5282,7 +5332,7 @@ classdef TWS100 < matlab.apps.AppBase
                     k = find(has, 1);
                     app.setStatus(sprintf('%s is not loaded; %s is used instead.', src, P(k).name));
                 end
-                tw = 10 * P(k).data;
+                tw = P(k).data;
                 t = dateshift(P(k).time(:), 'start', 'month');
                 la = P(k).lat;
                 lo = P(k).lon;
@@ -5301,7 +5351,7 @@ classdef TWS100 < matlab.apps.AppBase
             S = zeros(numel(la), numel(t));
             N = S;
             for k = ks
-                X = app.alignToMonths(10 * P(k).data, dateshift(P(k).time(:), 'start', 'month'), t);
+                X = app.alignToMonths(P(k).data, dateshift(P(k).time(:), 'start', 'month'), t);
                 if k ~= k0
                     X = app.regridToTargetGrid(X, P(k).lat, P(k).lon, la, lo);
                 end
@@ -5504,27 +5554,1070 @@ classdef TWS100 < matlab.apps.AppBase
             grid(ax, 'on');
             box(ax, 'on');
         end
+
+        % ================= v3: dataset registry, data folder, layout =================
+
+        function C = theme(~)
+            % Colours and fonts used by the interface (plots keep Times New Roman).
+            C.navy   = [0.110 0.208 0.341];
+            C.accent = [0.000 0.400 0.690];
+            C.accent2 = [0.106 0.553 0.412];
+            C.side   = [0.949 0.957 0.969];
+            C.bg     = [1 1 1];
+            C.text   = [0.15 0.17 0.20];
+            C.muted  = [0.40 0.43 0.48];
+            C.line   = [0.82 0.85 0.89];
+            if ispc
+                C.font = 'Segoe UI';
+            else
+                C.font = 'Helvetica';
+            end
+            C.plotFont = 'Times New Roman';
+        end
+
+        function ensurePath(~)
+            % The package lives in <app folder>/src/+tws (older copies: <app folder>/+tws).
+            if ~isempty(which('tws.registry'))
+                return;
+            end
+            appDir = fileparts(mfilename('fullpath'));
+            if isempty(appDir) || ~isfolder(appDir)
+                appDir = fileparts(which('TWS100'));
+            end
+            if isempty(appDir)
+                appDir = pwd;
+            end
+            if isfolder(fullfile(appDir, 'src', '+tws'))
+                addpath(fullfile(appDir, 'src'));
+            elseif isfolder(fullfile(appDir, '+tws'))
+                addpath(appDir);
+            end
+            if isempty(which('tws.registry'))
+                error('TWS:package', ['The TWS100 function package (src/+tws) was not found next to TWS100.mlapp (%s). ' ...
+                    'Download the whole repository, not the .mlapp alone.'], appDir);
+            end
+        end
+
+        function styleButton(app, b, kind)
+            C = app.theme();
+            b.FontName = C.font;
+            b.FontSize = 12;
+            switch kind
+                case 'primary'
+                    b.BackgroundColor = C.accent;
+                    b.FontColor = [1 1 1];
+                    b.FontWeight = 'bold';
+                case 'go'
+                    b.BackgroundColor = C.accent2;
+                    b.FontColor = [1 1 1];
+                    b.FontWeight = 'bold';
+                otherwise
+                    b.BackgroundColor = [1 1 1];
+                    b.FontColor = C.text;
+                    b.FontWeight = 'normal';
+            end
+        end
+
+        function h = sectionHeading(app, parent, txt)
+            C = app.theme();
+            h = uilabel(parent, 'Text', upper(txt), 'FontName', C.font, 'FontSize', 11, ...
+                'FontWeight', 'bold', 'FontColor', C.navy, 'VerticalAlignment', 'bottom');
+        end
+
+        function buildLayout(app)
+            % Builds the interface around the App Designer components:
+            % header, sidebar with numbered steps, plot area, time slider,
+            % dataset strip and status line. Everything sits in grid
+            % layouts, so the window can be resized freely.
+            C = app.theme();
+            f = app.UIFigure;
+            f.AutoResizeChildren = 'off';
+            f.Name = 'TWS100';
+            f.Color = C.bg;
+            try
+                ss = get(groot, 'ScreenSize');
+                W = max(1100, min(1560, round(ss(3) * 0.94)));
+                H = max(700, min(940, round(ss(4) * 0.86)));
+                f.Position = [max(1, round((ss(3) - W) / 2)), max(40, round((ss(4) - H) / 2)), W, H];
+            catch
+            end
+
+            root = uigridlayout(f, [2 2], 'RowHeight', {58, '1x'}, 'ColumnWidth', {272, '1x'}, ...
+                'Padding', [0 0 0 0], 'RowSpacing', 0, 'ColumnSpacing', 0, 'BackgroundColor', C.bg);
+            app.UI.Root = root;
+
+            % ---- header ----
+            hdr = uigridlayout(root, [2 2], 'RowHeight', {30, 18}, 'ColumnWidth', {'1x', 'fit'}, ...
+                'Padding', [18 5 18 5], 'RowSpacing', 0, 'BackgroundColor', C.navy);
+            hdr.Layout.Row = 1;
+            hdr.Layout.Column = [1 2];
+            app.UI.Title = uilabel(hdr, 'Text', 'TWS100', 'FontName', C.font, 'FontSize', 21, ...
+                'FontWeight', 'bold', 'FontColor', [1 1 1]);
+            app.UI.Title.Layout.Row = 1; app.UI.Title.Layout.Column = 1;
+            app.UI.Subtitle = uilabel(hdr, 'Text', ['Terrestrial water storage anomalies: GRACE, published and ' ...
+                'new reconstructions since 1901, precipitation and groundwater'], 'FontName', C.font, ...
+                'FontSize', 11, 'FontColor', [0.78 0.85 0.93]);
+            app.UI.Subtitle.Layout.Row = 2; app.UI.Subtitle.Layout.Column = 1;
+            app.UI.RegionLbl = uilabel(hdr, 'Text', 'No region selected', 'FontName', C.font, 'FontSize', 13, ...
+                'FontWeight', 'bold', 'FontColor', [1 1 1], 'HorizontalAlignment', 'right');
+            app.UI.RegionLbl.Layout.Row = [1 2]; app.UI.RegionLbl.Layout.Column = 2;
+
+            % ---- sidebar ----
+            rows = {24, 32, 34, 24, 26, 16, 24, 34, 26, 24, 24, 24, 24, 24, 22, 24, 24, 22, 28, 24, 28, '1x', 30};
+            side = uigridlayout(root, [numel(rows) 2], 'RowHeight', rows, 'ColumnWidth', {84, '1x'}, ...
+                'Padding', [16 10 14 10], 'RowSpacing', 5, 'ColumnSpacing', 8, ...
+                'BackgroundColor', C.side, 'Scrollable', 'on');
+            side.Layout.Row = 2; side.Layout.Column = 1;
+            app.UI.Side = side;
+            app.OptsUI.Panel = side;
+            place = @(h, r, c) app.placeIn(h, side, r, c);
+
+            place(app.sectionHeading(side, '1  Region'), 1, [1 2]);
+            b = app.SelectPolygonBasinCountryetcButton;
+            b.Text = 'Select region...';
+            b.Tooltip = 'Pick a river basin, sub-basin, country or your own shapefile polygon. Right-click: plot any NetCDF variable over the region.';
+            app.styleButton(b, 'primary');
+            place(b, 2, [1 2]);
+            app.UI.RegionInfo = uilabel(side, 'Text', 'No region selected yet.', 'FontName', C.font, ...
+                'FontSize', 11, 'FontColor', C.muted, 'WordWrap', 'on', 'VerticalAlignment', 'top');
+            place(app.UI.RegionInfo, 3, [1 2]);
+
+            place(app.sectionHeading(side, '2  Data'), 4, [1 2]);
+            app.UI.DataFolderBtn = uibutton(side, 'push', 'Text', 'Data folder...', ...
+                'Tooltip', 'Choose the folder that holds the downloaded TWS100 data (remembered between sessions)', ...
+                'ButtonPushedFcn', @(~, ~) app.chooseDataFolder());
+            app.styleButton(app.UI.DataFolderBtn, 'plain');
+            place(app.UI.DataFolderBtn, 5, 1);
+            app.UI.CheckBtn = uibutton(side, 'push', 'Text', 'Check data', ...
+                'Tooltip', 'List every dataset, boundary layer and well file, and whether it was found', ...
+                'ButtonPushedFcn', @(~, ~) app.showDataCheck());
+            app.styleButton(app.UI.CheckBtn, 'plain');
+            place(app.UI.CheckBtn, 5, 2);
+            l = uilabel(side, 'Text', 'Groundwater wells', 'FontName', C.font, 'FontSize', 11, 'FontColor', C.muted);
+            place(l, 6, [1 2]);
+            app.UI.Wells = uidropdown(side, 'FontName', C.font, 'FontSize', 11, ...
+                'Tooltip', 'In-situ well file used for CGWB groundwater (wells are clipped to the region)', ...
+                'ValueChangedFcn', @(s, ~) app.onWellSourceChanged(s.Value));
+            place(app.UI.Wells, 7, [1 2]);
+            app.refreshWellList();
+            b = app.LoadDataButton;
+            b.Text = 'Load data';
+            b.Tooltip = 'Read every dataset in config/datasets.json for the selected region';
+            app.styleButton(b, 'go');
+            place(b, 8, [1 2]);
+            app.OptsUI.Report = uibutton(side, 'push', 'Text', 'Load report', ...
+                'Tooltip', 'Which files were loaded, the variable and units read, unit conversions and any problems', ...
+                'ButtonPushedFcn', @(~, ~) app.showLoadReport());
+            app.styleButton(app.OptsUI.Report, 'plain');
+            place(app.OptsUI.Report, 9, 1);
+            app.UI.InspectBtn = uibutton(side, 'push', 'Text', 'Inspect NetCDF...', ...
+                'Tooltip', 'Show the metadata of any NetCDF file: variables, dimensions, coordinates, time, units, fill values, scale factors, compression; and which variable and unit conversion TWS100 would use', ...
+                'ButtonPushedFcn', @(~, ~) app.inspectFileDialog(''));
+            app.styleButton(app.UI.InspectBtn, 'plain');
+            place(app.UI.InspectBtn, 9, 2);
+
+            place(app.sectionHeading(side, '3  View'), 10, [1 2]);
+            lab = @(h, txt) set(h, 'Text', txt, 'FontName', C.font, 'FontSize', 12, 'FontColor', C.text, ...
+                'BackgroundColor', 'none', 'HorizontalAlignment', 'left');
+            lab(app.PlotTypeDropDownLabel, 'Plot type');
+            place(app.PlotTypeDropDownLabel, 11, 1);
+            app.PlotTypeDropDown.FontName = C.font; app.PlotTypeDropDown.FontSize = 12;
+            app.PlotTypeDropDown.BackgroundColor = [1 1 1];
+            place(app.PlotTypeDropDown, 11, 2);
+            lab(app.TimescaleDropDownLabel, 'Time scale');
+            place(app.TimescaleDropDownLabel, 12, 1);
+            app.TimescaleDropDown.FontName = C.font; app.TimescaleDropDown.FontSize = 12;
+            app.TimescaleDropDown.BackgroundColor = [1 1 1];
+            place(app.TimescaleDropDown, 12, 2);
+            l = uilabel(side); lab(l, 'Values'); place(l, 13, 1);
+            app.OptsUI.Mode = uidropdown(side, 'FontName', C.font, 'FontSize', 12, ...
+                'Items', {'Absolute', 'Anomaly (long-term mean)', 'Anomaly (seasonal)'}, 'Value', 'Absolute', ...
+                'Tooltip', 'Absolute values, or deviations from the mean of the baseline years (seasonal: from the calendar-month mean)', ...
+                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
+            place(app.OptsUI.Mode, 13, 2);
+            l = uilabel(side); lab(l, 'Baseline'); place(l, 14, 1);
+            app.OptsUI.Base = uieditfield(side, 'text', 'Value', '', 'FontName', C.font, 'FontSize', 12, ...
+                'Placeholder', 'full record, or e.g. 2004-2009', ...
+                'Tooltip', 'Reference years for anomalies, e.g. 2004-2009. Empty = full record of each series.', ...
+                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
+            place(app.OptsUI.Base, 14, 2);
+            app.OptsUI.Mean = uicheckbox(side, 'Text', 'Mean and range of checked TWSA series', ...
+                'FontName', C.font, 'FontSize', 11, ...
+                'Tooltip', 'Plot the mean and the min-max range of all checked TWSA series', ...
+                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
+            place(app.OptsUI.Mean, 15, [1 2]);
+
+            place(app.sectionHeading(side, '4  Analysis'), 16, [1 2]);
+            l = uilabel(side); lab(l, 'GWSA from'); place(l, 17, 1);
+            app.OptsUI.GWSrc = uidropdown(side, 'FontName', C.font, 'FontSize', 12, ...
+                'Items', {'JPL', 'CSR', 'GSFC', 'Mean of GRACE'}, 'Value', 'JPL', ...
+                'Tooltip', 'GRACE product used for TWSA in GWSA = TWSA - SM - SWE - SW, and for the uncertainty method', ...
+                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
+            place(app.OptsUI.GWSrc, 17, 2);
+            app.OptsUI.Unc = uicheckbox(side, 'Text', 'Show GRACE-REC uncertainty band', ...
+                'FontName', C.font, 'FontSize', 11, ...
+                'Tooltip', 'Show the ensemble band of the last run (Humphrey and Gudmundsson 2019, ESSD 11, 1153)', ...
+                'ValueChangedFcn', @(~, ~) app.onOptionChanged());
+            place(app.OptsUI.Unc, 18, [1 2]);
+            app.OptsUI.RunUnc = uibutton(side, 'push', 'Text', 'Run GRACE-REC method', ...
+                'Tooltip', 'Calibrate GRACE-REC on the loaded data and build a 100-member ensemble', ...
+                'ButtonPushedFcn', @(~, ~) app.runUncertainty());
+            app.styleButton(app.OptsUI.RunUnc, 'plain');
+            place(app.OptsUI.RunUnc, 19, [1 2]);
+
+            place(app.sectionHeading(side, '5  Export'), 20, [1 2]);
+            b = app.ExportPlotButton;
+            b.Text = 'Export plot...';
+            app.styleButton(b, 'plain');
+            place(b, 21, [1 2]);
+            app.UI.DataLbl = uilabel(side, 'Text', '', 'FontName', C.font, 'FontSize', 10, ...
+                'FontColor', C.muted, 'WordWrap', 'on', 'VerticalAlignment', 'bottom');
+            place(app.UI.DataLbl, 23, [1 2]);
+            app.updateDataLabel();
+
+            % ---- main area ----
+            main = uigridlayout(root, [5 1], 'RowHeight', {'1x', 56, 20, 176, 22}, ...
+                'Padding', [14 6 14 6], 'RowSpacing', 6, 'BackgroundColor', C.bg);
+            main.Layout.Row = 2; main.Layout.Column = 2;
+            app.UI.Main = main;
+
+            pp = uipanel(main, 'BorderType', 'line', 'BackgroundColor', [1 1 1], ...
+                'HighlightColor', C.line, 'AutoResizeChildren', 'off');
+            pp.Layout.Row = 1;
+            app.UI.PlotPanel = pp;
+            app.UIAxes.Parent = pp;
+            app.UIAxes.Units = 'pixels';
+            app.UIAxes.FontName = C.plotFont;
+            app.MainAxesOriginalPosition = [];
+            pp.SizeChangedFcn = @(~, ~) app.layoutPlotPanel();
+
+            sg = uigridlayout(main, [1 2], 'ColumnWidth', {96, '1x'}, 'Padding', [0 0 6 0], ...
+                'ColumnSpacing', 10, 'BackgroundColor', C.bg);
+            sg.Layout.Row = 2;
+            lb = app.TimeSpan19012025SliderLabel;
+            lb.Parent = sg;
+            lb.Layout.Row = 1; lb.Layout.Column = 1;
+            lb.FontName = C.font; lb.FontSize = 11; lb.FontColor = C.text;
+            lb.HorizontalAlignment = 'right';
+            sl = app.TimeSpan19012025Slider;
+            sl.Parent = sg;
+            sl.Layout.Row = 1; sl.Layout.Column = 2;
+            sl.FontName = C.font; sl.FontSize = 11;
+
+            hg = uigridlayout(main, [1 2], 'ColumnWidth', {'fit', '1x'}, 'Padding', [0 0 0 0], 'BackgroundColor', C.bg);
+            hg.Layout.Row = 3;
+            h = app.sectionHeading(hg, 'Datasets and analyses (tick to plot)');
+            h.Layout.Column = 1;
+            app.UI.ProvideHint = uilabel(hg, 'Text', ...
+                '"Provide_data" adds your own NetCDF file or well table to a group.', ...
+                'FontName', C.font, 'FontSize', 10, 'FontColor', C.muted, 'HorizontalAlignment', 'right');
+            app.UI.ProvideHint.Layout.Column = 2;
+
+            trees = {app.This_Study, app.RTWSA, app.TWSA, app.Precipitation, app.validation1, app.Trend, app.evalution_metrices};
+            caps = {'This study', 'Published reconstructions', 'GRACE / GRACE-FO', 'Precipitation', ...
+                'Validation', 'Trend', 'Evaluation'};
+            tg = uigridlayout(main, [2 numel(trees)], 'RowHeight', {16, '1x'}, ...
+                'ColumnWidth', repmat({'1x'}, 1, numel(trees)), 'Padding', [0 0 0 0], ...
+                'RowSpacing', 2, 'ColumnSpacing', 8, 'BackgroundColor', C.bg);
+            tg.Layout.Row = 4;
+            app.UI.Trees = tg;
+            for k = 1:numel(trees)
+                c = uilabel(tg, 'Text', caps{k}, 'FontName', C.font, 'FontSize', 10, ...
+                    'FontWeight', 'bold', 'FontColor', C.muted);
+                c.Layout.Row = 1; c.Layout.Column = k;
+                t = trees{k};
+                t.Parent = tg;
+                t.Layout.Row = 2; t.Layout.Column = k;
+                t.BackgroundColor = [0.985 0.988 0.992];
+                t.FontName = C.font;
+                t.FontSize = 11;
+                try
+                    expand(t, 'all');
+                catch
+                end
+            end
+
+            app.OptsUI.Status = uilabel(main, 'Text', 'Select a region, then press Load data.', ...
+                'FontName', C.font, 'FontSize', 11, 'FontAngle', 'italic', 'FontColor', C.muted);
+            app.OptsUI.Status.Layout.Row = 5;
+            drawnow limitrate;
+            app.layoutPlotPanel();
+        end
+
+        function placeIn(~, h, parent, r, c)
+            h.Parent = parent;
+            h.Layout.Row = r;
+            h.Layout.Column = c;
+        end
+
+        function layoutPlotPanel(app)
+            % Main axes fill the plot panel; with the validation side axes
+            % the panel is split 60/40, as createDynamicAxes does.
+            if ~isfield(app.UI, 'PlotPanel') || ~isvalid(app.UI.PlotPanel)
+                return;
+            end
+            p = getpixelposition(app.UI.PlotPanel);
+            w = max(p(3) - 20, 200);
+            h = max(p(4) - 16, 150);
+            full = [10 8 w h];
+            app.UIAxes.Units = 'pixels';
+            if ~isempty(app.DynamicAxes) && isvalid(app.DynamicAxes) && strcmp(app.DynamicAxes.Visible, 'on')
+                pad = 15;
+                mw = round((w - pad) * 0.60);
+                app.UIAxes.Position = [full(1) full(2) mw h];
+                app.DynamicAxes.Units = 'pixels';
+                app.DynamicAxes.Position = [full(1) + mw + pad, full(2), w - mw - pad, h];
+            else
+                app.UIAxes.Position = full;
+            end
+            app.MainAxesOriginalPosition = full;
+            app.MainAxesOriginalUnits = 'pixels';
+        end
+
+        function k = plotFontScale(app)
+            % Font scale of the plots: the plot panel size relative to the
+            % original axes (1231 x 734 px), limited to 0.7-1.3, so labels
+            % stay in proportion on small and large screens.
+            k = 1;
+            if isfield(app.UI, 'PlotPanel') && isvalid(app.UI.PlotPanel)
+                p = getpixelposition(app.UI.PlotPanel);
+                k = min(p(3) / 1231, p(4) / 734) * 1.15;
+            end
+            k = min(max(k, 0.7), 1.3);
+        end
+
+        function updateDataLabel(app)
+            if ~isfield(app.UI, 'DataLbl') || ~isvalid(app.UI.DataLbl)
+                return;
+            end
+            r = tws.dataRoots(app.DataRootOverride);
+            p = app.getGlobalDataPaths();
+            hit = '';
+            for k = 1:numel(r)
+                if p.JPL ~= "" && startsWith(lower(char(p.JPL)), lower(r{k}))
+                    hit = r{k};
+                    break;
+                end
+            end
+            if isempty(hit)
+                app.UI.DataLbl.Text = 'Data folder: not found. Use "Data folder..." or see data/README.md.';
+                app.UI.DataLbl.FontColor = [0.75 0.1 0.1];
+            else
+                app.UI.DataLbl.Text = ['Data folder: ' hit];
+                app.UI.DataLbl.FontColor = app.theme().muted;
+            end
+            app.UI.DataLbl.Tooltip = strjoin(r, newline);
+        end
+
+        function setRegionLabel(app)
+            if ~isfield(app.UI, 'RegionLbl') || ~isvalid(app.UI.RegionLbl)
+                return;
+            end
+            if isempty(app.SelectedRegionName)
+                app.UI.RegionLbl.Text = 'No region selected';
+                app.UI.RegionInfo.Text = 'No region selected yet.';
+                return;
+            end
+            app.UI.RegionLbl.Text = sprintf('%s: %s', app.SelectedRegionType, app.SelectedRegionName);
+            P = app.SelectedRegionPolygon;
+            app.UI.RegionInfo.Text = sprintf('%s "%s"\n%.2f to %.2f E, %.2f to %.2f N', app.SelectedRegionType, ...
+                app.SelectedRegionName, min(P(:, 1)), max(P(:, 1)), min(P(:, 2)), max(P(:, 2)));
+            app.UI.RegionInfo.Tooltip = char(app.RegionLayer);
+        end
+
+        function refreshWellList(app)
+            if ~isfield(app.UI, 'Wells') || ~isvalid(app.UI.Wells)
+                return;
+            end
+            R = tws.registry();
+            if isempty(R.wells)
+                app.UI.Wells.Items = {'(no well file defined)'};
+                return;
+            end
+            app.UI.Wells.Items = {R.wells.label};
+            app.UI.Wells.ItemsData = {R.wells.id};
+            w = tws.wellSource();
+            app.UI.Wells.Value = w.id;
+        end
+
+        function onWellSourceChanged(app, id)
+            tws.wellSource(id);
+            app.CGWBData = []; app.CGWBAnomalies = []; app.CGWBAvg = [];
+            app.setStatus('Well source changed. Press Load data to read it for the region.');
+        end
+
+        function chooseDataFolder(app)
+            start = app.DataRootOverride;
+            if strlength(string(start)) == 0
+                start = pwd;
+            end
+            d = uigetdir(char(start), 'Folder that holds the TWS100 data (GRACE, Precipitation, ...)');
+            figure(app.UIFigure);
+            if isequal(d, 0)
+                return;
+            end
+            app.DataRootOverride = string(d);
+            tws.setDataRoot(d);
+            app.updateDataLabel();
+            app.showDataCheck();
+        end
+
+        function showDataCheck(app)
+            T = tws.checkData(app.DataRootOverride, false);
+            f = uifigure('Name', 'TWS100 data check', 'Position', [140 120 1100 560]);
+            g = uigridlayout(f, [2 1], 'RowHeight', {44, '1x'});
+            r = tws.dataRoots(app.DataRootOverride);
+            nMiss = nnz(strcmp(T.Status, 'MISSING') & strcmp(T.ReadByApp, 'yes'));
+            uilabel(g, 'WordWrap', 'on', 'FontName', app.theme().font, 'Text', sprintf( ...
+                '%d of %d entries found; %d file(s) read by the app are missing. First data folder searched: %s', ...
+                nnz(strcmp(T.Status, 'found')), height(T), nMiss, strjoin(r(1:min(1, end)), '')));
+            uit = uitable(g, 'Data', T(:, {'Kind', 'Id', 'Label', 'Group', 'ReadByApp', 'Status', 'SizeMB', 'Path'}), ...
+                'ColumnWidth', {70, 130, 250, 90, 70, 70, 60, 'auto'});
+            bad = find(strcmp(T.Status, 'MISSING'));
+            if ~isempty(bad)
+                addStyle(uit, uistyle('FontColor', [0.75 0 0]), 'row', bad);
+            end
+        end
+
+        function [d, t, la, lo, mn] = loadEntry(app, e, polygon)
+            % Reads one registry entry for the region, converting water
+            % depths to mm (units attribute, or the registry units when the
+            % file has none). Records the outcome in the load report.
+            file = tws.resolveDataset(e, app.DataRootOverride);
+            opts = struct('applyGain', logical(e.applyGain) && app.ApplyJPLScaleFactor, ...
+                'toMM', true, 'units', e.units, 'forceUnits', e.unitsOverride, 'quantity', app.quantityOf(e));
+            [d, t, la, lo, mn, S] = tws.loadBasinDataset(file, e.var, e.lat, e.lon, e.time, polygon, e.label, opts);
+            S.id = e.id;
+            if file == ""
+                S.file = string(e.file);
+            end
+            app.addReport(S);
+            if ~S.ok
+                app.LoadWarnings{end+1} = S.msg;
+                fprintf('[TWS100] %s\n', S.msg);
+            end
+            if ~isempty(t)
+                t = t(:);
+            end
+        end
+
+        function loadRegistryDatasets(app, polygon, dlg)
+            % Every dataset with load = true in config/datasets.json (and
+            % config/user_datasets.json). Entries with an app property
+            % prefix fill those properties, so all existing plots and
+            % analyses use them; other entries are kept in app.Extra and
+            % get a node in their group's tree.
+            R = tws.registry();
+            E = R.datasets([R.datasets.load]);
+            app.Extra = struct();
+            n = numel(E);
+            for k = 1:n
+                e = E(k);
+                if nargin > 2 && isvalid(dlg)
+                    dlg.Message = sprintf('Reading %s (%d of %d)...', e.label, k, n);
+                    dlg.Value = k / (n + 2);
+                end
+                [d, t, la, lo, mn] = app.loadEntry(e, polygon);
+                if ~isempty(e.prop)
+                    try
+                        app.([e.prop 'Data']) = d;
+                        app.([e.prop 'Time']) = t;
+                        app.([e.prop 'Lat']) = la;
+                        app.([e.prop 'Lon']) = lo;
+                        app.([e.prop 'MN']) = mn;
+                        continue;
+                    catch ME
+                        app.LoadWarnings{end+1} = sprintf('%s: app property %s not found (%s); kept as an extra dataset.', ...
+                            e.id, e.prop, ME.message);
+                    end
+                end
+                key = matlab.lang.makeValidName(e.id);
+                app.Extra.(key) = struct('id', e.id, 'label', e.label, 'group', e.group, 'node', e.node, ...
+                    'Data', d, 'Time', t, 'Lat', la, 'Lon', lo, 'MN', mn);
+            end
+            app.syncExtraNodes();
+        end
+
+        function parent = groupParentNode(app, group)
+            switch lower(group)
+                case 'grace'
+                    parent = app.GRACETWSANode;
+                case 'reconstruction'
+                    parent = app.Previous_TWSANode;
+                case 'this_study'
+                    parent = app.ThisStudyNode;
+                case 'precipitation'
+                    parent = app.PrecipitationNode;
+                otherwise
+                    parent = [];
+            end
+        end
+
+        function syncExtraNodes(app)
+            % Adds a tree node for every extra dataset (one without an app
+            % property), just above "Provide_data" in its group.
+            keys = fieldnames(app.Extra);
+            for k = 1:numel(keys)
+                x = app.Extra.(keys{k});
+                parent = app.groupParentNode(x.group);
+                if isempty(parent)
+                    continue;
+                end
+                txt = x.node;
+                if isempty(txt)
+                    txt = x.id;
+                end
+                kids = parent.Children;
+                if any(strcmp({kids.Text}, txt))
+                    continue;
+                end
+                n = uitreenode(parent, 'Text', txt, 'NodeData', x.id);
+                pd = kids(strcmp({kids.Text}, 'Provide_data'));
+                if ~isempty(pd)
+                    try
+                        move(n, pd(1), 'before');
+                    catch
+                    end
+                end
+            end
+        end
+
+        function x = extraByNode(app, rawName)
+            x = [];
+            keys = fieldnames(app.Extra);
+            for k = 1:numel(keys)
+                e = app.Extra.(keys{k});
+                if strcmp(e.node, rawName) || strcmp(e.id, rawName)
+                    x = e;
+                    return;
+                end
+            end
+        end
+
+        function REC = extraREC(app, rawName, scale, decadeStarts, tEnd, startYr, agg)
+            % [min; max; mean] rows (all equal) of an extra dataset on the
+            % axis of the current time scale, built like the single-product
+            % reconstructions (L21, D23, M25): basin mean on the monthly
+            % axis, then calendar-year or decade means. AGG = 'precip'
+            % follows the precipitation plots instead: annual sums and
+            % decadal mean annual totals (monthly mean x 12).
+            if nargin < 7, agg = 'mean'; end
+            REC = [];
+            x = app.extraByNode(rawName);
+            if isempty(x) || isempty(x.Data)
+                if ~isempty(x)
+                    app.setStatus(sprintf('%s has no data for this region.', x.label));
+                end
+                return;
+            end
+            m = NaN(1, app.NMonths);
+            ok = x.MN >= 1 & x.MN <= app.NMonths;
+            ba = app.weightedBasinMean(x.Data, x.Lat);
+            m(x.MN(ok)) = ba(ok);
+            switch scale
+                case 'Monthly'
+                    s = m;
+                case 'Annual'
+                    s = NaN(1, app.NYears);
+                    for y = 1:app.NYears
+                        v = m((y - 1) * 12 + 1 : y * 12);
+                        if any(~isnan(v))
+                            if strcmp(agg, 'precip')
+                                s(y) = sum(v, 'omitnan');
+                            else
+                                s(y) = mean(v, 'omitnan');
+                            end
+                        end
+                    end
+                otherwise
+                    s = NaN(1, numel(decadeStarts));
+                    for i = 1:numel(decadeStarts)
+                        y1 = decadeStarts(i);
+                        y2 = min(y1 + 9, tEnd);
+                        a = max((y1 - startYr) * 12 + 1, 1);
+                        b = min((y2 - startYr + 1) * 12, numel(m));
+                        v = m(a:b);
+                        if any(~isnan(v))
+                            s(i) = mean(v, 'omitnan');
+                            if strcmp(agg, 'precip')
+                                s(i) = s(i) * 12;
+                            end
+                        end
+                    end
+            end
+            REC = repmat(s, 3, 1);
+        end
+
+        function c = extraColor(app, rawName)
+            % Fixed colour per extra dataset, from its position in the list.
+            pal = [0.55 0.34 0.64; 0.13 0.55 0.13; 0.80 0.47 0.65; 0.30 0.30 0.70; ...
+                0.65 0.50 0.05; 0.00 0.55 0.55; 0.60 0.20 0.20];
+            keys = fieldnames(app.Extra);
+            k = 1;
+            for i = 1:numel(keys)
+                if strcmp(app.Extra.(keys{i}).node, rawName)
+                    k = i;
+                    break;
+                end
+            end
+            c = pal(mod(k - 1, size(pal, 1)) + 1, :);
+        end
+
+        function handled = handleProvideData(app, tree)
+            % "Provide_data" nodes: add the user's own file to that group.
+            handled = false;
+            nodes = tree.CheckedNodes;
+            if isempty(nodes)
+                return;
+            end
+            hit = nodes(strcmp({nodes.Text}, 'Provide_data'));
+            if isempty(hit)
+                return;
+            end
+            handled = true;
+            tree.CheckedNodes = nodes(~strcmp({nodes.Text}, 'Provide_data'));
+            if any(nodes == hit(1).Parent)
+                % the whole group was ticked: plot it, do not open the dialog
+                handled = false;
+                return;
+            end
+            parentText = hit(1).Parent.Text;
+            switch parentText
+                case 'GRACE TWSA'
+                    app.addDatasetDialog('grace');
+                case 'Previous_TWSA'
+                    app.addDatasetDialog('reconstruction');
+                case 'Precipitation'
+                    app.addDatasetDialog('precipitation');
+                case 'Groundwater'
+                    app.addWellFileDialog();
+                otherwise
+                    app.addDatasetDialog('reconstruction');
+            end
+        end
+
+        function addDatasetDialog(app, group)
+            % Registers a NetCDF file in config/user_datasets.json, so it is
+            % loaded with the other datasets from now on. The variable and
+            % the units are proposed from the file's metadata and confirmed
+            % by the user before the entry is saved.
+            [fn, fp] = uigetfile({'*.nc;*.nc4', 'NetCDF (*.nc, *.nc4)'}, sprintf('NetCDF file to add to %s', group));
+            figure(app.UIFigure);
+            if isequal(fn, 0)
+                return;
+            end
+            file = fullfile(fp, fn);
+            [~, base] = fileparts(fn);
+            e = struct('id', ['USER_' matlab.lang.makeValidName(base)], 'label', base, 'group', group, ...
+                'node', matlab.lang.makeValidName(base), 'prop', '', 'file', file, 'patterns', {{}}, ...
+                'var', '', 'lat', '', 'lon', '', 'time', '', 'units', '', 'unitsOverride', '', ...
+                'applyGain', false, 'load', true, 'reference', base, 'quantity', app.quantityOf(group), ...
+                'note', 'Added from the app (Provide_data); variable and units confirmed in the metadata dialog.');
+            e = app.confirmDatasetDialog(e, true);
+            if isempty(e)
+                return;
+            end
+            try
+                tws.addUserEntry('datasets', e);
+            catch ME
+                uialert(app.UIFigure, ME.message, 'Add dataset', 'Icon', 'error');
+                return;
+            end
+            msg = sprintf('%s was added to config/user_datasets.json.', e.label);
+            if ~isempty(app.SelectedRegionPolygon) && ~isempty(app.LoadReport)
+                R = tws.registry(true);
+                ee = R.datasets(strcmp({R.datasets.id}, e.id));
+                [d, t, la, lo, mn] = app.loadEntry(ee, app.SelectedRegionPolygon);
+                app.Extra.(matlab.lang.makeValidName(ee.id)) = struct('id', ee.id, 'label', ee.label, ...
+                    'group', ee.group, 'node', ee.node, 'Data', d, 'Time', t, 'Lat', la, 'Lon', lo, 'MN', mn);
+                app.syncExtraNodes();
+                app.updateSliderRange();
+                msg = sprintf('%s It was read for %s: %s', msg, app.SelectedRegionName, app.LoadReport(end).msg);
+            end
+            uialert(app.UIFigure, msg, 'Add dataset', 'Icon', 'success');
+        end
+
+        function q = quantityOf(~, groupOrEntry)
+            % Physical quantity expected for a dataset group (used to pick
+            % the variable and to check its units).
+            if isstruct(groupOrEntry)
+                if isfield(groupOrEntry, 'quantity') && ~isempty(groupOrEntry.quantity)
+                    q = char(groupOrEntry.quantity);
+                    return;
+                end
+                g = groupOrEntry.group;
+            else
+                g = groupOrEntry;
+            end
+            switch lower(char(g))
+                case {'grace', 'reconstruction', 'this_study', 'previous_twsa', 'tws'}
+                    q = 'tws';
+                case 'precipitation'
+                    q = 'precipitation';
+                otherwise
+                    q = '';
+            end
+        end
+
+        function e = confirmDatasetDialog(app, e, isNew)
+            % Shows the file's variables with their metadata, the variable
+            % TWS100 identified and how its units would be converted, and
+            % lets the user confirm or change both. Returns the updated
+            % registry entry, or [] if cancelled. Nothing is guessed: if the
+            % units are missing or not recognised, the user must pick them.
+            file = char(e.file);
+            if ~isfile(file)
+                file = char(tws.resolveDataset(e, app.DataRootOverride));
+            end
+            try
+                M = tws.ncInspect(file);
+            catch ME
+                uialert(app.UIFigure, sprintf('Could not read the metadata of %s:\n%s', file, ME.message), ...
+                    'Dataset metadata', 'Icon', 'error');
+                e = [];
+                return;
+            end
+            q = app.quantityOf(e);
+            [vBest, conf, C] = tws.identifyVariable(M, q);
+            if ~isempty(e.var) && any(M.vars.Name == string(e.var))
+                vBest = char(e.var); conf = 'set in the dataset list';
+            end
+            C = app.theme();
+            d = uifigure('Name', 'Dataset metadata', 'Position', [180 120 980 600], 'WindowStyle', 'modal', 'Color', C.bg);
+            g = uigridlayout(d, [7 4], 'RowHeight', {44, '1x', 22, 26, 26, 48, 34}, 'ColumnWidth', {150, '1x', 150, '1x'}, ...
+                'Padding', [14 12 14 12], 'RowSpacing', 6);
+            hdr = uilabel(g, 'Text', sprintf('%s\n%s, %.1f MB; lat "%s", lon "%s", time "%s" (%s); %s', file, M.format, M.sizeMB, ...
+                M.lat, M.lon, M.time, M.timeUnits, timeText(M)), 'FontName', C.font, 'FontSize', 11, 'WordWrap', 'on');
+            hdr.Layout.Row = 1; hdr.Layout.Column = [1 4];
+            V = M.vars(:, {'Name', 'Dimensions', 'Size', 'Datatype', 'Units', 'LongName', 'StandardName', 'FillValue', 'ScaleFactor', 'AddOffset', 'Role'});
+            t = uitable(g, 'Data', V, 'ColumnWidth', {130, 120, 100, 60, 90, 'auto', 120, 70, 60, 60, 120}, 'FontName', C.font);
+            t.Layout.Row = 2; t.Layout.Column = [1 4];
+            dataVars = cellstr(M.vars.Name(startsWith(M.vars.Role, ["data", "field"])));
+            if isempty(dataVars), dataVars = cellstr(M.vars.Name); end
+            if isempty(vBest), vBest = dataVars{1}; end
+            info = uilabel(g, 'Text', '', 'FontName', C.font, 'FontSize', 11, 'FontWeight', 'bold');
+            info.Layout.Row = 3; info.Layout.Column = [1 4];
+            l = uilabel(g, 'Text', 'Variable', 'FontName', C.font); l.Layout.Row = 4; l.Layout.Column = 1;
+            ddV = uidropdown(g, 'Items', dataVars, 'Value', vBest, 'FontName', C.font);
+            ddV.Layout.Row = 4; ddV.Layout.Column = 2;
+            l = uilabel(g, 'Text', 'Quantity', 'FontName', C.font); l.Layout.Row = 4; l.Layout.Column = 3;
+            qItems = {'tws', 'precipitation', 'soil_moisture', 'swe', 'runoff', 'evapotranspiration', 'temperature', 'other'};
+            if isempty(q), q = 'other'; end
+            ddQ = uidropdown(g, 'Items', qItems, 'Value', q, 'FontName', C.font);
+            ddQ.Layout.Row = 4; ddQ.Layout.Column = 4;
+            l = uilabel(g, 'Text', 'Units to use', 'FontName', C.font); l.Layout.Row = 5; l.Layout.Column = 1;
+            uItems = {'(as in file)', 'mm', 'cm', 'm', 'kg m-2', 'mm/month', 'mm/day', 'kg m-2 s-1', 'K', 'degC'};
+            ddU = uidropdown(g, 'Items', uItems, 'Value', '(as in file)', 'FontName', C.font);
+            if ~isempty(e.unitsOverride) && any(strcmp(uItems, e.unitsOverride)), ddU.Value = e.unitsOverride; end
+            ddU.Layout.Row = 5; ddU.Layout.Column = 2;
+            if isNew
+                l = uilabel(g, 'Text', 'Short name (tree)', 'FontName', C.font); l.Layout.Row = 5; l.Layout.Column = 3;
+                edN = uieditfield(g, 'text', 'Value', e.node, 'FontName', C.font);
+                edN.Layout.Row = 5; edN.Layout.Column = 4;
+            end
+            note = uilabel(g, 'Text', '', 'FontName', C.font, 'FontSize', 11, 'WordWrap', 'on');
+            note.Layout.Row = 6; note.Layout.Column = [1 4];
+            bOK = uibutton(g, 'push', 'Text', 'Use this variable and units', 'FontName', C.font);
+            app.styleButton(bOK, 'go');
+            bOK.Layout.Row = 7; bOK.Layout.Column = [3 4];
+            bX = uibutton(g, 'push', 'Text', 'Cancel', 'FontName', C.font, 'ButtonPushedFcn', @(~, ~) delete(d));
+            app.styleButton(bX, 'plain');
+            bX.Layout.Row = 7; bX.Layout.Column = 2;
+            ok = false;
+            ddV.ValueChangedFcn = @(~, ~) refreshNote();
+            ddQ.ValueChangedFcn = @(~, ~) refreshNote();
+            ddU.ValueChangedFcn = @(~, ~) refreshNote();
+            bOK.ButtonPushedFcn = @(~, ~) accept();
+            refreshNote();
+            info.Text = sprintf('Identified variable for "%s": %s (%s).', q, vBest, conf);
+            uiwait(d);
+            if ~ok
+                e = [];
+            end
+
+            function refreshNote()
+                k = find(M.vars.Name == string(ddV.Value), 1);
+                fu = char(M.vars.Units(k));
+                u = fu;
+                if ~strcmp(ddU.Value, '(as in file)'), u = ddU.Value; end
+                qq = ddQ.Value; if strcmp(qq, 'other'), qq = ''; end
+                U = tws.unitInfo(u, qq);
+                txt = sprintf('Units in file: "%s". Interpretation: %s.', fu, U.note);
+                if U.ok
+                    bOK.Enable = 'on';
+                    note.FontColor = [0 0.4 0];
+                else
+                    bOK.Enable = 'off';
+                    note.FontColor = [0.75 0 0];
+                    txt = [txt ' Choose the units this variable is stored in.'];
+                end
+                if ~isempty(M.vars.LongName(k)) && strlength(M.vars.LongName(k)) > 0
+                    txt = sprintf('%s  long_name: %s.', txt, M.vars.LongName(k));
+                end
+                note.Text = txt;
+            end
+
+            function accept()
+                e.var = ddV.Value;
+                e.lat = M.lat; e.lon = M.lon; e.time = M.time;
+                qq = ddQ.Value; if strcmp(qq, 'other'), qq = ''; end
+                e.quantity = qq;
+                if ~strcmp(ddU.Value, '(as in file)')
+                    e.unitsOverride = ddU.Value;
+                end
+                if isNew
+                    e.node = matlab.lang.makeValidName(edN.Value);
+                    e.id = ['USER_' e.node];
+                    e.label = edN.Value;
+                end
+                ok = true;
+                delete(d);
+            end
+
+            function s = timeText(M)
+                if isnat(M.tStart)
+                    s = 'time not decoded';
+                else
+                    s = sprintf('%s to %s, %d steps', string(M.tStart, 'MMM yyyy'), string(M.tEnd, 'MMM yyyy'), M.nTime);
+                end
+                if ~isempty(M.warnings)
+                    s = sprintf('%s. Warnings: %s', s, strjoin(M.warnings, ' '));
+                end
+            end
+        end
+
+        function inspectFileDialog(app, file)
+            % Metadata viewer for any NetCDF file, read with tws.ncInspect.
+            % For each gridded variable it shows how TWS100 interprets the
+            % units, and which variable it would pick for TWS and for
+            % precipitation.
+            if isempty(file)
+                start = '';
+                r = tws.dataRoots(app.DataRootOverride);
+                if ~isempty(r), start = r{1}; end
+                [fn, fp] = uigetfile({'*.nc;*.nc4', 'NetCDF (*.nc, *.nc4)'}, 'NetCDF file to inspect', start);
+                figure(app.UIFigure);
+                if isequal(fn, 0), return; end
+                file = fullfile(fp, fn);
+            end
+            try
+                M = tws.ncInspect(file);
+            catch ME
+                uialert(app.UIFigure, sprintf('Could not read %s:\n%s', file, ME.message), 'Inspect NetCDF', 'Icon', 'error');
+                return;
+            end
+            C = app.theme();
+            V = M.vars;
+            interp = strings(height(V), 1);
+            for k = 1:height(V)
+                if startsWith(V.Role(k), ["data", "field"])
+                    U = tws.unitInfo(V.Units(k), '');
+                    interp(k) = U.note;
+                end
+            end
+            T = [V(:, {'Name', 'Role', 'Dimensions', 'Size', 'Datatype', 'Units'}), table(interp, 'VariableNames', {'TWS100 units'}), ...
+                V(:, {'LongName', 'StandardName', 'FillValue', 'MissingValue', 'ScaleFactor', 'AddOffset', 'Deflate', 'Chunking'})];
+            [vt, ct] = tws.identifyVariable(M, 'tws');
+            [vp, cp] = tws.identifyVariable(M, 'precipitation');
+            f = uifigure('Name', ['Inspect NetCDF: ' char(M.file)], 'Position', [120 100 1180 620], 'Color', C.bg);
+            g = uigridlayout(f, [3 1], 'RowHeight', {78, '1x', 48}, 'Padding', [12 10 12 10]);
+            if isnat(M.tStart), tt = 'time not decoded'; else, tt = sprintf('%s to %s (%d steps, %s)', ...
+                    string(M.tStart, 'MMM yyyy'), string(M.tEnd, 'MMM yyyy'), M.nTime, M.timeUnits); end
+            head = sprintf(['%s\nFormat %s, %.1f MB, %d variables. Coordinates: lat "%s" (%g..%g), lon "%s" (%g..%g), ' ...
+                'grid %g x %g deg. Time "%s": %s.'], M.file, M.format, M.sizeMB, height(V), M.lat, M.latRange, ...
+                M.lon, M.lonRange, M.step, M.time, tt);
+            uilabel(g, 'Text', head, 'FontName', C.font, 'FontSize', 11, 'WordWrap', 'on');
+            uitable(g, 'Data', T, 'FontName', C.font, 'ColumnWidth', {130, 120, 120, 100, 60, 90, 170, 'auto', 110, 70, 70, 60, 60, 50, 90});
+            foot = sprintf('As TWS: %s (%s confidence).  As precipitation: %s (%s confidence).', ...
+                orNone(vt), ct, orNone(vp), cp);
+            if ~isempty(M.warnings)
+                foot = sprintf('%s  Warnings: %s', foot, strjoin(M.warnings, ' '));
+            end
+            uilabel(g, 'Text', foot, 'FontName', C.font, 'FontSize', 11, 'WordWrap', 'on', 'FontColor', C.navy);
+            function s = orNone(v)
+                if isempty(v), s = 'none'; else, s = ['"' v '"']; end
+            end
+        end
+
+        function confirmFromReport(app, k)
+            % Opens the metadata dialog for load-report row K (a registry
+            % dataset whose variable or units need confirming) and saves
+            % the choice in config/user_datasets.json.
+            r = app.LoadReport(k);
+            R = tws.registry(true);
+            i = find(strcmp({R.datasets.id}, r.id), 1);
+            if isempty(i)
+                uialert(app.UIFigure, 'This row is not a dataset from the dataset list.', 'Confirm', 'Icon', 'info');
+                return;
+            end
+            e = R.datasets(i);
+            if ~isfield(e, 'quantity') || isempty(e.quantity), e.quantity = app.quantityOf(e); end
+            e2 = app.confirmDatasetDialog(e, false);
+            if isempty(e2), return; end
+            e2 = rmfield(e2, intersect(fieldnames(e2), {'user'}));
+            tws.addUserEntry('datasets', e2);
+            [d, t, la, lo, mn] = app.loadEntry(e2, app.SelectedRegionPolygon);
+            if ~isempty(e2.prop)
+                app.([e2.prop 'Data']) = d; app.([e2.prop 'Time']) = t; app.([e2.prop 'Lat']) = la;
+                app.([e2.prop 'Lon']) = lo; app.([e2.prop 'MN']) = mn;
+            else
+                app.Extra.(matlab.lang.makeValidName(e2.id)) = struct('id', e2.id, 'label', e2.label, ...
+                    'group', e2.group, 'node', e2.node, 'Data', d, 'Time', t, 'Lat', la, 'Lon', lo, 'MN', mn);
+                app.syncExtraNodes();
+            end
+            app.setStatus(app.LoadReport(end).msg);
+        end
+
+        function addWellFileDialog(app)
+            [fn, fp] = uigetfile({'*.xlsx;*.xls;*.csv', 'Well table (*.xlsx, *.csv)'}, ...
+                'Well table with LAT, LON and POMRB/PREMON/MONSOON/POMKH_<year> columns');
+            figure(app.UIFigure);
+            if isequal(fn, 0)
+                return;
+            end
+            [~, base] = fileparts(fn);
+            e = struct('id', ['USER_' matlab.lang.makeValidName(base)], 'label', ['User wells: ' fn], ...
+                'file', fullfile(fp, fn), 'patterns', {{}}, 'filter', '', 'default', false, ...
+                'reference', 'User supplied', 'redistribution', '');
+            tws.addUserEntry('wells', e);
+            tws.registry(true);
+            tws.wellSource(e.id);
+            app.refreshWellList();
+            uialert(app.UIFigure, sprintf('%s is now the well source. Press Load data to read it.', fn), ...
+                'Add well table', 'Icon', 'success');
+        end
+
+        function selectRegionDialog(app)
+            % Region from any boundary layer in config/datasets.json, or
+            % from the user's own shapefile.
+            R = tws.registry();
+            B = R.boundaries;
+            items = {};
+            files = {};
+            for k = 1:numel(B)
+                p = tws.resolveDataset(B(k), app.DataRootOverride);
+                if p ~= ""
+                    items{end+1} = sprintf('%s: %s', B(k).type, B(k).label); %#ok<AGROW>
+                    files{end+1} = k; %#ok<AGROW>
+                end
+            end
+            items{end+1} = 'Your own shapefile...';
+            choice = app.showListPickerDialog(items, 'Select region', 'Boundary layer:');
+            if isempty(choice)
+                return;
+            end
+            i = find(strcmp(items, choice), 1);
+            if i == numel(items)
+                [file, folder] = uigetfile({'*.shp', 'Shapefile (*.shp)'}, 'Select a shapefile');
+                figure(app.UIFigure);
+                if isequal(file, 0)
+                    return;
+                end
+                app.RegionLayer = fullfile(folder, file);
+                app.pickRegionFromShapefile(fullfile(folder, file), '', 'Region', 'Select feature');
+                return;
+            end
+            b = B(files{i});
+            app.RegionLayer = b.label;
+            app.pickRegionFromShapefile(tws.resolveDataset(b, app.DataRootOverride), b.field, b.type, ...
+                sprintf('Select %s', lower(b.type)));
+        end
+
+        function keepXTicks(app)
+            % Remember the year ticks of the time axis. Plotting precipitation
+            % on the right y-axis can reset the tick positions while keeping
+            % the labels, which shifts the year labels (seen with ERA5).
+            app.UI.XTicks = {app.UIAxes.XTick, app.UIAxes.XTickLabel};
+        end
+
+        function restoreXTicks(app)
+            if isfield(app.UI, 'XTicks') && ~isempty(app.UI.XTicks{1})
+                app.UIAxes.XTick = app.UI.XTicks{1};
+                app.UIAxes.XTickLabel = app.UI.XTicks{2};
+            end
+        end
+
+        function s = niceStep(~, raw)
+            % Round a tick step to 1, 2 or 5 times a power of ten.
+            if ~(raw > 0) || ~isfinite(raw)
+                s = 1;
+                return;
+            end
+            p = 10^floor(log10(raw));
+            f = raw / p;
+            if f <= 1, s = p; elseif f <= 2, s = 2*p; elseif f <= 5, s = 5*p; else, s = 10*p; end
+        end
     end
     % Scripted use: batch runs and tests without the dialogs
     methods (Access = public)
         function selectRegion(app, regionName, polygon)
-            % app.selectRegion('Godavari') looks the name up in the river-
-            % basin shapefile; app.selectRegion(name, [lon lat]) uses your
-            % own polygon (NaN rows separate parts).
-            if nargin < 3 || isempty(polygon)
-                paths = app.getGlobalDataPaths();
-                S = shaperead(char(paths.BasinShp));
-                i = find(strcmpi(string({S.RIVER_BASI}), regionName), 1);
+            % app.selectRegion('Godavari') looks the name up in the default
+            % basin layer; app.selectRegion('Amazon', 'MRB520') or
+            % app.selectRegion('Brazil', 'COUNTRIES') uses any boundary
+            % layer id of config/datasets.json; app.selectRegion(name,
+            % [lon lat]) uses your own polygon (NaN rows separate parts).
+            if nargin < 3 || isempty(polygon) || ischar(polygon) || isstring(polygon)
+                R = tws.registry();
+                B = R.boundaries;
+                if nargin < 3 || isempty(polygon)
+                    k = find([B.default] & strcmpi({B.type}, 'Basin'), 1);
+                else
+                    k = find(strcmpi({B.id}, char(polygon)), 1);
+                    if isempty(k)
+                        error('TWS:layer', 'Boundary layer "%s" is not in config/datasets.json (known: %s).', ...
+                            char(polygon), strjoin({B.id}, ', '));
+                    end
+                end
+                b = B(k);
+                f = tws.resolveDataset(b, app.DataRootOverride);
+                if f == ""
+                    error('TWS:layerMissing', 'Boundary layer file %s was not found in the data folder.', b.file);
+                end
+                S = tws.readShapeLonLat(char(f));
+                i = find(strcmpi(strtrim(string({S.(b.field)})), regionName), 1);
                 if isempty(i)
-                    error('TWS:region', 'Basin "%s" not found in %s.', regionName, paths.BasinShp);
+                    error('TWS:region', '"%s" not found in field %s of %s.', regionName, b.field, f);
                 end
                 polygon = [S(i).X(:), S(i).Y(:)];
-                app.Basins = S;
-                app.SelectedRegionType = 'Basin';
-                app.SelectedRegionAttribute = 'RIVER_BASI';
+                if strcmpi(b.type, 'Basin')
+                    app.Basins = S;
+                end
+                app.SelectedRegionType = b.type;
+                app.SelectedRegionAttribute = b.field;
+                app.RegionLayer = b.label;
             end
             app.SelectedRegionName = char(regionName);
             app.SelectedRegionPolygon = app.cleanPolygon(polygon);
+            app.setRegionLabel();
+        end
+
+        function setDataFolder(app, folder)
+            % Use FOLDER for this session (does not change the saved preference).
+            app.DataRootOverride = string(folder);
+            app.updateDataLabel();
+        end
+
+        function setWellSource(app, id)
+            % Well table id from config/datasets.json (wells list).
+            tws.wellSource(id);
+            app.refreshWellList();
+        end
+
+        function T = dataCheck(app)
+            T = tws.checkData(app.DataRootOverride, false);
+        end
+
+        function [m, n] = basinMean(app, prefix)
+            % Area-weighted basin mean of a loaded dataset (mm), by app
+            % property prefix ('JPLTWS', 'DengREC', ...) or extra id ('GFZ').
+            if isfield(app.Extra, prefix)
+                x = app.Extra.(prefix);
+                D = x.Data; la = x.Lat;
+            else
+                D = app.([prefix 'Data']); la = app.([prefix 'Lat']);
+            end
+            m = app.weightedBasinMean(D, la);
+            n = size(D, 1);
         end
 
         function loadData(app)
@@ -5560,7 +6653,7 @@ classdef TWS100 < matlab.apps.AppBase
                 'sliderLimits', app.TimeSpan19012025Slider.Limits, 'sliderValue', app.TimeSpan19012025Slider.Value, ...
                 'selected', {app.SelNames}, 'loadReport', app.LoadReport, 'warnings', {app.LoadWarnings}, ...
                 'uncertainty', app.UncertaintyResult, 'gwsa', app.LastGWSA, ...
-                'statusText', '');
+                'statusText', '', 'extra', app.Extra, 'nWells', size(app.CGWBAnomalies, 1));
             if isfield(app.OptsUI, 'Status') && isvalid(app.OptsUI.Status)
                 s.statusText = app.OptsUI.Status.Text;
             end
@@ -5580,7 +6673,7 @@ classdef TWS100 < matlab.apps.AppBase
             designHeight = 764;
 
             % Compute scale factor relative to screen size
-            scale = min(screenSize(3)/designWidth, screenSize(4)/designHeight);
+            scale = app.plotFontScale();   % was screen size / design size
             %
             % % Apply new scaled size (use 85% of available screen for safety)
             % newWidth = round(designWidth * scale* 0.85);% * 0.85
@@ -5648,6 +6741,7 @@ classdef TWS100 < matlab.apps.AppBase
                             % Apply ticks and labels
                             app.UIAxes.XTick = idxTicks;
                             app.UIAxes.XTickLabel = cellstr(datestr(xt, 'yyyy'));
+                            app.keepXTicks();
                             % Set axis limits (numeric)
                             xlim(app.UIAxes, [sIdx eIdx]);
                             timescales = app.TimescaleDropDown.Value;
@@ -5690,10 +6784,10 @@ classdef TWS100 < matlab.apps.AppBase
                                         %% PALAZZOLI (4 datasets)
                                     case 'p25'
                                         Pl_REC = NaN(4,app.NMonths);
-                                        Pl_REC(1,[app.PalazzoliLSTMMN])        = 10*app.weightedBasinMean(app.PalazzoliLSTMData, app.PalazzoliLSTMLat);
-                                        Pl_REC(2,[app.PalazzoliLSTMnoLCSIFMN]) = 10*app.weightedBasinMean(app.PalazzoliLSTMnoLCSIFData, app.PalazzoliLSTMnoLCSIFLat);
-                                        Pl_REC(3,[app.PalazzoliBiLSTMMN])      = 10*app.weightedBasinMean(app.PalazzoliBiLSTMData, app.PalazzoliBiLSTMLat);
-                                        Pl_REC(4,[app.PalazzoliBiLSTMnoLCSIFMN]) = 10*app.weightedBasinMean(app.PalazzoliBiLSTMnoLCSIFData, app.PalazzoliBiLSTMnoLCSIFLat);
+                                        Pl_REC(1,[app.PalazzoliLSTMMN])        = app.weightedBasinMean(app.PalazzoliLSTMData, app.PalazzoliLSTMLat);
+                                        Pl_REC(2,[app.PalazzoliLSTMnoLCSIFMN]) = app.weightedBasinMean(app.PalazzoliLSTMnoLCSIFData, app.PalazzoliLSTMnoLCSIFLat);
+                                        Pl_REC(3,[app.PalazzoliBiLSTMMN])      = app.weightedBasinMean(app.PalazzoliBiLSTMData, app.PalazzoliBiLSTMLat);
+                                        Pl_REC(4,[app.PalazzoliBiLSTMnoLCSIFMN]) = app.weightedBasinMean(app.PalazzoliBiLSTMnoLCSIFData, app.PalazzoliBiLSTMnoLCSIFLat);
 
                                         REC = [
                                             min(Pl_REC, [], 1,'omitnan');
@@ -5703,7 +6797,7 @@ classdef TWS100 < matlab.apps.AppBase
 
                                         %% LI (single)
                                     case 'l21'
-                                        Li_BA = 10*app.weightedBasinMean(app.LiRECData, app.LiRECLat);
+                                        Li_BA = app.weightedBasinMean(app.LiRECData, app.LiRECLat);
                                         Li_REC = NaN(1,app.NMonths);
                                         Li_REC(1,[app.LiRECMN]) = Li_BA;
                                         REC = repmat(Li_REC,3,1);
@@ -5723,6 +6817,11 @@ classdef TWS100 < matlab.apps.AppBase
                                         REC = repmat(Mandal_REC,3,1);
                                 end
 
+                                if isempty(REC)
+                                    REC = app.extraREC(rawName, 'Monthly', [], [], []);
+                                    if ~isempty(REC) && isvarname(nodeKey) && ~isfield(colors, nodeKey), colors.(nodeKey) = app.extraColor(rawName); end
+                                end
+                                if isempty(REC), continue; end
                                 REC = app.prepSeries(REC, rawName);
                                 % Pick color safely
                                 if isfield(colors,nodeKey)
@@ -5768,23 +6867,24 @@ classdef TWS100 < matlab.apps.AppBase
                                 REC = [];
                                 switch nodeKey
                                     case 'jpl'
-                                        JPL_BA = 10*app.weightedBasinMean(app.JPLTWSData, app.JPLTWSLat);
+                                        JPL_BA = app.weightedBasinMean(app.JPLTWSData, app.JPLTWSLat);
                                         REC = NaN(3,app.NMonths);
                                         REC(:,app.JPLTWSMN) = [JPL_BA; JPL_BA; JPL_BA];
 
                                     case 'csr'
-                                        CSR_BA = 10*app.weightedBasinMean(app.CSRTWSData, app.CSRTWSLat);
+                                        CSR_BA = app.weightedBasinMean(app.CSRTWSData, app.CSRTWSLat);
                                         REC = NaN(3,app.NMonths);
                                         REC(:,app.CSRTWSMN) = [CSR_BA; CSR_BA; CSR_BA];
 
                                     case 'gsfc'
-                                        GSFC_BA = 10*app.weightedBasinMean(app.GFSCTWSData, app.GFSCTWSLat);
+                                        GSFC_BA = app.weightedBasinMean(app.GFSCTWSData, app.GFSCTWSLat);
                                         REC = NaN(3,app.NMonths);
                                         REC(:,app.GFSCTWSMN) = [GSFC_BA; GSFC_BA; GSFC_BA];
 
                                     otherwise
-                                        disp(['[TWSA] Skipping unhandled node: "', rawName, '"']);
-                                        continue;
+                                        REC = app.extraREC(rawName, 'Monthly', [], [], []);
+                                        if ~isempty(REC) && isvarname(nodeKey) && ~isfield(colors, nodeKey), colors.(nodeKey) = app.extraColor(rawName); end
+
                                 end
 
                                 if isempty(REC), continue; end
@@ -5858,6 +6958,10 @@ classdef TWS100 < matlab.apps.AppBase
                                         REC = repmat(RF_REC,3,1);
                                 end
 
+                                if isempty(REC)
+                                    REC = app.extraREC(rawName, 'Monthly', [], [], []);
+                                    if ~isempty(REC) && isvarname(nodeKey) && ~isfield(colors, nodeKey), colors.(nodeKey) = app.extraColor(rawName); end
+                                end
                                 if isempty(REC), continue; end
                                 REC = app.prepSeries(REC, rawName);
                                 % Pick dataset color safely
@@ -5899,6 +7003,7 @@ classdef TWS100 < matlab.apps.AppBase
                             yl.FontName = 'Times New Roman';
                             yl.FontWeight = 'bold';
                             set(app.UIAxes,'YDir','reverse');  % invert the axis so bars grow downward
+                            app.UIAxes.YAxis(2).Visible = 'off';  % shown again below if precipitation is plotted
 
                             precipData = []; precipLabels = {};
                             for i = 1:numel(selectedNodes)
@@ -5922,6 +7027,9 @@ classdef TWS100 < matlab.apps.AppBase
                                         % ERA5 'tp' is meters; convert to mm
                                         app.ERA5_BA = app.weightedBasinMean(app.ERA5Data, app.ERA5Lat);
                                         data = NaN(1,app.NMonths); data(1,app.ERA5MN) = app.ERA5_BA;
+                                    otherwise
+                                        Rx = app.extraREC(rawName, 'Monthly', [], [], [], 'precip');
+                                        if ~isempty(Rx), data = Rx(3, :); end
                                 end
 
                                 if exist('data','var')
@@ -5931,6 +7039,7 @@ classdef TWS100 < matlab.apps.AppBase
                             end
 
                             if ~isempty(precipData)
+                                app.UIAxes.YAxis(2).Visible = 'on';
                                 % What’s selected?
                                 nSel      = size(precipData,1);
                                 hasIMD    = any(strcmpi(precipLabels,'imd'));
@@ -6029,20 +7138,20 @@ classdef TWS100 < matlab.apps.AppBase
                                     ylim(app.UIAxes, twsLimits);
 
                                     % Dynamic ticks
-                                    step = round((twsMax - twsMin) / 5);
-                                    if step == 0, step = 1; end
-                                    app.UIAxes.YTick = round(twsMin):step:round(twsMax);
+                                    step = app.niceStep((twsMax - twsMin) / 5);
+                                    app.UIAxes.YTick = (ceil(twsMin/step):floor(twsMax/step)) * step;
 
                                     % -------- Right axis (precipitation, inverted, with gap) --------
                                     yyaxis(app.UIAxes,'right');
                                     Pmax = max(p_max,[],'omitnan');   % already computed from precip data
                                     gap  = 1.2 * (twsLimits(2) - twsLimits(1)); % proportional gap
                                     ylim(app.UIAxes, [0 Pmax + gap]);
-                                    yticks(app.UIAxes, 0:round(Pmax/5):Pmax);
+                                    yticks(app.UIAxes, 0:app.niceStep(Pmax/5):Pmax);
                                 end
 
                             end
 
+                            app.restoreXTicks();
                             app.plotSelectionMean(x);
                             app.drawUncertaintyBand(x);
                             % Ensure grid and axis font
@@ -6118,6 +7227,7 @@ classdef TWS100 < matlab.apps.AppBase
                             % Apply ticks and labels
                             app.UIAxes.XTick = find(ismember(allYrs, tickYrs));
                             app.UIAxes.XTickLabel = cellstr(num2str(tickYrs'));
+                            app.keepXTicks();
 
                             % Set axis limits (numeric)
                             xlim(app.UIAxes, [sIdx eIdx]);
@@ -6175,10 +7285,10 @@ classdef TWS100 < matlab.apps.AppBase
                                         %% PALAZZOLI (4 datasets)
                                     case 'p25'
                                         Pl_REC = NaN(4,app.NMonths);
-                                        Pl_REC(1,[app.PalazzoliLSTMMN])        = 10*app.weightedBasinMean(app.PalazzoliLSTMData, app.PalazzoliLSTMLat);
-                                        Pl_REC(2,[app.PalazzoliLSTMnoLCSIFMN]) = 10*app.weightedBasinMean(app.PalazzoliLSTMnoLCSIFData, app.PalazzoliLSTMnoLCSIFLat);
-                                        Pl_REC(3,[app.PalazzoliBiLSTMMN])      = 10*app.weightedBasinMean(app.PalazzoliBiLSTMData, app.PalazzoliBiLSTMLat);
-                                        Pl_REC(4,[app.PalazzoliBiLSTMnoLCSIFMN]) = 10*app.weightedBasinMean(app.PalazzoliBiLSTMnoLCSIFData, app.PalazzoliBiLSTMnoLCSIFLat);
+                                        Pl_REC(1,[app.PalazzoliLSTMMN])        = app.weightedBasinMean(app.PalazzoliLSTMData, app.PalazzoliLSTMLat);
+                                        Pl_REC(2,[app.PalazzoliLSTMnoLCSIFMN]) = app.weightedBasinMean(app.PalazzoliLSTMnoLCSIFData, app.PalazzoliLSTMnoLCSIFLat);
+                                        Pl_REC(3,[app.PalazzoliBiLSTMMN])      = app.weightedBasinMean(app.PalazzoliBiLSTMData, app.PalazzoliBiLSTMLat);
+                                        Pl_REC(4,[app.PalazzoliBiLSTMnoLCSIFMN]) = app.weightedBasinMean(app.PalazzoliBiLSTMnoLCSIFData, app.PalazzoliBiLSTMnoLCSIFLat);
 
                                         % Convert monthly to annual mean - handle partial years
                                         Pl_REC_annual = NaN(4,app.NYears);
@@ -6203,7 +7313,7 @@ classdef TWS100 < matlab.apps.AppBase
 
                                         %% LI (single)
                                     case 'l21'
-                                        Li_BA = 10*app.weightedBasinMean(app.LiRECData, app.LiRECLat);
+                                        Li_BA = app.weightedBasinMean(app.LiRECData, app.LiRECLat);
                                         Li_REC = NaN(1,app.NMonths);
                                         Li_REC(1,[app.LiRECMN]) = Li_BA;
 
@@ -6262,6 +7372,11 @@ classdef TWS100 < matlab.apps.AppBase
                                         REC = repmat(Mandal_REC_annual,3,1);
                                 end
 
+                                if isempty(REC)
+                                    REC = app.extraREC(rawName, 'Annual', [], [], []);
+                                    if ~isempty(REC) && isvarname(nodeKey) && ~isfield(colors, nodeKey), colors.(nodeKey) = app.extraColor(rawName); end
+                                end
+                                if isempty(REC), continue; end
                                 REC = app.prepSeries(REC, rawName);
                                 % Pick color safely
                                 if isfield(colors,nodeKey)
@@ -6305,7 +7420,7 @@ classdef TWS100 < matlab.apps.AppBase
                                 REC = [];
                                 switch nodeKey
                                     case 'jpl'
-                                        JPL_BA = 10*app.weightedBasinMean(app.JPLTWSData, app.JPLTWSLat);
+                                        JPL_BA = app.weightedBasinMean(app.JPLTWSData, app.JPLTWSLat);
                                         JPL_TWSA = NaN(1,app.NMonths);
                                         JPL_TWSA(1,[app.JPLTWSMN]) = JPL_BA;
                                         % Convert monthly to annual mean - handle partial years
@@ -6322,7 +7437,7 @@ classdef TWS100 < matlab.apps.AppBase
                                         REC = repmat(JPL_annual,3,1);
 
                                     case 'csr'
-                                        CSR_BA = 10*app.weightedBasinMean(app.CSRTWSData, app.CSRTWSLat);
+                                        CSR_BA = app.weightedBasinMean(app.CSRTWSData, app.CSRTWSLat);
                                         CSR_TWSA = NaN(1,app.NMonths);
                                         CSR_TWSA(1,[app.CSRTWSMN]) = CSR_BA;
                                         % Convert monthly to annual mean - handle partial years
@@ -6339,7 +7454,7 @@ classdef TWS100 < matlab.apps.AppBase
                                         REC = repmat(CSR_annual,3,1);
 
                                     case 'gsfc'
-                                        GSFC_BA = 10*app.weightedBasinMean(app.GFSCTWSData, app.GFSCTWSLat);
+                                        GSFC_BA = app.weightedBasinMean(app.GFSCTWSData, app.GFSCTWSLat);
                                         GSFC_TWSA = NaN(1,app.NMonths);
                                         GSFC_TWSA(1,[app.GFSCTWSMN]) = GSFC_BA;
                                         % Convert monthly to annual mean - handle partial years
@@ -6356,8 +7471,9 @@ classdef TWS100 < matlab.apps.AppBase
                                         REC = repmat(GSFC_annual,3,1);
 
                                     otherwise
-                                        disp(['[TWSA] Skipping unhandled node: "', rawName, '"']);
-                                        continue;
+                                        REC = app.extraREC(rawName, 'Annual', [], [], []);
+                                        if ~isempty(REC) && isvarname(nodeKey) && ~isfield(colors, nodeKey), colors.(nodeKey) = app.extraColor(rawName); end
+
                                 end
 
                                 if isempty(REC), continue; end
@@ -6477,6 +7593,10 @@ classdef TWS100 < matlab.apps.AppBase
                                         REC = repmat(RF_annual,3,1);
                                 end
 
+                                if isempty(REC)
+                                    REC = app.extraREC(rawName, 'Annual', [], [], []);
+                                    if ~isempty(REC) && isvarname(nodeKey) && ~isfield(colors, nodeKey), colors.(nodeKey) = app.extraColor(rawName); end
+                                end
                                 if isempty(REC), continue; end
                                 REC = app.prepSeries(REC, rawName);
                                 % Pick dataset color safely
@@ -6516,6 +7636,7 @@ classdef TWS100 < matlab.apps.AppBase
                             yl.FontName = 'Times New Roman';
                             yl.FontWeight = 'bold';
                             set(app.UIAxes,'YDir','reverse');  % invert the axis so bars grow downward
+                            app.UIAxes.YAxis(2).Visible = 'off';  % shown again below if precipitation is plotted
 
                             precipData = []; precipLabels = {};
                             for i = 1:numel(selectedNodes)
@@ -6572,6 +7693,9 @@ classdef TWS100 < matlab.apps.AppBase
                                                 data(1,yrIdx) = sum(year_data, 'omitnan');
                                             end
                                         end
+                                    otherwise
+                                        Rx = app.extraREC(rawName, 'Annual', [], [], [], 'precip');
+                                        if ~isempty(Rx), data = Rx(3, :); end
                                 end
 
                                 if exist('data','var')
@@ -6581,6 +7705,7 @@ classdef TWS100 < matlab.apps.AppBase
                             end
 
                             if ~isempty(precipData)
+                                app.UIAxes.YAxis(2).Visible = 'on';
                                 % What's selected?
                                 nSel      = size(precipData,1);
                                 hasIMD    = any(strcmpi(precipLabels,'imd'));
@@ -6671,18 +7796,18 @@ classdef TWS100 < matlab.apps.AppBase
                                     ylim(app.UIAxes, twsLimits);
 
                                     % Dynamic ticks
-                                    step = round((twsMax - twsMin) / 5);
-                                    if step == 0, step = 1; end
-                                    app.UIAxes.YTick = round(twsMin):step:round(twsMax);
+                                    step = app.niceStep((twsMax - twsMin) / 5);
+                                    app.UIAxes.YTick = (ceil(twsMin/step):floor(twsMax/step)) * step;
 
                                     % -------- Right axis (precipitation, inverted, with gap) --------
                                     yyaxis(app.UIAxes,'right');
                                     Pmax = max(p_max,[],'omitnan');
                                     gap  = 1.2 * (twsLimits(2) - twsLimits(1)); % proportional gap
                                     ylim(app.UIAxes, [0 Pmax + gap]);
-                                    yticks(app.UIAxes, 0:round(Pmax/5):Pmax);
+                                    yticks(app.UIAxes, 0:app.niceStep(Pmax/5):Pmax);
                                 end
                             end
+                            app.restoreXTicks();
                             app.plotSelectionMean(x);
                             app.drawUncertaintyBand(x);
                             % Ensure grid and axis font
@@ -6755,6 +7880,7 @@ classdef TWS100 < matlab.apps.AppBase
                                 decadeLabels{i} = sprintf('%d-%d', decadeStarts(i), decadeEnd);
                             end
                             app.UIAxes.XTickLabel = decadeLabels;
+                            app.keepXTicks();
 
                             % Set axis limits
                             xlim(app.UIAxes, [0.5 numel(decadeStarts)+0.5]);
@@ -6820,10 +7946,10 @@ classdef TWS100 < matlab.apps.AppBase
                                         %% PALAZZOLI (4 datasets)
                                     case 'p25'
                                         Pl_REC = NaN(4,app.NMonths);
-                                        Pl_REC(1,[app.PalazzoliLSTMMN])        = 10*app.weightedBasinMean(app.PalazzoliLSTMData, app.PalazzoliLSTMLat);
-                                        Pl_REC(2,[app.PalazzoliLSTMnoLCSIFMN]) = 10*app.weightedBasinMean(app.PalazzoliLSTMnoLCSIFData, app.PalazzoliLSTMnoLCSIFLat);
-                                        Pl_REC(3,[app.PalazzoliBiLSTMMN])      = 10*app.weightedBasinMean(app.PalazzoliBiLSTMData, app.PalazzoliBiLSTMLat);
-                                        Pl_REC(4,[app.PalazzoliBiLSTMnoLCSIFMN]) = 10*app.weightedBasinMean(app.PalazzoliBiLSTMnoLCSIFData, app.PalazzoliBiLSTMnoLCSIFLat);
+                                        Pl_REC(1,[app.PalazzoliLSTMMN])        = app.weightedBasinMean(app.PalazzoliLSTMData, app.PalazzoliLSTMLat);
+                                        Pl_REC(2,[app.PalazzoliLSTMnoLCSIFMN]) = app.weightedBasinMean(app.PalazzoliLSTMnoLCSIFData, app.PalazzoliLSTMnoLCSIFLat);
+                                        Pl_REC(3,[app.PalazzoliBiLSTMMN])      = app.weightedBasinMean(app.PalazzoliBiLSTMData, app.PalazzoliBiLSTMLat);
+                                        Pl_REC(4,[app.PalazzoliBiLSTMnoLCSIFMN]) = app.weightedBasinMean(app.PalazzoliBiLSTMnoLCSIFData, app.PalazzoliBiLSTMnoLCSIFLat);
 
                                         % Convert monthly to decadal mean
                                         Pl_REC_decadal = NaN(4, numel(decadeStarts));
@@ -6854,7 +7980,7 @@ classdef TWS100 < matlab.apps.AppBase
 
                                         %% LI (single)
                                     case 'l21'
-                                        Li_BA = 10*app.weightedBasinMean(app.LiRECData, app.LiRECLat);
+                                        Li_BA = app.weightedBasinMean(app.LiRECData, app.LiRECLat);
                                         Li_REC = NaN(1,app.NMonths);
                                         Li_REC(1,[app.LiRECMN]) = Li_BA;
 
@@ -6931,6 +8057,11 @@ classdef TWS100 < matlab.apps.AppBase
                                         REC = repmat(Mandal_REC_decadal,3,1);
                                 end
 
+                                if isempty(REC)
+                                    REC = app.extraREC(rawName, 'Decadal', decadeStarts, tEnd, startYr);
+                                    if ~isempty(REC) && isvarname(nodeKey) && ~isfield(colors, nodeKey), colors.(nodeKey) = app.extraColor(rawName); end
+                                end
+                                if isempty(REC), continue; end
                                 REC = app.prepSeries(REC, rawName);
                                 % Pick color safely
                                 if isfield(colors,nodeKey)
@@ -6974,7 +8105,7 @@ classdef TWS100 < matlab.apps.AppBase
                                 REC = [];
                                 switch nodeKey
                                     case 'jpl'
-                                        JPL_BA = 10*app.weightedBasinMean(app.JPLTWSData, app.JPLTWSLat);
+                                        JPL_BA = app.weightedBasinMean(app.JPLTWSData, app.JPLTWSLat);
                                         JPL_TWSA = NaN(1,app.NMonths);
                                         JPL_TWSA(1,[app.JPLTWSMN]) = JPL_BA;
                                         % Convert monthly to decadal mean
@@ -6998,7 +8129,7 @@ classdef TWS100 < matlab.apps.AppBase
                                         REC = repmat(JPL_decadal,3,1);
 
                                     case 'csr'
-                                        CSR_BA = 10*app.weightedBasinMean(app.CSRTWSData, app.CSRTWSLat);
+                                        CSR_BA = app.weightedBasinMean(app.CSRTWSData, app.CSRTWSLat);
                                         CSR_TWSA = NaN(1,app.NMonths);
                                         CSR_TWSA(1,[app.CSRTWSMN]) = CSR_BA;
                                         % Convert monthly to decadal mean
@@ -7022,7 +8153,7 @@ classdef TWS100 < matlab.apps.AppBase
                                         REC = repmat(CSR_decadal,3,1);
 
                                     case 'gsfc'
-                                        GSFC_BA = 10*app.weightedBasinMean(app.GFSCTWSData, app.GFSCTWSLat);
+                                        GSFC_BA = app.weightedBasinMean(app.GFSCTWSData, app.GFSCTWSLat);
                                         GSFC_TWSA = NaN(1,app.NMonths);
                                         GSFC_TWSA(1,[app.GFSCTWSMN]) = GSFC_BA;
                                         % Convert monthly to decadal mean
@@ -7046,8 +8177,9 @@ classdef TWS100 < matlab.apps.AppBase
                                         REC = repmat(GSFC_decadal,3,1);
 
                                     otherwise
-                                        disp(['[TWSA] Skipping unhandled node: "', rawName, '"']);
-                                        continue;
+                                        REC = app.extraREC(rawName, 'Decadal', decadeStarts, tEnd, startYr);
+                                        if ~isempty(REC) && isvarname(nodeKey) && ~isfield(colors, nodeKey), colors.(nodeKey) = app.extraColor(rawName); end
+
                                 end
 
                                 if isempty(REC), continue; end
@@ -7190,6 +8322,10 @@ classdef TWS100 < matlab.apps.AppBase
                                         REC = repmat(RF_decadal,3,1);
                                 end
 
+                                if isempty(REC)
+                                    REC = app.extraREC(rawName, 'Decadal', decadeStarts, tEnd, startYr);
+                                    if ~isempty(REC) && isvarname(nodeKey) && ~isfield(colors, nodeKey), colors.(nodeKey) = app.extraColor(rawName); end
+                                end
                                 if isempty(REC), continue; end
                                 REC = app.prepSeries(REC, rawName);
                                 % Pick dataset color safely
@@ -7229,6 +8365,7 @@ classdef TWS100 < matlab.apps.AppBase
                             yl.FontName = 'Times New Roman';
                             yl.FontWeight = 'bold';
                             set(app.UIAxes,'YDir','reverse');  % invert the axis so bars grow downward
+                            app.UIAxes.YAxis(2).Visible = 'off';  % shown again below if precipitation is plotted
 
                             precipData = []; precipLabels = {};
                             for i = 1:numel(selectedNodes)
@@ -7306,6 +8443,9 @@ classdef TWS100 < matlab.apps.AppBase
                                                 data(1,decadeIdx) = mean(decade_data, 'omitnan') * 12; % Convert monthly mean to annual equivalent
                                             end
                                         end
+                                    otherwise
+                                        Rx = app.extraREC(rawName, 'Decadal', decadeStarts, tEnd, startYr, 'precip');
+                                        if ~isempty(Rx), data = Rx(3, :); end
                                 end
 
                                 if exist('data','var')
@@ -7315,6 +8455,7 @@ classdef TWS100 < matlab.apps.AppBase
                             end
 
                             if ~isempty(precipData)
+                                app.UIAxes.YAxis(2).Visible = 'on';
                                 % What's selected?
                                 nSel      = size(precipData,1);
                                 hasIMD    = any(strcmpi(precipLabels,'imd'));
@@ -7403,19 +8544,19 @@ classdef TWS100 < matlab.apps.AppBase
                                     ylim(app.UIAxes, twsLimits);
 
                                     % Dynamic ticks
-                                    step = round((twsMax - twsMin) / 5);
-                                    if step == 0, step = 1; end
-                                    app.UIAxes.YTick = round(twsMin):step:round(twsMax);
+                                    step = app.niceStep((twsMax - twsMin) / 5);
+                                    app.UIAxes.YTick = (ceil(twsMin/step):floor(twsMax/step)) * step;
 
                                     % -------- Right axis (precipitation, inverted, with gap) --------
                                     yyaxis(app.UIAxes,'right');
                                     Pmax = max(p_max,[],'omitnan');
                                     gap  = 1.2 * (twsLimits(2) - twsLimits(1)); % proportional gap
                                     ylim(app.UIAxes, [0 Pmax + gap]);
-                                    yticks(app.UIAxes, 0:round(Pmax/5):Pmax);
+                                    yticks(app.UIAxes, 0:app.niceStep(Pmax/5):Pmax);
                                 end
                             end
 
+                            app.restoreXTicks();
                             app.plotSelectionMean(x);
                             app.drawUncertaintyBand(x);
                             % Ensure grid and axis font
@@ -7537,7 +8678,7 @@ classdef TWS100 < matlab.apps.AppBase
 
                                 % Allocate container
                                 Pl_REC = NaN(size(latPl_REC,1), app.NMonths);
-                                Pl_REC(:,[app.PalazzoliLSTMMN]) = 10 * Pl_RECmasked;   % note the scaling factor *10
+                                Pl_REC(:,[app.PalazzoliLSTMMN]) = Pl_RECmasked;   % already in mm (converted at load)
 
                                 % Basin mean for selected time indices (x from slider)
                                 Pl_RECmean = mean(Pl_REC(:,x),2,'omitnan');
@@ -7552,7 +8693,7 @@ classdef TWS100 < matlab.apps.AppBase
                                 lonLi_REC = app.LiRECLon;
                                 % Allocate container (like Hp_GEREC)
                                 Li_REC = NaN(size(latLi_REC,1), app.NMonths);
-                                Li_REC(:,[app.LiRECMN]) = 10*Li_RECmasked;
+                                Li_REC(:,[app.LiRECMN]) = Li_RECmasked;
 
                                 % Basin mean across selected time indices (x is from slider)
                                 Li_RECmean = mean(Li_REC(:,x),2,'omitnan');
@@ -7613,7 +8754,7 @@ classdef TWS100 < matlab.apps.AppBase
 
 
                                 JPL_REC = NaN(size(latJPL,1), app.NMonths);
-                                JPL_REC(:,app.JPLTWSMN) = 10 * JPL_masked;
+                                JPL_REC(:,app.JPLTWSMN) = JPL_masked;
 
                                 JPLmean = mean(JPL_REC(:,x),2,'omitnan');
 
@@ -7627,7 +8768,7 @@ classdef TWS100 < matlab.apps.AppBase
                                 latCSR = app.CSRTWSLat;
                                 lonCSR = app.CSRTWSLon;
                                 CSR_REC = NaN(size(latCSR,1), app.NMonths);
-                                CSR_REC(:,app.CSRTWSMN) = 10 * CSR_masked;
+                                CSR_REC(:,app.CSRTWSMN) = CSR_masked;
 
                                 CSRmean = mean(CSR_REC(:,x),2,'omitnan');
 
@@ -7641,7 +8782,7 @@ classdef TWS100 < matlab.apps.AppBase
                                 latGSFC = app.GFSCTWSLat;
                                 lonGSFC = app.GFSCTWSLon;
                                 GSFC_REC = NaN(size(latGSFC,1), app.NMonths);
-                                GSFC_REC(:,app.GFSCTWSMN) = 10 * GSFC_masked;
+                                GSFC_REC(:,app.GFSCTWSMN) = GSFC_masked;
 
                                 GSFCmean = mean(GSFC_REC(:,x),2,'omitnan');
 
@@ -7852,7 +8993,7 @@ classdef TWS100 < matlab.apps.AppBase
                                 lonPl_REC=app.PalazzoliLSTMLon;
                                 if ~isempty(Pl_RECmasked)
                                     Pl_REC = NaN(size(latPl_REC,1), app.NMonths);
-                                    Pl_REC(:, app.PalazzoliLSTMMN) = 10 * Pl_RECmasked;
+                                    Pl_REC(:, app.PalazzoliLSTMMN) = Pl_RECmasked;
 
                                     Pl_REC_selected = Pl_REC(:, x);
 
@@ -7876,7 +9017,7 @@ classdef TWS100 < matlab.apps.AppBase
                                 lonLi_REC = app.LiRECLon;
                                 if ~isempty(Li_RECmasked)
                                     Li_REC = NaN(size(latLi_REC,1), app.NMonths);
-                                    Li_REC(:, app.LiRECMN) = 10 * Li_RECmasked;
+                                    Li_REC(:, app.LiRECMN) = Li_RECmasked;
 
                                     Li_REC_selected = Li_REC(:, x);
 
@@ -7965,7 +9106,7 @@ classdef TWS100 < matlab.apps.AppBase
                                     lonJPL = app.JPLTWSLon;
                                     if ~isempty(JPL_masked)
                                         JPL_REC = NaN(size(latJPL,1), app.NMonths);
-                                        JPL_REC(:, app.JPLTWSMN) = 10 * JPL_masked;
+                                        JPL_REC(:, app.JPLTWSMN) = JPL_masked;
 
                                         JPL_selected = JPL_REC(:, x);
 
@@ -7990,7 +9131,7 @@ classdef TWS100 < matlab.apps.AppBase
 
                                     if ~isempty(CSR_masked)
                                         CSR_REC = NaN(size(latCSR,1), app.NMonths);
-                                        CSR_REC(:, app.CSRTWSMN) = 10 * CSR_masked;
+                                        CSR_REC(:, app.CSRTWSMN) = CSR_masked;
 
                                         CSR_selected = CSR_REC(:, x);
 
@@ -8014,7 +9155,7 @@ classdef TWS100 < matlab.apps.AppBase
                                     lonGSFC = app.GFSCTWSLon;
                                     if ~isempty(GSFC_masked)
                                         GSFC_REC = NaN(size(latGSFC,1), app.NMonths);
-                                        GSFC_REC(:, app.GFSCTWSMN) = 10 * GSFC_masked;
+                                        GSFC_REC(:, app.GFSCTWSMN) = GSFC_masked;
 
                                         GSFC_selected = GSFC_REC(:, x);
 
@@ -8316,7 +9457,7 @@ classdef TWS100 < matlab.apps.AppBase
 
             if isempty(selectedBasin) || isempty(basinPolygon)
                 uialert(app.UIFigure, ...
-                    'Please choose a basin, country, or shapefile polygon first, using the "Select Polygon (Basin/Country/etc.)" button.', ...
+                    'Choose a region first with "Select region..." (river basin, sub-basin, country or your own shapefile).', ...
                     'No Region Selected', 'Icon', 'warning');
                 return;
             end
@@ -8328,99 +9469,19 @@ classdef TWS100 < matlab.apps.AppBase
             app.CGWBDepthMean = [];
 
             % Create progress dialog
-            d = uiprogressdlg(app.UIFigure, 'Title', 'Loading Data', ...
-                'Message', sprintf('Loading data for %s basin...', selectedBasin), ...
-                'Indeterminate', 'on');
+            d = uiprogressdlg(app.UIFigure, 'Title', 'Loading data', ...
+                'Message', sprintf('Loading data for %s...', selectedBasin), 'Value', 0);
 
             try
-                % ==================== PRECIPITATION DATASETS ====================
-                d.Message = 'Loading IMD Precipitation data...';
+                % ==================== ALL GRIDDED DATASETS ====================
+                % One loop over config/datasets.json (plus user additions):
+                % precipitation, GRACE, published reconstructions and This
+                % Study. Each file is read for the region's bounding box,
+                % clipped to the polygon and converted to mm. Missing files
+                % and regions outside a dataset's domain are reported in the
+                % load report; they do not stop the load.
                 paths = app.getGlobalDataPaths();
-                IMDFile = paths.IMD;
-                [app.IMDData, app.IMDTime, app.IMDLat, app.IMDLon, app.IMDMN] = app.loadBasinDataset(IMDFile, 'RAINFALL', 'LATITUDE', 'LONGITUDE', 'time', basinPolygon, 'IMD Precipitation');
-
-                d.Message = 'Loading GPCP Precipitation data...';
-                GPCPFile = paths.GPCP;
-                [app.GPCPData, app.GPCPTime, app.GPCPLat, app.GPCPLon, app.GPCPMN] = app.loadBasinDataset(GPCPFile, 'tp_monthly_total', 'lat', 'lon', 'time', basinPolygon, 'GPCP Precipitation');
-
-                d.Message = 'Loading ERA5 Precipitation data...';
-                ERA5File = paths.ERA5;
-                % ERA5 file on disk: tp_monthly_total(valid_time, latitude, longitude)
-                [app.ERA5Data, app.ERA5Time, app.ERA5Lat, app.ERA5Lon, app.ERA5MN] = app.loadBasinDataset(ERA5File, 'tp_monthly_total', 'latitude', 'longitude', 'valid_time', basinPolygon, 'ERA5 Precipitation');
-
-                % ==================== HUMHREY RECONSTRUCTION DATASETS ====================
-                d.Message = 'Loading Humphrey reconstruction data...';
-                Hp_GHFile = paths.H19_GSFC_ERA5;
-                [app.Hp_GERECData, app.Hp_GERECTime, app.Hp_GERECLat, app.Hp_GERECLon, app.Hp_GERECMN] = app.loadBasinDataset(Hp_GHFile, 'TWS', 'lat', 'lon', 'time', basinPolygon, 'Humphrey G_E Reconstruction');
-
-                Hp_GGFile = paths.H19_GSFC_GSWP3;
-                [app.Hp_GGRECData, app.Hp_GGRECTime, app.Hp_GGRECLat, app.Hp_GGRECLon, app.Hp_GGRECMN] = app.loadBasinDataset(Hp_GGFile, 'TWS', 'lat', 'lon', 'time', basinPolygon, 'Humphrey G_GSWP3 Reconstruction');
-
-                Hp_GMFile = paths.H19_GSFC_MSWEP;
-                [app.Hp_GMRECData, app.Hp_GMRECTime, app.Hp_GMRECLat, app.Hp_GMRECLon, app.Hp_GMRECMN] = app.loadBasinDataset(Hp_GMFile, 'TWS', 'lat', 'lon', 'time', basinPolygon, 'Humphrey G_MSWEP Reconstruction');
-
-                Hp_JEFile = paths.H19_JPL_ERA5;
-                [app.Hp_JERECData, app.Hp_JERECTime, app.Hp_JERECLat, app.Hp_JERECLon, app.Hp_JERECMN] = app.loadBasinDataset(Hp_JEFile, 'TWS', 'lat', 'lon', 'time', basinPolygon, 'Humphrey J_E Reconstruction');
-
-                Hp_JGFile = paths.H19_JPL_GSWP3;
-                [app.Hp_JGRECData, app.Hp_JGRECTime, app.Hp_JGRECLat, app.Hp_JGRECLon, app.Hp_JGRECMN] = app.loadBasinDataset(Hp_JGFile, 'TWS', 'lat', 'lon', 'time', basinPolygon, 'Humphrey J_GSWP3 Reconstruction');
-
-                Hp_JMFile = paths.H19_JPL_MSWEP;
-                [app.Hp_JMRECData, app.Hp_JMRECTime, app.Hp_JMRECLat, app.Hp_JMRECLon, app.Hp_JMRECMN] = app.loadBasinDataset(Hp_JMFile, 'TWS', 'lat', 'lon', 'time', basinPolygon, 'Humphrey J_MSWEP Reconstruction');
-
-                % ==================== OTHER RECONSTRUCTION DATASETS ====================
-                d.Message = 'Loading Deng 2023 reconstruction...';
-                DengFile = paths.D23;
-                [app.DengRECData, app.DengRECTime, app.DengRECLat, app.DengRECLon, app.DengRECMN] = app.loadBasinDataset(DengFile, 'twsa_rec', 'lat', 'lon', 'time', basinPolygon, 'Deng 2023 Reconstruction');
-
-                d.Message = 'Loading Li 2021 reconstruction...';
-                LiFile = paths.L21;
-                [app.LiRECData, app.LiRECTime, app.LiRECLat, app.LiRECLon, app.LiRECMN] = app.loadBasinDataset(LiFile, 'lwe_thickness', 'lat', 'lon', 'time', basinPolygon, 'Li 2021 Reconstruction');
-
-                d.Message = 'Loading Mandal 2025 reconstruction...';
-                MandalFile = paths.M25;
-                [app.MandalRECData, app.MandalRECTime, app.MandalRECLat, app.MandalRECLon, app.MandalRECMN] = app.loadBasinDataset(MandalFile, 'bnml_twsa', 'latitude', 'longitude', 'time', basinPolygon, 'Mandal 2025 Reconstruction');
-
-                % ==================== PALAZZOLI RECONSTRUCTION DATASETS ====================
-                d.Message = 'Loading Palazzoli 2025 reconstructions...';
-                PalazzoliFile1 = paths.P25_LSTM;
-                [app.PalazzoliLSTMData, app.PalazzoliLSTMTime, app.PalazzoliLSTMLat, app.PalazzoliLSTMLon, app.PalazzoliLSTMMN] = app.loadBasinDataset(PalazzoliFile1, 'TWSA', 'lat', 'lon', 'time', basinPolygon, 'Palazzoli LSTM Reconstruction');
-
-                PalazzoliFile2 = paths.P25_LSTMnoLCSIF;
-                [app.PalazzoliLSTMnoLCSIFData, app.PalazzoliLSTMnoLCSIFTime, app.PalazzoliLSTMnoLCSIFLat, app.PalazzoliLSTMnoLCSIFLon, app.PalazzoliLSTMnoLCSIFMN] = app.loadBasinDataset(PalazzoliFile2, 'TWSA', 'lat', 'lon', 'time', basinPolygon, 'Palazzoli LSTMnoLCSIF Reconstruction');
-
-                PalazzoliFile3 = paths.P25_BiLSTM;
-                [app.PalazzoliBiLSTMData, app.PalazzoliBiLSTMTime, app.PalazzoliBiLSTMLat, app.PalazzoliBiLSTMLon, app.PalazzoliBiLSTMMN] = app.loadBasinDataset(PalazzoliFile3, 'TWSA', 'lat', 'lon', 'time', basinPolygon, 'Palazzoli BiLSTM Reconstruction');
-
-                PalazzoliFile4 = paths.P25_BiLSTMnoLCSIF;
-                [app.PalazzoliBiLSTMnoLCSIFData, app.PalazzoliBiLSTMnoLCSIFTime, app.PalazzoliBiLSTMnoLCSIFLat, app.PalazzoliBiLSTMnoLCSIFLon, app.PalazzoliBiLSTMnoLCSIFMN] = app.loadBasinDataset(PalazzoliFile4, 'TWSA', 'lat', 'lon', 'time', basinPolygon, 'Palazzoli BiLSTMnoLCSIF Reconstruction');
-
-                % ==================== THIS STUDY DATASETS ====================
-                d.Message = 'Loading This Study reconstructions...';
-                ThisStudyFile2 = paths.TS_ANN;
-                [app.ThisStudyANNData, app.ThisStudyANNTime, app.ThisStudyANNLat, app.ThisStudyANNLon, app.ThisStudyANNMN] = app.loadBasinDataset(ThisStudyFile2, 'TWSA', 'lat', 'lon', 'time', basinPolygon, 'This Study ANN+GLDAS');
-
-                ThisStudyFile4 = paths.TS_RF;
-                [app.ThisStudyRFData, app.ThisStudyRFTime, app.ThisStudyRFLat, app.ThisStudyRFLon, app.ThisStudyRFMN] = app.loadBasinDataset(ThisStudyFile4, 'TWSA', 'lat', 'lon', 'time', basinPolygon, 'This Study RF+GLDAS');
-
-                ThisStudyFile3 = paths.TS_IMD_ANN;
-                [app.ThisStudyLSTMData, app.ThisStudyLSTMTime, app.ThisStudyLSTMLat, app.ThisStudyLSTMLon, app.ThisStudyLSTMMN] = app.loadBasinDataset(ThisStudyFile3, 'TWSA', 'lat', 'lon', 'time', basinPolygon, 'This Study ANN+IMD');
-
-                ThisStudyFile1 = paths.TS_IMD_RF;
-                [app.ThisStudyBestData, app.ThisStudyBestTime, app.ThisStudyBestLat, app.ThisStudyBestLon, app.ThisStudyBestMN] = app.loadBasinDataset(ThisStudyFile1, 'TWSA', 'lat', 'lon', 'time', basinPolygon, 'This Study RF+IMD');
-
-                % ==================== GRACE DATASETS ====================
-                d.Message = 'Loading GRACE JPL data...';
-                JPLFile = paths.JPL;
-                [app.JPLTWSData, app.JPLTWSTime, app.JPLTWSLat, app.JPLTWSLon, app.JPLTWSMN] = app.loadBasinDataset(JPLFile, 'lwe_thickness', 'lat', 'lon', 'time', basinPolygon, 'GRACE JPL', true);
-
-                d.Message = 'Loading GRACE CSR data...';
-                CSRFile = paths.CSR;
-                [app.CSRTWSData, app.CSRTWSTime, app.CSRTWSLat, app.CSRTWSLon, app.CSRTWSMN] = app.loadBasinDataset(CSRFile, 'lwe_thickness', 'lat', 'lon', 'time', basinPolygon, 'GRACE CSR');
-
-                d.Message = 'Loading GRACE GFSC data...';
-                GFSCFile = paths.GSFC;
-                [app.GFSCTWSData, app.GFSCTWSTime, app.GFSCTWSLat, app.GFSCTWSLon, app.GFSCTWSMN] = app.loadBasinDataset(GFSCFile, 'lwe_thickness', 'lat', 'lon', 'time', basinPolygon, 'GRACE GSFC');
+                app.loadRegistryDatasets(basinPolygon, d);
 
                 % Time axes for the plotting helpers come from the loaded,
                 % clipped data, so they always match the data columns.
@@ -8429,22 +9490,27 @@ classdef TWS100 < matlab.apps.AppBase
 
                 % ==================== GLDAS STORAGE COMPONENTS (Eq. 3) ====================
                 d.Message = 'Loading GLDAS NOAH 2.1 storage components (SM, SWE, runoff)...';
+                d.Value = 0.92;
                 [app.GLDAS_SMData, app.GLDAS_SWEData, app.GLDAS_SWSData, app.GLDAS_SMLat, app.GLDAS_SMLon, app.GLDAS_SMTime] = ...
                     app.loadGLDASStorageComponents(basinPolygon);
                 app.GLDAS_datetime = app.GLDAS_SMTime;
 
                 % ==================== CGWB DATA ====================
-                d.Message = 'Loading CGWB groundwater data...';
+                d.Message = 'Loading groundwater wells...';
+                d.Value = 0.97;
                 try
                     app.loadCGWBWells(paths.CGWB, basinPolygon);
                     nW = size(app.CGWBAnomalies, 1);
-                    app.addReport(struct('name', 'CGWB wells', 'file', string(paths.CGWB), 'var', 'depth to water', ...
-                        'units', 'm bgl', 'ok', nW > 0, 'msg', sprintf('CGWB wells: %d in region', nW), ...
-                        'tStart', app.CGWBTime(1), 'tEnd', app.CGWBTime(end), 'nPoints', nW));
+                    wsrc = tws.wellSource();
+                    st = 'loaded';
+                    if nW == 0, st = 'no coverage'; end
+                    app.addReport(struct('name', wsrc.label, 'file', string(paths.CGWB), 'var', 'depth to water', ...
+                        'units', 'm bgl', 'ok', nW > 0, 'msg', sprintf('%s: %d wells in region', wsrc.label, nW), ...
+                        'tStart', app.CGWBTime(1), 'tEnd', app.CGWBTime(end), 'nPoints', nW, 'status', st, 'id', wsrc.id));
                 catch ME2
                     app.LoadWarnings{end+1} = sprintf('CGWB wells: %s', ME2.message);
-                    app.addReport(struct('name', 'CGWB wells', 'file', string(paths.CGWB), 'ok', false, ...
-                        'msg', sprintf('CGWB wells: %s', ME2.message)));
+                    app.addReport(struct('name', 'Groundwater wells', 'file', string(paths.CGWB), 'ok', false, ...
+                        'msg', sprintf('Groundwater wells: %s', ME2.message), 'status', 'missing file'));
                     app.CGWBData = [];
                     app.CGWBAnomalies = [];
                     app.CGWBAvg = [];
@@ -8468,6 +9534,7 @@ classdef TWS100 < matlab.apps.AppBase
                 end
 
                 app.updateSliderRange();
+                app.setRegionLabel();
                 app.showLoadSummary(selectedBasin);
 
             catch ME
@@ -8476,6 +9543,7 @@ classdef TWS100 < matlab.apps.AppBase
                     close(d);
                 end
 
+                fprintf(2, '[TWS100] Load failed: %s\n', getReport(ME, 'extended', 'hyperlinks', 'off'));
                 uialert(app.UIFigure, ...
                     sprintf('Error loading data: %s\n\nLine: %d', ME.message, ME.stack(1).line), ...
                     'Data Loading Failed', 'Icon', 'error');
@@ -8508,16 +9576,25 @@ classdef TWS100 < matlab.apps.AppBase
 
         % Callback function: RTWSA
         function RTWSACheckedNodesChanged(app, event)
+            if app.handleProvideData(app.RTWSA)
+                return;
+            end
             updateAllPlots(app);
         end
 
         % Callback function: TWSA
         function TWSACheckedNodesChanged(app, event)
+            if app.handleProvideData(app.TWSA)
+                return;
+            end
             updateAllPlots(app);
         end
 
         % Callback function: This_Study
         function This_StudyCheckedNodesChanged(app, event)
+            if app.handleProvideData(app.This_Study)
+                return;
+            end
             updateAllPlots(app);
             if any(app.This_Study.CheckedNodes == app.ReconstructionNode)
                 disp('Reconstruction tab is selected.');
@@ -8543,6 +9620,9 @@ classdef TWS100 < matlab.apps.AppBase
 
         % Callback function: Precipitation
         function PrecipitationCheckedNodesChanged(app, event)
+            if app.handleProvideData(app.Precipitation)
+                return;
+            end
             updateAllPlots(app);
         end
 
@@ -9072,6 +10152,9 @@ classdef TWS100 < matlab.apps.AppBase
 
         % Callback function: validation1
         function validation1CheckedNodesChanged(app, event)
+            if app.handleProvideData(app.validation1)
+                return;
+            end
             updateAllPlots(app);
             % if ~ismember(app.SensitivityAnalysisNode, app.validation1.CheckedNodes)
             % --- Step 1: Get checked nodes ---
@@ -9099,37 +10182,9 @@ classdef TWS100 < matlab.apps.AppBase
 
         % Button pushed function: SelectPolygonBasinCountryetcButton
         function SelectPolygonBasinCountryetcButtonPushed(app, event)
-            % Ask the user whether they want to define the area of
-            % interest by basin, by country, or by supplying their own
-            % shapefile, then hand off to pickRegionFromShapefile to let
-            % them pick the actual feature.
-            choice = questdlg('What would you like to select as your area of interest?', ...
-                'Select Polygon (Basin/Country/etc.)', ...
-                'Basin', 'Country', 'Provide Shapefile', 'Basin');
-
-            if isempty(choice)
-                return; % dialog closed without a choice
-            end
-
-            paths = app.getGlobalDataPaths();
-            switch choice
-                case 'Basin'
-                    app.pickRegionFromShapefile(...
-                        paths.BasinShp, ...
-                        'RIVER_BASI', 'Basin', 'Select Basin');
-
-                case 'Country'
-                    app.pickRegionFromShapefile(...
-                        paths.CountryShp, ...
-                        'COUNTRY', 'Country', 'Select Country');
-
-                case 'Provide Shapefile'
-                    [file, folder] = uigetfile({'*.shp', 'Shapefile (*.shp)'}, 'Select a Shapefile');
-                    if isequal(file, 0)
-                        return; % user cancelled the area of interest selection.
-                    end
-                    app.pickRegionFromShapefile(fullfile(folder, file), '', 'Shapefile', 'Select Feature');
-            end
+            % Region from any boundary layer listed in config/datasets.json
+            % (river basins, sub-basins, countries) or the user's shapefile.
+            app.selectRegionDialog();
         end
     end
 

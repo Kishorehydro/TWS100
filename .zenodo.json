@@ -1,0 +1,39 @@
+{
+  "title": "TWS100: MATLAB app for multi-decadal terrestrial water storage anomalies (software)",
+  "upload_type": "software",
+  "description": "MATLAB App Designer tool for GRACE/GRACE-FO, published TWSA reconstructions, precipitation, GLDAS storage and CGWB wells over any region. Input data are in a separate Zenodo dataset record: [ZENODO_DOI_DATA].",
+  "creators": [
+    {
+      "name": "Garai, Nabakishor",
+      "affiliation": "[AFFILIATION]"
+    },
+    {
+      "name": "Abhishek",
+      "affiliation": "[AFFILIATION]"
+    },
+    {
+      "name": "Chander, Shard",
+      "affiliation": "[AFFILIATION]"
+    }
+  ],
+  "keywords": [
+    "GRACE",
+    "terrestrial water storage",
+    "reconstruction",
+    "groundwater",
+    "MATLAB"
+  ],
+  "license": "[SPDX-ID of LICENSE]",
+  "related_identifiers": [
+    {
+      "identifier": "[ZENODO_DOI_DATA]",
+      "relation": "requires",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "[PAPER_DOI]",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-article"
+    }
+  ]
+}

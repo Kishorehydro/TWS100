@@ -1,0 +1,7 @@
+{
+ "schema": "tws100-datasets/1",
+ "description": "User additions. Same fields as datasets.json. Written by the Provide_data dialogs.",
+ "datasets": [],
+ "boundaries": [],
+ "wells": []
+}
