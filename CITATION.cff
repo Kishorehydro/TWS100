@@ -8,7 +8,7 @@ authors:
   - name: Abhishek
   - family-names: Chander
     given-names: Shard
-version: "3.1.0"
+version: "3.2.0"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.17810565"

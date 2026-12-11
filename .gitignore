@@ -10,3 +10,4 @@
 *.mat
 _build/
 /logs/
+/results/
