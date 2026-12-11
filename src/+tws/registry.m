@@ -1,14 +1,15 @@
 function R = registry(reload)
 %REGISTRY Dataset, boundary and well-file definitions of TWS100.
 %   R = tws.registry() reads <project>/config/datasets.json and, when it
-%   exists, <project>/config/user_datasets.json, and returns a struct with
+%   exists, config/user_datasets.json in tws.userRoot() (the project folder
+%   in MATLAB), and returns a struct with
 %   fields datasets, boundaries and wells (struct arrays with the same
 %   fields in every element). The result is cached until a file changes;
 %   tws.registry(true) forces a re-read.
 persistent cache stamp
 if nargin < 1, reload = false; end
 cfg = fullfile(tws.projectRoot(), 'config');
-files = {fullfile(cfg, 'datasets.json'), fullfile(cfg, 'user_datasets.json')};
+files = {fullfile(cfg, 'datasets.json'), fullfile(tws.userRoot(), 'config', 'user_datasets.json')};
 s = '';
 for k = 1:numel(files)
     if isfile(files{k})

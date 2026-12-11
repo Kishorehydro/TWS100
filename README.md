@@ -108,11 +108,12 @@ More examples are in [`examples/`](examples).
 
 **Option B: standalone, no MATLAB licence (Windows)**
 
-1. Unzip `TWS100.zip`.
-2. Run `TWS100/for_redistribution/MyAppInstaller_web.exe`. It installs the free MATLAB Runtime (R2024b) if needed, then TWS100.
-3. Copy the data folder into the folder you start `TWS100.exe` from, then start the program.
+1. Download `TWS100.zip` from this repository and unzip it.
+2. Run `TWS100/for_redistribution/MyAppInstaller_web.exe`. It downloads and installs the free MATLAB Runtime R2024b (24.2) if it is not installed yet, then installs TWS100. If the Runtime is already installed, `TWS100/for_redistribution_files_only/TWS100.exe` can be started directly.
+3. Start TWS100, press **Data folder...** and choose the unzipped Zenodo data folder. The choice is remembered. The environment variable `TWS100_DATA` can be used instead.
+4. Results, saved reconstructions, user datasets and the log are written to `Documents\TWS100` (or to the folder in the environment variable `TWS100_HOME`).
 
-> The standalone build in `TWS100.zip` is still version 1.0.0.
+The standalone build is version 3.2.0 and was packaged from `TWS100.mlapp` with the MATLAB Compiler (`TWS100.prj`). It contains the same code as the `.mlapp`; to read or change the code, use Option A.
 
 <details>
 <summary><b>Required MATLAB toolboxes</b></summary>
@@ -244,7 +245,7 @@ TWS100/
 ├── tools/                   ← data audit, GLDAS subsets, Zenodo packaging
 ├── docs/                    ← v2 guide and README figures
 ├── TWS100.prj               ← packaging project for the standalone build
-├── TWS100.zip               ← Windows standalone build (v1.0.0, MATLAB Runtime)
+├── TWS100.zip               ← Windows standalone build (3.2.0, MATLAB Runtime R2024b)
 ├── twsa_reconstruction.zip  ← Python version of the reconstruction pipeline
 ├── CHANGELOG.md
 ├── CITATION.cff

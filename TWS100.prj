@@ -1,41 +1,129 @@
-<deployment-project plugin="plugin.apptool" plugin-version="1.0">
-  <configuration build-checksum="751300004" file="E:\Papers\GUI_Paper\JOH_RS\JHRS_R1\Matlab_GUI\TWS100.prj" location="E:\Papers\GUI_Paper\JOH_RS\JHRS_R1\Matlab_GUI" name="TWS100" target="target.mlapps" target-name="Package App">
+<deployment-project plugin="plugin.ezdeploy" plugin-version="1.0">
+  <configuration build-checksum="738128401" file="E:\Papers\GUI_Paper\GUI\TWS100.prj" location="E:\Papers\GUI_Paper\GUI" name="TWS100" preferred-package-location="E:\Papers\GUI_Paper\GUI\TWS100\for_redistribution" preferred-package-type="package.type.exe" target="target.ezdeploy.standalone" target-name="Application Compiler">
     <param.appname>TWS100</param.appname>
-    <param.authnamewatermark>Nabakishor Garai, Abhishek, Shard Chander</param.authnamewatermark>
-    <param.email>nabakishorofficial@gmail.com</param.email>
-    <param.company>Indian Institute Of Technology Roorkee</param.company>
     <param.icon />
     <param.icons />
-    <param.summary />
+    <param.version>3.2</param.version>
+    <param.authnamewatermark>Nabakishor Garai, Abhishek, Shard Chander</param.authnamewatermark>
+    <param.email>nabakishorofficial@gmail.com</param.email>
+    <param.company>Indian Institute of Technology Roorkee</param.company>
+    <param.summary>Terrestrial water storage anomalies from GRACE and reconstructions since 1901 with groundwater assessment</param.summary>
     <param.description />
-    <param.screenshot>C:\Users\Kishore\AppData\Local\Temp\tp384b5e51_1b71_420b_a51a_596afecf048e.png</param.screenshot>
-    <param.version>1.0</param.version>
-    <param.products.name />
-    <param.products.id />
-    <param.products.version />
-    <param.platforms />
-    <param.output>${PROJECT_ROOT}</param.output>
-    <param.guid>c10bf475-5195-4fe7-bef4-f9e0614d6c91</param.guid>
+    <param.screenshot />
+    <param.guid />
+    <param.installpath.string>\Indian Institute of Technology Roorkee\TWS100\</param.installpath.string>
+    <param.installpath.combo>option.installpath.programfiles</param.installpath.combo>
+    <param.logo />
+    <param.install.notes />
+    <param.target.install.notes />
+    <param.intermediate>${PROJECT_ROOT}\TWS100\for_testing</param.intermediate>
+    <param.files.only>${PROJECT_ROOT}\TWS100\for_redistribution_files_only</param.files.only>
+    <param.output>${PROJECT_ROOT}\TWS100\for_redistribution</param.output>
+    <param.logdir>${PROJECT_ROOT}\TWS100</param.logdir>
+    <param.enable.clean.build>false</param.enable.clean.build>
+    <param.user.defined.mcr.options />
+    <param.target.type>subtarget.standalone</param.target.type>
+    <param.support.packages />
+    <param.web.mcr>true</param.web.mcr>
+    <param.package.mcr>false</param.package.mcr>
+    <param.no.mcr>false</param.no.mcr>
+    <param.web.mcr.name>MyAppInstaller_web</param.web.mcr.name>
+    <param.package.mcr.name>MyAppInstaller_mcr</param.package.mcr.name>
+    <param.no.mcr.name>MyAppInstaller_app</param.no.mcr.name>
+    <param.windows.command.prompt>true</param.windows.command.prompt>
+    <param.create.log>false</param.create.log>
+    <param.log.file />
+    <param.native.matlab>false</param.native.matlab>
+    <param.checkbox>false</param.checkbox>
+    <param.example />
+    <param.help.text>Syntax 
+	  -? 
+	 
+ Input Arguments 
+	 -?  print help on how to use the application 
+	 input arguments</param.help.text>
     <unset>
       <param.icon />
       <param.icons />
-      <param.summary />
       <param.description />
-      <param.version />
-      <param.products.name />
-      <param.products.id />
-      <param.products.version />
-      <param.platforms />
+      <param.screenshot />
+      <param.guid />
+      <param.installpath.string />
+      <param.installpath.combo />
+      <param.logo />
+      <param.install.notes />
+      <param.target.install.notes />
+      <param.intermediate />
+      <param.files.only />
       <param.output />
+      <param.logdir />
+      <param.enable.clean.build />
+      <param.user.defined.mcr.options />
+      <param.target.type />
+      <param.support.packages />
+      <param.web.mcr />
+      <param.package.mcr />
+      <param.no.mcr />
+      <param.web.mcr.name />
+      <param.package.mcr.name />
+      <param.no.mcr.name />
+      <param.windows.command.prompt />
+      <param.create.log />
+      <param.log.file />
+      <param.native.matlab />
+      <param.checkbox />
+      <param.example />
     </unset>
     <fileset.main>
       <file>${PROJECT_ROOT}\TWS100.mlapp</file>
     </fileset.main>
-    <fileset.depfun />
-    <fileset.resources />
+    <fileset.resources>
+      <file>${PROJECT_ROOT}\config</file>
+    </fileset.resources>
     <fileset.package />
+    <fileset.depfun>
+      <file>${PROJECT_ROOT}\src\+tws\addUserEntry.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\anomaly.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\applyUnits.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\checkData.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\clipToPolygon.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\dataPaths.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\dataRoots.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\deseasDetrend.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\ensembleSummary.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\findDataFile.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\grecCalibrate.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\grecModel.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\grecRun.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\identifyVariable.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\inPolygonParts.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\loadBasinDataset.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\mnToDate.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\monthIndex.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\ncInspect.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\parseTime.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\polygonBBox.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\projectRoot.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\readNetCDF.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\readShapeLonLat.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\readWellTable.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\reconUncertainty.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\registry.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\regridPoints.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\resolveDataset.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\resolveVarName.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\sarEnsemble.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\seriesMean.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\setDataRoot.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\unitInfo.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\userRoot.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\weightedMean.m</file>
+      <file>${PROJECT_ROOT}\src\+tws\wellSource.m</file>
+    </fileset.depfun>
     <build-deliverables>
-      <file location="E:\Papers\GUI_Paper\JOH_RS\JHRS_R1" name="Matlab_GUI" optional="false">E:\Papers\GUI_Paper\JOH_RS\JHRS_R1\Matlab_GUI</file>
+      <file location="${PROJECT_ROOT}\TWS100\for_testing" name="splash.png" optional="false">E:\Papers\GUI_Paper\GUI\TWS100\for_testing\splash.png</file>
+      <file location="${PROJECT_ROOT}\TWS100\for_testing" name="TWS100.exe" optional="false">E:\Papers\GUI_Paper\GUI\TWS100\for_testing\TWS100.exe</file>
+      <file location="${PROJECT_ROOT}\TWS100\for_testing" name="readme.txt" optional="true">E:\Papers\GUI_Paper\GUI\TWS100\for_testing\readme.txt</file>
     </build-deliverables>
     <workflow />
     <matlab>

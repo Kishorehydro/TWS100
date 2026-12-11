@@ -11,7 +11,11 @@ end
 if ~isfield(e, 'id') || isempty(e.id)
     error('tws:id', 'The entry needs an id.');
 end
-f = fullfile(tws.projectRoot(), 'config', 'user_datasets.json');
+d = fullfile(tws.userRoot(), 'config');
+if ~isfolder(d)
+    mkdir(d);
+end
+f = fullfile(d, 'user_datasets.json');
 if isfile(f)
     J = jsondecode(fileread(f));
 else
