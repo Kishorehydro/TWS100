@@ -33,8 +33,11 @@ classdef TWS100 < matlab.apps.AppBase
         Step4Heading                 matlab.ui.control.Label
         GWSAfromLabel                matlab.ui.control.Label
         GWSAfromDropDown             matlab.ui.control.DropDown
+        StorageLabel                 matlab.ui.control.Label
+        StorageDropDown              matlab.ui.control.DropDown
         UncertaintyCheckBox          matlab.ui.control.CheckBox
         RunGRACERECButton            matlab.ui.control.Button
+        ResultsButton                matlab.ui.control.Button
         Step5Heading                 matlab.ui.control.Label
         ExportPlotButton             matlab.ui.control.StateButton
         DataInfoLabel                matlab.ui.control.Label
@@ -89,6 +92,12 @@ classdef TWS100 < matlab.apps.AppBase
         IMDNode_2                    matlab.ui.container.TreeNode
         ERA5Node_2                   matlab.ui.container.TreeNode
         GPCPNode_2                   matlab.ui.container.TreeNode
+        BudgetNode                   matlab.ui.container.TreeNode
+        TWSABudgetNode               matlab.ui.container.TreeNode
+        SMSANode                     matlab.ui.container.TreeNode
+        SWEANode                     matlab.ui.container.TreeNode
+        SWSANode                     matlab.ui.container.TreeNode
+        GWSANode                     matlab.ui.container.TreeNode
         TrendCaption                 matlab.ui.control.Label
         Trend                        matlab.ui.container.CheckBoxTree
         TrendsNode                   matlab.ui.container.TreeNode
@@ -213,6 +222,15 @@ classdef TWS100 < matlab.apps.AppBase
         BusyLabel = ''                      % name of that task, shown when another action is refused
         LoadedPolygon = []                  % region polygon of the data in memory
         ExportRequest = {}                  % {file, width, height} set by exportPlot; skips the dialogs
+        TrendResults = []                   % last trend fits: series, method, slope (mm/yr), 95% CI, p
+        GWSABudget = []                     % TWSA, SMSA, SWEA, SWSA and GWSA of the region (computeGWSABudget)
+        GWSAStatus = ''                     % why GWSA was or was not computed
+        StorageSets = struct()              % GLDAS-2.1 storage components per land surface model
+        StoragePolygon = []                 % region polygon used for the storage components
+        ResultsWin = []                     % results window (reconstruction and sensitivity)
+        ResultRequest = ''                  % result file chosen by a script (skips the picker)
+        ReconConfigOverride = []            % reconstruction settings from a script (skips the dialogs)
+        LastResult = []                     % result of the last reconstruction (struct R)
         RegionLayer = ''                    % boundary layer of the selected region
     end
     properties (Access = public)
@@ -957,8 +975,9 @@ classdef TWS100 < matlab.apps.AppBase
 
             % Compute scale factor relative to screen size
             scale = app.plotFontScale();   % was screen size / design size
-            % 1. Define fine grid
-            res = 0.025;
+            % 1. Define fine grid (0.025 degree, coarser for large regions:
+            % at most about 400 cells along the longer side)
+            res = max(0.025, max(max(basinPolygon(:,1)) - min(basinPolygon(:,1)), max(basinPolygon(:,2)) - min(basinPolygon(:,2))) / 400);
             lonRange = min(basinPolygon(:,1)):res:max(basinPolygon(:,1));
             latRange = min(basinPolygon(:,2)):res:max(basinPolygon(:,2));
             [LonGrid, LatGrid] = meshgrid(lonRange, latRange);
@@ -968,7 +987,7 @@ classdef TWS100 < matlab.apps.AppBase
             GridVals = F(LonGrid, LatGrid);
 
             % 3. Mask outside
-            inMask = inpolygon(LonGrid, LatGrid, basinPolygon(:,1), basinPolygon(:,2));
+            inMask = reshape(tws.inPolygonParts(LonGrid(:), LatGrid(:), basinPolygon), size(LonGrid));
             GridVals(~inMask) = NaN;
 
             % 4. Plot
@@ -1009,18 +1028,12 @@ classdef TWS100 < matlab.apps.AppBase
             c.Label.FontName   = 'Times New Roman';
             c.Label.FontSize   = 12;
 
-            % Center the colorbar (adjust numbers if needed)
-            cpos = c.Position;   % [x y w h]
-            cpos(1) = 0.35;      % shift horizontally
-            cpos(2) = cpos(2)-0.06;
-            cpos(3) = 0.3;       % shrink width
-            c.Position = cpos;
 
 
             % Labels & title
             xlabel(app.UIAxes,'Longitude','FontWeight','bold');
             ylabel(app.UIAxes,'Latitude','FontWeight','bold');
-            %title(app.UIAxes, plotTitle,'FontWeight','bold');
+            title(app.UIAxes, sprintf('%s, %s', plotTitle, app.SelectedRegionName), 'Interpreter', 'none');
 
             % Fix aspect
             axis(app.UIAxes,'equal','tight');
@@ -1031,11 +1044,7 @@ classdef TWS100 < matlab.apps.AppBase
             hold(app.UIAxes,'off');
 
             % Format ticks (°E/°W, °N/°S)
-            xticks = get(app.UIAxes,'XTick');
-            yticks = get(app.UIAxes,'YTick');
-            xticklabels = arrayfun(@(x) sprintf('%.1f°%s', abs(x), ternary(app,x>=0,'E','W')), xticks, 'UniformOutput', false);
-            yticklabels = arrayfun(@(y) sprintf('%.1f°%s', abs(y), ternary(app,y>=0,'N','S')), yticks, 'UniformOutput', false);
-            set(app.UIAxes,'XTickLabel',xticklabels,'YTickLabel',yticklabels);
+            app.geoTicks(app.UIAxes);
             % ✅ Rotate Y-axis labels and set font
             %app.UIAxes.XAxis.TickLabelRotation = 90;         % rotate 90 degrees
             app.UIAxes.XAxis.FontName = 'Times New Roman';   % font style
@@ -1052,8 +1061,9 @@ classdef TWS100 < matlab.apps.AppBase
             if nargin < 7
                 cbLabel = 'GWSA (mm)';
             end
-            % 1. Define fine grid
-            res = 0.025;
+            % 1. Define fine grid (0.025 degree, coarser for large regions:
+            % at most about 400 cells along the longer side)
+            res = max(0.025, max(max(basinPolygon(:,1)) - min(basinPolygon(:,1)), max(basinPolygon(:,2)) - min(basinPolygon(:,2))) / 400);
             lonRange = min(basinPolygon(:,1)):res:max(basinPolygon(:,1));
             latRange = min(basinPolygon(:,2)):res:max(basinPolygon(:,2));
             [LonGrid, LatGrid] = meshgrid(lonRange, latRange);
@@ -1063,11 +1073,16 @@ classdef TWS100 < matlab.apps.AppBase
             GridVals = F(LonGrid, LatGrid);
 
             % 3. Mask outside the basin
-            inMask = inpolygon(LonGrid, LatGrid, basinPolygon(:,1), basinPolygon(:,2));
+            inMask = reshape(tws.inPolygonParts(LonGrid(:), LatGrid(:), basinPolygon), size(LonGrid));
             GridVals(~inMask) = NaN;
 
-            % 4. Plot on dynamic axes
-            cla(app.DynamicAxes);
+            % 4. Plot on dynamic axes (a time-series plot leaves a datetime
+            % ruler behind, which a map cannot use)
+            if ~isnumeric(app.DynamicAxes.XLim) || ~isnumeric(app.DynamicAxes.YLim)
+                cla(app.DynamicAxes, 'reset');
+            else
+                cla(app.DynamicAxes);
+            end
             pcolor(app.DynamicAxes, LonGrid, LatGrid, GridVals);
             shading(app.DynamicAxes, 'flat');
 
@@ -1102,11 +1117,6 @@ classdef TWS100 < matlab.apps.AppBase
             c.Label.FontName   = 'Times New Roman';
             c.Label.FontSize   = 12;
             % Adjust position
-            cpos = c.Position;
-            cpos(1) = 0.72;
-            cpos(2) = cpos(2)+0.01;
-            cpos(3) = 0.2;
-            c.Position = cpos;
 
             % 8. Labels & title
             xlabel(app.DynamicAxes, 'Longitude');
@@ -1123,11 +1133,7 @@ classdef TWS100 < matlab.apps.AppBase
             hold(app.DynamicAxes, 'off');
 
             % 11. Tick labels formatting
-            xticks = get(app.DynamicAxes,'XTick');
-            yticks = get(app.DynamicAxes,'YTick');
-            xticklabels = arrayfun(@(x) sprintf('%.1f°%s', abs(x), ternary(app,x>=0,'E','W')), xticks, 'UniformOutput', false);
-            yticklabels = arrayfun(@(y) sprintf('%.1f°%s', abs(y), ternary(app,y>=0,'N','S')), yticks, 'UniformOutput', false);
-            set(app.DynamicAxes,'XTickLabel',xticklabels,'YTickLabel',yticklabels);
+            app.geoTicks(app.DynamicAxes);
 
             app.DynamicAxes.XAxis.TickLabelRotation = 0;  % optional
             app.DynamicAxes.XAxis.FontName = 'Times New Roman';
@@ -1749,6 +1755,12 @@ classdef TWS100 < matlab.apps.AppBase
             info = ncinfo(filepath);
             allVars = {info.Variables.Name};
             [~, fname, fext] = fileparts(filepath);
+            if ~isempty(app.ReconConfigOverride)
+                % scripted run: the dialog's own defaults, without asking
+                mapping = app.defaultGLDASMapping(allVars, filepath);
+                app.GLDASVariableMappingCache(filepath) = mapping;
+                return;
+            end
 
             d = uifigure('Name', 'Map GLDAS Variables', 'Position', [400 50 480 680], 'WindowStyle', 'modal');
             d.CloseRequestFcn = @(src, evt) delete(src);
@@ -2017,7 +2029,7 @@ classdef TWS100 < matlab.apps.AppBase
             out_lon = lsmLon;
             out_time = lsmTime;
 
-            app.GLDAS_Cache = struct('key', cacheKey, 'vars', gldas_vars_out, 'names', gldas_var_names, ...
+            app.GLDAS_Cache = struct('key', cacheKey, 'vars', {gldas_vars_out}, 'names', {gldas_var_names}, ...
                 'lat', out_lat, 'lon', out_lon, 'time', out_time);
         end
 
@@ -2052,7 +2064,11 @@ classdef TWS100 < matlab.apps.AppBase
             % misalignment, unwired IMD substitution, and output filename collisions.
 
             % ==================== SHOW CONFIGURATION POPUP ====================
-            config = app.showReconstructionConfigDialog(methodType);
+            if isempty(app.ReconConfigOverride)
+                config = app.showReconstructionConfigDialog(methodType);
+            else
+                config = app.defaultReconConfig(methodType, app.ReconConfigOverride);
+            end
             if config.cancelled
                 fprintf('Reconstruction cancelled by user.\n');
                 return;
@@ -2066,6 +2082,7 @@ classdef TWS100 < matlab.apps.AppBase
                 return;
             end
             rng(app.RandomSeed, 'twister');
+            outDir = app.resultsFolder(reconstructionType);   % results/<Basin_Average|All_Points>_<Region>
 
             try
                 % ==================== BASIN MASKING ====================
@@ -2652,6 +2669,11 @@ classdef TWS100 < matlab.apps.AppBase
                 shap_results.expected_value = zeros(1, n_points);
                 shap_results.feature_names = feature_names;
                 shap_results.point_names = point_names;
+                shap_results.X_sample = cell(1, n_points);
+                shap_results.colMask = cell(1, n_points);
+                shap_results.is_shap = false(1, n_points);
+                shap_results.perm_mean = NaN(n_points, length(feature_names));
+                shap_results.perm_std = NaN(n_points, length(feature_names));
 
                 if ~isempty(models) && n_points > 0
                     fprintf('\nPerforming feature importance / SHAP analysis...\n');
@@ -2721,6 +2743,12 @@ classdef TWS100 < matlab.apps.AppBase
                             shap_results.feature_importance(point_idx, colMask) = importance_kept;
                             shap_results.expected_value(point_idx) = baseline;
                             shap_results.shap_values{point_idx} = shapvals_kept;
+                            shap_results.X_sample{point_idx} = X_sample;
+                            shap_results.colMask{point_idx} = colMask;
+                            shap_results.is_shap(point_idx) = startsWith(method_used, 'shapley');
+                            [pm, ps] = app.permutationImportanceStats(predFcn, X_train_point, y_train_point, 5);
+                            shap_results.perm_mean(point_idx, colMask) = pm;
+                            shap_results.perm_std(point_idx, colMask) = ps;
 
                             kept_names = feature_names(colMask);
                             [sorted_imp, sorted_idx] = sort(importance_kept, 'descend');
@@ -2824,8 +2852,8 @@ classdef TWS100 < matlab.apps.AppBase
                     try
                         selectedBasin = app.SelectedRegionName;
                         datasetTag = strrep(config.datasetChoice, ' ', '');
-                        filename = sprintf('Feature_Importance_%s_%s_%s_%s_%s.xlsx', ...
-                            reconstructionType, methodType, config.graceProduct, datasetTag, selectedBasin);
+                        filename = fullfile(outDir, sprintf('Feature_Importance_%s_%s_%s_%s_%s.xlsx', ...
+                            reconstructionType, methodType, config.graceProduct, datasetTag, app.safeName(selectedBasin)));
 
                         writetable(cell2table(main_results(2:end, :), ...
                             'VariableNames', main_results(1, :)), filename, 'Sheet', 'Feature_Importance');
@@ -2947,8 +2975,8 @@ classdef TWS100 < matlab.apps.AppBase
                         try
                             selectedBasin = app.SelectedRegionName;
                             datasetTag = strrep(config.datasetChoice, ' ', '');
-                            csv_filename = sprintf('Feature_Importance_%s_%s_%s_%s_%s.csv', ...
-                                reconstructionType, methodType, config.graceProduct, datasetTag, selectedBasin);
+                            csv_filename = fullfile(outDir, sprintf('Feature_Importance_%s_%s_%s_%s_%s.csv', ...
+                                reconstructionType, methodType, config.graceProduct, datasetTag, app.safeName(selectedBasin)));
 
                             data_table = array2table(shap_results.feature_importance, ...
                                 'VariableNames', feature_names, ...
@@ -3141,6 +3169,7 @@ classdef TWS100 < matlab.apps.AppBase
                 % Two products: model output only (use this to benchmark
                 % against GRACE) and the GRACE-filled series (GRACE where
                 % observed, model elsewhere).
+                oldDir = cd(outDir);
                 try
                     app.saveReconstructedTWSToExcel2D(reconstructed_tws_model, full_valid_time, point_names, ...
                         reconstructionType, lat_masked, lon_masked, [full_method_tag '_ModelOnly']);
@@ -3150,6 +3179,7 @@ classdef TWS100 < matlab.apps.AppBase
                 catch err
                     warning('TWS:SaveFailed', 'Saving the reconstruction failed: %s', err.message);
                 end
+                cd(oldDir);
 
                 % ==================== DISPLAY RESULTS ====================
                 train_rmse = [];
@@ -3226,10 +3256,57 @@ classdef TWS100 < matlab.apps.AppBase
                     end
                 end
 
-                uialert(app.UIFigure, sprintf('%s Reconstruction Completed!\nGRACE: %s | Forcing: %s\nTesting correlation: %.3f\nReconstruction: %s to %s', ...
-                    upper(methodType), config.graceProduct, config.datasetChoice, nanmean(test_corr), ...
-                    datestr(min(full_valid_time), 'mmm yyyy'), ...
-                    datestr(max(full_valid_time), 'mmm yyyy')), 'Success', 'Icon', 'success');
+                % ==================== SAVE ONE RESULT FILE AND SHOW IT ====================
+                R = struct();
+                R.legacy = false;
+                R.created = char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm'));
+                R.region = app.SelectedRegionName;
+                R.polygon = basinPolygon;
+                R.mode = reconstructionType;
+                R.tag = app.resultTag(reconstructionType);
+                R.method = upper(methodType);
+                R.grace = config.graceProduct;
+                R.forcing = config.datasetChoice;
+                R.config = config;
+                R.pointNames = point_names;
+                if strcmp(reconstructionType, 'basin_average')
+                    R.lat = mean(lat_masked); R.lon = mean(lon_masked);
+                    obs = app.weightedBasinMean(jpl_tws_final, lat_masked);
+                else
+                    R.lat = lat_masked(:); R.lon = lon_masked(:);
+                    obs = jpl_tws_final;
+                end
+                R.recon = struct('time', full_valid_time(:), 'model', reconstructed_tws_model, 'filled', reconstructed_tws, ...
+                    'obsTime', jpl_time_complete(:), 'obs', obs, 'trainTime', train_time_global(:), 'testTime', test_time_global(:), ...
+                    'metrics', struct('trainR', train_corr, 'trainRMSE', train_rmse, 'testR', test_corr, 'testRMSE', test_rmse));
+                isS = shap_results.is_shap;
+                R.shap = [];
+                if any(isS)
+                    vals = shap_results.shap_values;
+                    vals(~isS) = {[]};
+                    mabs = shap_results.feature_importance;
+                    mabs(~isS, :) = NaN;
+                    R.shap = struct('names', {feature_names}, 'values', {vals}, 'X', {shap_results.X_sample}, ...
+                        'colMask', {shap_results.colMask}, 'meanAbs', mabs, 'expected', shap_results.expected_value, ...
+                        'method', 'shapley (Statistics and Machine Learning Toolbox), 50 training months per point');
+                end
+                R.perm = struct('mean', shap_results.perm_mean, 'std', shap_results.perm_std, 'names', {feature_names}, ...
+                    'nRep', 5, 'method', 'permutation importance, training period, increase in MSE, 5 shuffles');
+                R.other = [];
+                R.file = fullfile(outDir, sprintf('TWS100_result_%s_%s_%s_%s.mat', R.method, R.grace, ...
+                    strrep(config.datasetChoice, ' ', ''), char(datetime('now', 'Format', 'yyyyMMdd_HHmmss'))));
+                save(R.file, 'R', '-v7.3');
+                app.LastResult = R;
+                app.setStatus(sprintf('%s reconstruction, %s: test r = %.2f (mean of points). Saved in %s.', ...
+                    R.method, strrep(R.tag, '_', ' '), mean(test_corr, 'omitnan'), outDir));
+                try
+                    app.showResults(R, 'reconstruction');
+                catch MEshow
+                    app.logError(MEshow, 'results window');
+                    app.showMessage('warn', ...
+                        sprintf('The reconstruction finished and was saved in %s, but the results window could not be drawn: %s. Use "Saved results..." to open it.', outDir, MEshow.message), ...
+                        'Results saved, window not shown');
+                end
 
             catch ME
                 app.handleError(ME, 'Reconstruction');
@@ -3450,7 +3527,7 @@ classdef TWS100 < matlab.apps.AppBase
                 fprintf('    shapley() unavailable or failed (%s) - using permutation importance instead.\n', shapErr.message);
 
                 importance = app.permutationImportance(predFcn, Xback, yback);
-                shapvals = repmat(importance, n_query, 1);
+                shapvals = [];   % no Shapley values: never filled with copies of the importance
                 baseline = mean(predFcn(Xback), 'omitnan');
                 method_used = 'permutation importance (fallback)';
             end
@@ -3569,13 +3646,8 @@ classdef TWS100 < matlab.apps.AppBase
                 %app.DynamicAxes = []; % Clear the reference
             end
 
-            % Restore main axes to original position if we have it stored (set by layoutPlotPanel)
-            if ~isempty(app.MainAxesOriginalPosition)
-                currentUnits = app.UIAxes.Units;
-                app.UIAxes.Units = app.MainAxesOriginalUnits;
-                app.UIAxes.Position = app.MainAxesOriginalPosition;
-                app.UIAxes.Units = currentUnits;
-            end
+            % Main axes take the whole plot panel again
+            app.layoutPlotPanel();
         end
 
         function createDynamicAxes(app)
@@ -3658,6 +3730,7 @@ classdef TWS100 < matlab.apps.AppBase
             % Restore original units
             app.UIAxes.Units = originalAxesUnits;
             app.UIFigure.Units = originalFigureUnits;
+            app.layoutPlotPanel();      % final 60/40 split by outer boxes
         end
         % end
         %
@@ -3753,50 +3826,59 @@ classdef TWS100 < matlab.apps.AppBase
 
 
         function plotOnDynamicAxes(app, checkedTexts)
+            % Groundwater (CGWB, GRACE GWSA), the water budget components and
+            % precipitation on the validation axes; legend below the plot.
             if isempty(app.DynamicAxes) || ~isvalid(app.DynamicAxes)
                 return;
             end
-
-            % Clear previous plots (both y sides; the right side holds the
-            % in-situ depth to water and is shown only when it is used)
-            if numel(app.DynamicAxes.YAxis) > 1
-                yyaxis(app.DynamicAxes, 'right');
-                cla(app.DynamicAxes);
-                ylabel(app.DynamicAxes, '');
-                app.DynamicAxes.YAxis(2).Visible = 'off';
-                yyaxis(app.DynamicAxes, 'left');
+            ax = app.DynamicAxes;
+            app.layoutPlotPanel();      % 60/40 split inside the plot panel
+            if numel(ax.YAxis) > 1
+                yyaxis(ax, 'right');
+                cla(ax);
+                ylabel(ax, '');
+                ax.YAxis(2).Visible = 'off';
+                yyaxis(ax, 'left');
             end
-            cla(app.DynamicAxes);
-            hold(app.DynamicAxes, 'on');
-
-            colors = lines(3); % Get different colors for each dataset
+            cla(ax);
+            legend(ax, 'off');
+            colorbar(ax, 'off');
+            title(ax, '');
+            hold(ax, 'on');
             plotType = app.PlotTypeDropDown.Value;
-
             hasPlots = false;
-
-            % Plot CGWB data
+            comps = checkedTexts(ismember(checkedTexts, {'TWSA', 'SMSA', 'SWEA', 'SWSA', 'GWSA'}));
             if any(strcmp(checkedTexts, 'CGWB'))
                 hasPlots = plotCGWBData(app, plotType) || hasPlots;
             end
-
-            % Plot GRACE data
-            if any(strcmp(checkedTexts, 'GRACE'))
+            if any(strcmp(checkedTexts, 'GRACE')) && ~any(strcmp(comps, 'GWSA'))
                 hasPlots = plotGRACEData(app, plotType) || hasPlots;
             end
-
-            % Plot Precipitation data
-            if any(strcmp(checkedTexts, 'Precipitation'))
+            if ~isempty(comps)
+                hasPlots = app.plotBudget(plotType, comps) || hasPlots;
+            end
+            if any(ismember(checkedTexts, {'Precipitation', 'IMD'}))
                 hasPlots = plotPrecipitationData(app, plotType) || hasPlots;
             end
-
-            hold(app.DynamicAxes, 'off');
-
-            % Add legend only if we have plots
-            if hasPlots
-                legend(app.DynamicAxes, 'show', 'Location', 'best');
-            else
-                legend(app.DynamicAxes, 'off');
+            hold(ax, 'off');
+            if hasPlots && strcmp(plotType, 'Temporal')
+                grid(ax, 'on');
+                xlabel(ax, 'Time (years)');
+                ttl = sprintf('%s: groundwater', app.SelectedRegionName);
+                if ~isempty(comps)
+                    ttl = sprintf('%s: water budget', app.SelectedRegionName);
+                end
+                if ~isempty(app.GWSABudget) && (~isempty(comps) || any(strcmp(checkedTexts, 'GRACE')))
+                    ttl = {ttl, sprintf('GRACE %s, GLDAS-2.1 %s', app.GWSABudget.grace, app.GWSABudget.lsm)};
+                end
+                title(ax, ttl, 'Interpreter', 'none');
+                lg = legend(ax, 'show');
+                app.styleLegend(lg, ax);
+            elseif ~hasPlots
+                legend(ax, 'off');
             end
+            app.styleAxes(ax);
+            app.layoutPlotPanel();   % room for the legend or colorbar below the plot
         end
 
         function loadCGWBWells(app, excelFile, basinPolygon)
@@ -3915,7 +3997,7 @@ classdef TWS100 < matlab.apps.AppBase
                         else
                             gwa = app.anomalyByTime(app.CGWBAvg(:)', tt);
                             gwa = gwa(:);
-                            plot(app.DynamicAxes, tt, gwa, '-', 'Color', cc, 'LineWidth', 1.5, 'DisplayName', 'GWSA CGWB (anomaly)');
+                            plot(app.DynamicAxes, tt, gwa, '-', 'Color', cc, 'LineWidth', 1.5, 'DisplayName', 'GWSA CGWB (anomaly)', 'Tag', 'series');
                             pos = gwa >= 0;
                             neg = gwa < 0;
                             scatter(app.DynamicAxes, tt(pos), gwa(pos), 28, [0.17 0.45 0.80], 'filled', 'DisplayName', 'Positive anomaly');
@@ -3971,67 +4053,35 @@ classdef TWS100 < matlab.apps.AppBase
         end
 
         function success = plotGRACEData(app, plotType)
-            % GRACE-derived GWSA, Eq. (3): GWSA = TWSA - SMSA - SWEA - SWSA.
-            % TWSA comes from the product chosen in "GWSA from" (JPL, CSR,
-            % GSFC or their mean). SM, SWE and surface-water storage come
-            % from GLDAS NOAH 2.1, regridded to the GRACE points. Anomalies
-            % are relative to 2004-2009, as in the manuscript.
+            % GRACE-derived GWSA, Eq. (3): GWSA = TWSA - SMSA - SWEA - SWSA
+            % (computeGWSABudget). TWSA from the product chosen in "GWSA
+            % from", storage terms from the model chosen in "Storage".
             success = false;
-            try
-                if isempty(app.GLDAS_SMData)
-                    uialert(app.UIFigure, ['GRACE-derived GWSA needs the GLDAS NOAH 2.1 storage components. ' ...
-                        'Load data first and check the load report for missing files.'], ...
-                        'GWSA not available', 'Icon', 'warning');
-                    return;
-                end
-                [tw, tT, tLat, tLon, srcName] = app.selectedTWSA();
-                gT = dateshift(app.GLDAS_SMTime(:), 'start', 'month');
-                t0 = max(min(tT), min(gT));
-                t1 = min(max(tT), max(gT));
-                if t1 < t0
-                    error('TWS:noOverlap', 'GRACE (%s) and GLDAS do not overlap in time.', srcName);
-                end
-                common_time = (t0:calmonths(1):t1)';
-                twsa = app.alignToMonths(tw, tT, common_time);
-                storage = app.GLDAS_SMData + app.GLDAS_SWEData + app.GLDAS_SWSData;
-                storage = app.alignToMonths(storage, gT, common_time);
-                storage = app.regridToTargetGrid(storage, app.GLDAS_SMLat, app.GLDAS_SMLon, tLat, tLon);
-                GWSA = app.anomalyFromBaseline(twsa, common_time) - app.anomalyFromBaseline(storage, common_time);
-                app.LastGWSA = struct('time', common_time, 'basin', app.weightedBasinMean(GWSA, tLat), 'source', srcName);
-
-                switch plotType
-                    case 'Temporal'
-                        gw = app.LastGWSA.basin;
-                        [mode, ~] = app.displayMode();
-                        if ~strcmp(mode, 'none')
-                            gw = app.anomalyByTime(gw, common_time);
-                        end
-                        % Months of the CGWB campaigns (Jan, May, Aug, Nov)
-                        selIdx = ismember(month(common_time), [1, 5, 8, 11]);
-                        plot(app.DynamicAxes, common_time(selIdx), gw(selIdx), ...
-                            'Color', 'black', 'DisplayName', sprintf('GWSA GRACE (%s)', srcName), ...
-                            'LineWidth', 1.5, 'LineStyle', '--');
-                        success = true;
-
-                    case 'Spatial'
-                        tYears = years(common_time - common_time(1));
-                        nPoints = size(GWSA, 1);
-                        trend = NaN(nPoints, 1);
-                        for pnt = 1:nPoints
-                            y = GWSA(pnt, :)';
-                            validIdx = ~isnan(y);
-                            if sum(validIdx) >= 3
-                                coeffs = polyfit(tYears(validIdx), y(validIdx), 1);
-                                trend(pnt) = coeffs(1);
-                            end
-                        end
-                        plotSpatialBasinMapDynamic(app, tLon, tLat, trend, ...
-                            app.SelectedRegionPolygon, sprintf('GWSA GRACE (%s) trend', srcName), 'GWSA trend (mm/yr)');
-                        success = true;
-                end
-            catch ME
-                uialert(app.UIFigure, sprintf('GRACE GWSA could not be computed: %s', ME.message), ...
-                    'GWSA', 'Icon', 'warning');
+            if ~app.ensureGWSABudget()
+                uialert(app.UIFigure, app.GWSAStatus, 'GWSA not available', 'Icon', 'warning');
+                return;
+            end
+            B = app.GWSABudget;
+            switch plotType
+                case 'Temporal'
+                    gw = B.basin.gwsa;
+                    [mode, ~] = app.displayMode();
+                    if ~strcmp(mode, 'none')
+                        gw = app.anomalyByTime(gw, B.time);
+                    end
+                    plot(app.DynamicAxes, B.time, gw, '-', 'Color', [0 0 0], 'LineWidth', 2, ...
+                        'DisplayName', app.budgetLabel('GWSA', B), 'Tag', 'series');
+                    if any(strcmp({app.validation1.CheckedNodes.Text}, 'CGWB'))
+                        % months of the CGWB campaigns (Jan, May, Aug, Nov)
+                        sel = ismember(month(B.time), [1, 5, 8, 11]);
+                        plot(app.DynamicAxes, B.time(sel), gw(sel), 'o', 'Color', [0 0 0], 'MarkerSize', 4, ...
+                            'MarkerFaceColor', [1 1 1], 'DisplayName', 'GWSA GRACE in CGWB months');
+                    end
+                    ylabel(app.DynamicAxes, 'GWSA (mm)');
+                    app.setStatus(app.GWSAStatus);
+                    success = true;
+                otherwise
+                    success = app.plotBudget(plotType, {'GWSA'});
             end
         end
 
@@ -5663,11 +5713,11 @@ classdef TWS100 < matlab.apps.AppBase
             if ~isempty(app.DynamicAxes) && isvalid(app.DynamicAxes) && strcmp(app.DynamicAxes.Visible, 'on')
                 pad = 15;
                 mw = round((w - pad) * 0.60);
-                app.UIAxes.Position = [full(1) full(2) mw h];
+                app.placeAxes(app.UIAxes, [full(1) full(2) mw h]);
                 app.DynamicAxes.Units = 'pixels';
-                app.DynamicAxes.Position = [full(1) + mw + pad, full(2), w - mw - pad, h];
+                app.placeAxes(app.DynamicAxes, [full(1) + mw + pad, full(2), w - mw - pad, h]);
             else
-                app.UIAxes.Position = full;
+                app.placeAxes(app.UIAxes, full);
             end
             app.MainAxesOriginalPosition = full;
             app.MainAxesOriginalUnits = 'pixels';
@@ -6568,6 +6618,7 @@ classdef TWS100 < matlab.apps.AppBase
             end
             app.LoadReportButton.Enable = onoff(~isempty(app.LoadReport));
             app.RunGRACERECButton.Enable = onoff(idle && data);
+            app.ResultsButton.Enable = onoff(idle && ~isempty(app.SelectedRegionName));
             if data
                 app.RunGRACERECButton.Tooltip = 'Calibrate GRACE-REC on the loaded data and build a 100-member ensemble';
             else
@@ -6796,6 +6847,17 @@ classdef TWS100 < matlab.apps.AppBase
             app.TairCache = [];
             app.CGWBDepthMean = [];
             app.LoadedPolygon = [];
+            % 3.2 state of the old region: GWSA budget, trends, last result
+            app.GWSABudget = [];
+            app.GWSAStatus = '';
+            app.StorageSets = struct();
+            app.StoragePolygon = [];
+            app.TrendResults = [];
+            app.LastResult = [];
+            if ~isempty(app.ResultsWin) && isfield(app.ResultsWin, 'fig') && isvalid(app.ResultsWin.fig)
+                delete(app.ResultsWin.fig);
+            end
+            app.ResultsWin = [];
             if isfield(app.OptsUI, 'Unc') && isvalid(app.OptsUI.Unc)
                 app.OptsUI.Unc.Value = false;
             end
@@ -6883,6 +6945,7 @@ classdef TWS100 < matlab.apps.AppBase
             end
             try
                 app.drawPlots();
+                app.finishMainPlot();
             catch ME
                 try
                     cla(app.UIAxes, 'reset');
@@ -7003,11 +7066,21 @@ classdef TWS100 < matlab.apps.AppBase
                 app.JPL_datetime = app.JPLTWSTime;
 
                 % ==================== GLDAS STORAGE COMPONENTS (Eq. 3) ====================
-                d.Message = 'Loading GLDAS NOAH 2.1 storage components (SM, SWE, runoff)...';
+                d.Message = sprintf('Loading GLDAS-2.1 %s storage (soil moisture, snow, surface runoff) and computing GWSA...', app.storageSource());
                 d.Value = 0.92;
-                [app.GLDAS_SMData, app.GLDAS_SWEData, app.GLDAS_SWSData, app.GLDAS_SMLat, app.GLDAS_SMLon, app.GLDAS_SMTime] = ...
-                    app.loadGLDASStorageComponents(basinPolygon);
-                app.GLDAS_datetime = app.GLDAS_SMTime;
+                app.StorageSets = struct();
+                app.StoragePolygon = basinPolygon;
+                app.GWSABudget = [];
+                app.TrendResults = [];
+                app.LastResult = [];
+                app.GLDAS_SMData = []; app.GLDAS_SWEData = []; app.GLDAS_SWSData = [];
+                app.GLDAS_SMLat = []; app.GLDAS_SMLon = []; app.GLDAS_SMTime = []; app.GLDAS_datetime = [];
+                okG = app.computeGWSABudget();
+                app.addReport(struct('name', 'GWSA = TWSA - SMSA - SWEA - SWSA', 'var', 'GRACE TWSA; GLDAS-2.1 SM, SWE_inst, Qs_acc', ...
+                    'units', 'mm', 'ok', okG, 'msg', app.GWSAStatus, 'status', app.ternary(okG, 'computed', 'not computed')));
+                if ~okG
+                    app.LoadWarnings{end+1} = app.GWSAStatus;
+                end
 
                 % ==================== CGWB DATA ====================
                 d.Message = 'Loading groundwater wells...';
@@ -7079,7 +7152,7 @@ classdef TWS100 < matlab.apps.AppBase
             if value
                 % Ask user where to save the plot
                 if isempty(app.ExportRequest)
-                    [file, path] = uiputfile({'*.png'; '*.jpg'; '*.pdf'}, 'Save Plot As');
+                    [file, path] = uiputfile({'*.png'; '*.jpg'; '*.pdf'}, 'Save Plot As', app.defaultExportName());
                 else
                     [path, file, ext] = fileparts(app.ExportRequest{1});
                     file = [file ext];
@@ -7135,13 +7208,13 @@ classdef TWS100 < matlab.apps.AppBase
                 fig.PaperPosition = [0 0 widthInches heightInches];
 
                 % DPI fallback list
-                dpiList = [2500, 1500, 800, 600];
+                dpiList = [600, 300, 150];
                 success = false;
                 lastError = '';
 
                 for dpi = dpiList
                     try
-                        exportgraphics(app.UIAxes, filename, 'Resolution', dpi);
+                        exportgraphics(app.exportTarget(), filename, 'Resolution', dpi, 'BackgroundColor', 'white');
                         success = true;
                         break; % stop trying if successful
                     catch ME
@@ -7172,199 +7245,6 @@ classdef TWS100 < matlab.apps.AppBase
 
         end
 
-        function doTrend(app, event)
-            % Adds or removes trend lines of the plotted series.
-
-            % Get selected trend methods
-            trendNodes = app.Trend.CheckedNodes;
-
-            % Handle case when no nodes are selected
-            if isempty(trendNodes)
-                checkedMethods = {};
-            else
-                checkedMethods = lower(strtrim(string({trendNodes.Text})));
-            end
-
-            % All possible trend methods (excluding the parent 'trends' node if present)
-            allMethods = {'linear', 'polynomial', 'loess', 'sens slope'};
-
-            % Remove trends for unchecked methods
-            for m = 1:numel(allMethods)
-                method = allMethods{m};
-                tagName = ['trend-' strrep(method, ' ', '-')];
-                if ~ismember(method, checkedMethods)
-                    % Safely delete trend lines and text
-                    lineObjs = findobj(app.UIAxes, 'Type', 'line', 'Tag', tagName);
-                    if ~isempty(lineObjs)
-                        delete(lineObjs);
-                    end
-                    textObjs = findobj(app.UIAxes, 'Type', 'text', 'Tag', tagName);
-                    if ~isempty(textObjs)
-                        delete(textObjs);
-                    end
-                end
-            end
-
-            % Stop if nothing is checked
-            if isempty(checkedMethods) || (numel(checkedMethods) == 1 && strcmp(checkedMethods{1}, 'trends'))
-                % Refresh legend and return
-                legend(app.UIAxes, 'off');
-                legend(app.UIAxes, 'on');
-                return;
-            end
-
-            % Filter out the parent 'trends' node if present
-            validMethods = setdiff(checkedMethods, 'trends');
-            if isempty(validMethods)
-                legend(app.UIAxes, 'off');
-                legend(app.UIAxes, 'on');
-                return;
-            end
-
-            % Find base lines (skip existing trends)
-            lineObjects = findobj(app.UIAxes, 'Type', 'line', '-not', 'LineStyle', '--');
-            if isempty(lineObjects)
-                app.showMessage('warn', 'No time series lines found on the plot. Please plot some data first.', 'Info');
-                return;
-            end
-
-            % Define consistent style mapping
-            trendStyles = containers.Map( ...
-                {'linear', 'polynomial', 'loess', 'sens slope'}, ...
-                {{'--', 2.5}, {':', 2.5}, {'-.', 2.5}, {'--', 2.5}} ...
-                );
-
-            hold(app.UIAxes, 'on');
-            trendResults = {};
-
-            % === Loop through each checked method ===
-            for t = 1:numel(validMethods)
-                trendMethod = validMethods{t};
-                tagName = ['trend-' strrep(trendMethod, ' ', '-')];
-
-                % Remove any existing plot of this method (avoid duplicates)
-                delete(findobj(app.UIAxes, 'Type', 'line', 'Tag', tagName));
-                delete(findobj(app.UIAxes, 'Type', 'text', 'Tag', tagName));
-
-                % === Loop through each base data line ===
-                for i = 1:numel(lineObjects)
-                    lineObj = lineObjects(i);
-
-                    % Skip if this is already a trend line
-                    if ~isempty(lineObj.Tag) && contains(lineObj.Tag, 'trends')
-                        continue;
-                    end
-
-                    % Extract data
-                    xData = lineObj.XData;
-                    yData = lineObj.YData;
-                    lineColor = lineObj.Color;
-                    lineName = lineObj.DisplayName;
-
-                    % Clean data
-                    validMask = ~isnan(xData) & ~isnan(yData);
-                    if sum(validMask) < 3
-                        continue;
-                    end
-                    x_clean = xData(validMask);
-                    y_clean = yData(validMask);
-
-                    % Sort data
-                    [x_clean, sortIdx] = sort(x_clean);
-                    y_clean = y_clean(sortIdx);
-
-                    % === Calculate trend ===
-                    try
-                        [trendLine, slope, ~, r2, pval] = app.calculateTrend(x_clean, y_clean, trendMethod);
-                        % x is a month index (Monthly), a year index (Annual)
-                        % or a decade index (Decadal); report mm/yr.
-                        switch app.TimescaleDropDown.Value
-                            case 'Monthly'
-                                slope = slope * 12;
-                            case 'Decadal'
-                                slope = slope / 10;
-                        end
-                    catch ME
-                        warning(ME.identifier,'Trend calculation failed for %s (%s): %s', lineName, trendMethod, ME.message);
-                        continue;
-                    end
-
-                    if isempty(trendLine) || numel(trendLine) ~= numel(x_clean)
-                        continue;
-                    end
-
-                    % Determine which Y-axis to use (default = left)
-                    axSide = getappdata(lineObj, 'YAxisLocation');
-                    if isempty(axSide)
-                        axSide = 'left';
-                    end
-                    yyaxis(app.UIAxes, axSide);
-
-                    % Respect inverted axes
-                    set(app.UIAxes, 'YDir', get(app.UIAxes, 'YDir'));
-
-                    % Style for this method
-                    if isKey(trendStyles, trendMethod)
-                        style = trendStyles(trendMethod);
-                        lineStyle = style{1};
-                        lineWidth = style{2};
-                    else
-                        lineStyle = '--';
-                        lineWidth = 2;
-                    end
-
-                    % === Plot trend line ===
-                    plot(app.UIAxes, x_clean, trendLine, lineStyle, ...
-                        'Color', lineColor, ...
-                        'LineWidth', lineWidth, ...
-                        'DisplayName', sprintf('%s - %s Trend', lineName, trendMethod), ...
-                        'Tag', tagName);
-
-                    % === Add annotation text ===
-                    yRange = range(app.UIAxes.YLim);
-                    xRange = range(app.UIAxes.XLim);
-                    textX = min(x_clean) + 0.02 * xRange;
-                    textY = max(app.UIAxes.YLim) - (i-1) * 0.05 * yRange;
-
-                    if strcmp(trendMethod, 'sens slope')
-                        txt = sprintf('%s (%s): %.3f mm/yr (p=%.3f)', lineName, trendMethod, slope, pval);
-                    else
-                        txt = sprintf('%s (%s): %.3f mm/yr (R²=%.3f, p=%.3f)', lineName, trendMethod, slope, r2, pval);
-                    end
-
-                    text(app.UIAxes, textX, textY, txt, ...
-                        'Color', lineColor, 'FontSize', 10, 'FontWeight', 'bold', ...
-                        'BackgroundColor', 'white', 'EdgeColor', lineColor, ...
-                        'Margin', 2, 'VerticalAlignment', 'bottom', ...
-                        'Tag', tagName);
-
-                    % Store results
-                    trendResults{end+1} = struct('Name', lineName, ...
-                        'Method', trendMethod, ...
-                        'Axis', axSide, ...
-                        'Slope', slope, ...
-                        'R2', r2, ...
-                        'PValue', pval);
-                end
-            end
-
-            legend(app.UIAxes, 'show');
-            hold(app.UIAxes, 'off');
-
-            % === Print results ===
-            if ~isempty(trendResults)
-                fprintf('\n=== Trend Analysis Results ===\n');
-                for i = 1:numel(trendResults)
-                    r = trendResults{i};
-                    fprintf('%s (%s, %s-axis): slope = %.4f mm/yr, R² = %.4f, p = %.4f\n', ...
-                        r.Name, r.Method, r.Axis, r.Slope, r.R2, r.PValue);
-                end
-                fprintf('============================================\n\n');
-            end
-
-
-
-        end
 
         function doEvaluation(app, event)
             % Evaluation metrics and sensitivity analysis.
@@ -7532,74 +7412,9 @@ classdef TWS100 < matlab.apps.AppBase
                 hold(app.UIAxes, 'off');
             end
             if any(app.evalution_metrices.CheckedNodes == app.SensitivityAnalysisNode)
-                try
-                    selectedBasin = app.SelectedRegionName;
-                    if strcmpi(selectedBasin, 'Select Basin') || isempty(selectedBasin)
-                        uialert(app.UIFigure, 'Please select a basin from the dropdown first.', 'No Basin Selected', 'Icon', 'warning');
-                        return;
-                    end
-                    disp('Sensitivity Analysis tab is selected.');
-
-                    % Ask user for reconstruction type
-                    choice = questdlg('Select reconstruction type:', ...
-                        'Sensitivity Analysis Type', ...
-                        'Basin Average', 'All Points', 'Basin Average');
-
-                    % Handle reconstruction type response
-                    if isempty(choice)
-                        return;
-                    end
-
-                    % Ask user for method type
-                    methodChoice = app.showListPickerDialog( ...
-                        {'Random Forest', 'Neural Network', 'LSTM', 'BiLSTM'}, ...
-                        'Reconstruction Method', 'Select reconstruction method:');
-
-                    % Handle method type response
-                    if isempty(methodChoice)
-                        return;
-                    end
-
-                    % Map method choice to method type string
-                    switch methodChoice
-                        case 'Random Forest'
-                            methodType = 'RF';
-                        case 'Neural Network'
-                            methodType = 'ANN';
-                        case 'LSTM'
-                            methodType = 'LSTM';
-                        case 'BiLSTM'
-                            methodType = 'BiLSTM';
-                        otherwise
-                            methodType = 'RF';
-                    end
-
-                    % Call the function with both parameters
-                    switch choice
-                        case 'Basin Average'
-                            readAndPlotSensitivityAnalysis(app, 'basin_average', methodType);
-
-                        case 'All Points'
-                            readAndPlotSensitivityAnalysis(app, 'all_points', methodType);
-
-                        otherwise
-                            return;
-                    end
-
-                catch ME
-                    % Provide more detailed error message
-                    if contains(ME.message, 'file not found')
-                        errMsg = sprintf(['Sensitivity analysis file not found.\n\n' ...
-                            'Please ensure you have run the reconstruction with %s method ' ...
-                            'for %s analysis type.\n\n' ...
-                            'Error: %s'], methodChoice, choice, ME.message);
-                    else
-                        errMsg = sprintf('Error in sensitivity analysis: %s', ME.message);
-                    end
-
-                    uialert(app.UIFigure, errMsg, "Plotting Error", "Icon", "error");
-                    fprintf('Error details: %s\n', ME.message);
-                end
+                % Reads saved SHAP and permutation results of the region (MAT,
+                % or older XLSX/CSV tables) and plots them by method.
+                app.openSavedResults('sensitivity');
             end
         end
 
@@ -7630,6 +7445,11 @@ classdef TWS100 < matlab.apps.AppBase
                 plotOnDynamicAxes(app, checkedTexts);
             end
 
+            if ~isempty(app.checkedTrendMethods())
+                app.doTrend([]);
+            end
+            app.styleAxes(app.UIAxes);
+            app.styleAxes(app.DynamicAxes);
             drawnow;
         end
 
@@ -7653,19 +7473,22 @@ classdef TWS100 < matlab.apps.AppBase
                 disp('Reconstruction tab is selected.');
 
 
-                choice = questdlg('Select reconstruction type:', ...
-                    'Reconstruction Type', ...
-                    'Basin Average', 'All Points', 'Basin Average'); % Ask user for reconstruction method
+                choice = questdlg({sprintf('Region: %s', app.SelectedRegionName), '', ...
+                    'Basin average: one model for the area-weighted mean series of the region.', ...
+                    'All points: one model per GRACE grid point; the spatial dimension is kept.'}, ...
+                    'Reconstruction mode', 'Basin average', 'All points', 'Cancel', 'Basin average');
+                if isempty(choice) || strcmp(choice, 'Cancel')
+                    return;
+                end
                 choice2 = app.showListPickerDialog({'RF', 'ANN', 'LSTM', 'BiLSTM'}, ...
                     'Reconstruction Method', 'Select reconstruction method:');
                 if isempty(choice2)
                     return;
                 end
-
                 switch choice
-                    case 'Basin Average'
+                    case 'Basin average'
                         app.reconstructTWSWithMethod('basin_average', choice2);
-                    case 'All Points'
+                    case 'All points'
                         app.reconstructTWSWithMethod('all_points', choice2);
                 end
             end
@@ -10404,6 +10227,1539 @@ classdef TWS100 < matlab.apps.AppBase
 
             end
         end
+
+        function placeAxes(~, ax, box)
+            % Put the axes in box (pixels). A legend below the plot lies
+            % outside the axes' outer box, so its height is kept free.
+            lg = ax.Legend;
+            if ~isempty(lg) && isvalid(lg) && strcmp(lg.Visible, 'on') && strcmp(lg.Location, 'southoutside')
+                u = lg.Units;
+                lg.Units = 'pixels';
+                lh = lg.Position(4) + 6;
+                lg.Units = u;
+                lh = min(lh, 0.45 * box(4));
+                box = [box(1), box(2) + lh, box(3), box(4) - lh];
+            end
+            % The same for a colorbar below the map (bar, tick labels, label)
+            cb = ax.Colorbar;
+            if ~isempty(cb) && isvalid(cb) && strcmp(cb.Visible, 'on') && strcmp(cb.Location, 'southoutside')
+                u = cb.Units;
+                cb.Units = 'pixels';
+                ch = cb.Position(4) + 2.6 * cb.FontSize + 12;
+                if ~isempty(cb.Label.String)
+                    ch = ch + 1.4 * cb.Label.FontSize;
+                end
+                cb.Units = u;
+                ch = min(ch, 0.35 * box(4));
+                box = [box(1), box(2) + ch, box(3), box(4) - ch];
+            end
+            ax.OuterPosition = box;
+        end
+
+        % ================= v5: map tick labels =================
+        function geoTicks(app, ax)
+            % Fix the map ticks (at most 5 per axis, whole or half degrees
+            % where possible) and label them in degrees E/W and N/S. The
+            % ticks are set manually so that a later resize of the axes
+            % cannot leave labels that no longer match their ticks.
+            drawnow limitrate;
+            xl = ax.XLim; yl = ax.YLim;
+            ax.XTick = app.niceTicks(xl, 5);
+            ax.YTick = app.niceTicks(yl, 5);
+            ax.XTickLabel = arrayfun(@(x) app.degLabel(x, 'E', 'W'), ax.XTick, 'UniformOutput', false);
+            ax.YTickLabel = arrayfun(@(y) app.degLabel(y, 'N', 'S'), ax.YTick, 'UniformOutput', false);
+        end
+
+        function t = niceTicks(~, lim, nmax)
+            span = diff(lim);
+            if ~(span > 0)
+                t = lim(1); return;
+            end
+            steps = [0.1 0.2 0.25 0.5 1 2 2.5 5 10 15 20 30 45 60 90];
+            k = find(span ./ steps <= nmax, 1, 'first');
+            if isempty(k), k = numel(steps); end
+            s = steps(k);
+            t = (ceil(lim(1)/s) * s):s:(floor(lim(2)/s) * s);
+            t = round(t, 4);
+        end
+
+        function s = degLabel(~, v, pos, neg)
+            if abs(v - round(v)) < 1e-6
+                fmt = '%.0f°%s';
+            elseif abs(10*v - round(10*v)) < 1e-6
+                fmt = '%.1f°%s';
+            else
+                fmt = '%.2f°%s';
+            end
+            if abs(v) < 1e-9
+                s = '0°';
+            elseif v > 0
+                s = sprintf(fmt, abs(v), pos);
+            else
+                s = sprintf(fmt, abs(v), neg);
+            end
+        end
+
+        % ================= v5: trend analysis =================
+        function methods = checkedTrendMethods(app)
+            % Trend methods ticked in the Trend tree (parent node excluded).
+            methods = {};
+            n = app.Trend.CheckedNodes;
+            for k = 1:numel(n)
+                if isempty(n(k).Children)
+                    methods{end+1} = lower(strtrim(char(n(k).Text))); %#ok<AGROW>
+                end
+            end
+            order = {'linear', 'sens slope', 'polynomial', 'loess'};
+            methods = order(ismember(order, methods));
+        end
+
+        function [xi, ty] = trendTimeAxis(app)
+            % Plot x positions of the current Temporal view and the matching
+            % decimal years (centre of the month, year or decade), so that
+            % slopes are always in mm per year.
+            switch app.TimescaleDropDown.Value
+                case 'Monthly'
+                    n = numel(datetime(1901, 1, 1):calmonths(1):app.DataEndDate);
+                    s = max(round(app.TimeSpan19012025Slider.Value(1)), 1);
+                    e = min(round(app.TimeSpan19012025Slider.Value(2)), n);
+                    xi = s:e;
+                    ty = 1901 + (xi - 1) / 12 + 1 / 24;
+                case 'Annual'
+                    yIdx = app.sliderYearIdx();
+                    nY = year(app.DataEndDate) - 1900;
+                    xi = max(yIdx(1), 1):min(yIdx(2), nY);
+                    ty = 1900 + xi + 0.5;
+                otherwise
+                    yIdx = app.sliderYearIdx();
+                    allYrs = 1901:year(app.DataEndDate);
+                    yr = allYrs(max(yIdx(1), 1):min(yIdx(2), numel(allYrs)));
+                    ds = floor(yr(1) / 10) * 10 + 1:10:floor(yr(end) / 10) * 10 + 1;
+                    if isempty(ds)
+                        ds = yr(1);
+                    end
+                    xi = 1:numel(ds);
+                    ty = ds + 5;
+            end
+        end
+
+        function S = trendSeries(app, xi)
+            % The plotted TWSA series (as drawn, after the Values option) on
+            % the x positions xi, with the colour of their line. Precipitation
+            % (right axis, other units) and map outlines are never included.
+            S = struct('name', {}, 'y', {}, 'color', {});
+            if numel(app.UIAxes.YAxis) > 1
+                yyaxis(app.UIAxes, 'left');
+            end
+            for k = 1:numel(app.SelSeries)
+                s = app.SelSeries{k};
+                y = NaN(size(xi));
+                ok = xi >= 1 & xi <= numel(s);
+                y(ok) = s(xi(ok));
+                c = [0.3 0.3 0.3];
+                h = findobj(app.UIAxes, 'Type', 'line', 'DisplayName', app.SelNames{k});
+                if ~isempty(h)
+                    c = h(1).Color;
+                end
+                S(end+1) = struct('name', app.SelNames{k}, 'y', y, 'color', c); %#ok<AGROW>
+            end
+            if numel(S) >= 2 && isfield(app.OptsUI, 'Mean') && isvalid(app.OptsUI.Mean) && app.OptsUI.Mean.Value
+                Y = vertcat(S.y);
+                mu = mean(Y, 1, 'omitnan');
+                mu(sum(~isnan(Y), 1) < 2) = NaN;
+                S(end+1) = struct('name', sprintf('Mean of %d selected', numel(S)), 'y', mu, 'color', [0 0 0]);
+            end
+        end
+
+        function T = trendFit(app, ty, y, method)
+            % Trend of y (mm) against decimal years ty. Slope in mm/yr with
+            % a 95% interval and a p value:
+            %   linear      OLS slope, t test
+            %   sens slope  Sen's slope, Mann-Kendall test (tie-corrected),
+            %               interval after Gilbert (1987)
+            %   polynomial  2nd-order fit drawn; slope reported = OLS slope
+            %   loess       LOESS curve (span 0.5) drawn; slope = OLS slope
+            %               of the curve, no test
+            % Serial correlation is not corrected (see the testing report).
+            ty = ty(:)'; y = y(:)';
+            ok = isfinite(ty) & isfinite(y);
+            T = struct('method', method, 'slope', NaN, 'lo', NaN, 'hi', NaN, 'p', NaN, 'r2', NaN, ...
+                'n', nnz(ok), 't0', NaN, 't1', NaN, 'fit', NaN(size(y)), 'test', '');
+            if nnz(ok) < 3
+                return;
+            end
+            t = ty(ok); v = y(ok);
+            T.t0 = min(t); T.t1 = max(t);
+            tc = t - mean(t);
+            n = numel(t);
+            X = [ones(n, 1), tc(:)];
+            [b, bint, ~, ~, st] = regress(v(:), X, 0.05);
+            switch method
+                case 'linear'
+                    T.slope = b(2); T.lo = bint(2, 1); T.hi = bint(2, 2); T.p = st(3); T.r2 = st(1);
+                    T.fit(ok) = (X * b)';
+                    T.test = 't test (OLS)';
+                case 'sens slope'
+                    [T.slope, T.lo, T.hi, T.p, b0] = app.senSlopeMK(tc(:), v(:));
+                    T.fit(ok) = b0 + T.slope * tc;
+                    T.test = 'Mann-Kendall';
+                case 'polynomial'
+                    p2 = polyfit(tc, v, 2);
+                    f = polyval(p2, tc);
+                    T.fit(ok) = f;
+                    T.slope = b(2); T.lo = bint(2, 1); T.hi = bint(2, 2); T.p = st(3);
+                    T.r2 = 1 - sum((v - f).^2) / sum((v - mean(v)).^2);
+                    T.test = 'quadratic fit; slope and p from OLS';
+                case 'loess'
+                    w = max(5, round(0.5 * n));
+                    f = smoothdata(v, 'loess', w, 'SamplePoints', t);
+                    T.fit(ok) = f;
+                    pc = polyfit(tc, f, 1);
+                    T.slope = pc(1);
+                    T.r2 = 1 - sum((v - f).^2) / sum((v - mean(v)).^2);
+                    T.test = 'LOESS curve (span 0.5); slope of the curve, no test';
+            end
+        end
+
+        function [s, lo, hi, p, b0] = senSlopeMK(~, t, y)
+            % Sen's slope, Mann-Kendall p value (two-sided, normal
+            % approximation with tie correction) and the 95% interval of
+            % the slope (Gilbert 1987).
+            n = numel(y);
+            [I, J] = find(triu(true(n), 1));
+            dt = t(J) - t(I);
+            d = (y(J) - y(I)) ./ dt;
+            d = d(isfinite(d));
+            s = median(d);
+            b0 = median(y - s * t);
+            S = sum(sign(y(J) - y(I)));
+            [~, ~, g] = unique(y);
+            tp = accumarray(g(:), 1);
+            varS = (n * (n - 1) * (2 * n + 5) - sum(tp .* (tp - 1) .* (2 * tp + 5))) / 18;
+            if S > 0
+                z = (S - 1) / sqrt(varS);
+            elseif S < 0
+                z = (S + 1) / sqrt(varS);
+            else
+                z = 0;
+            end
+            p = erfc(abs(z) / sqrt(2));
+            N = numel(d);
+            C = 1.96 * sqrt(varS);
+            M1 = round((N - C) / 2);
+            M2 = round((N + C) / 2) + 1;
+            ds = sort(d);
+            lo = NaN; hi = NaN;
+            if M1 >= 1 && M2 <= N
+                lo = ds(M1); hi = ds(M2);
+            end
+        end
+
+        function clearTrendGraphics(~, ax)
+            % Removes trend lines and the trend text box from both y sides.
+            if isempty(ax) || ~isvalid(ax)
+                return;
+            end
+            if numel(ax.YAxis) > 1
+                yyaxis(ax, 'right');
+                delete(findobj(ax, '-regexp', 'Tag', '^trend'));
+                yyaxis(ax, 'left');
+            end
+            delete(findobj(ax, '-regexp', 'Tag', '^trend'));
+        end
+
+        function doTrend(app, event) %#ok<INUSD>
+            % Trend lines of the plotted TWSA series (main plot) and of the
+            % groundwater series (validation plot), with slopes in mm/yr,
+            % their 95% interval and p value. Re-applied after every redraw.
+            app.clearTrendGraphics(app.UIAxes);
+            app.clearTrendGraphics(app.DynamicAxes);
+            app.TrendResults = struct('series', {}, 'axes', {}, 'method', {}, 'slope', {}, 'lo', {}, ...
+                'hi', {}, 'p', {}, 'r2', {}, 'n', {}, 't0', {}, 't1', {}, 'test', {});
+            methods = app.checkedTrendMethods();
+            if isempty(methods)
+                return;
+            end
+            if ~app.hasData()
+                app.setStatus('Trend: load data and tick a dataset first.');
+                return;
+            end
+            if ~strcmp(app.PlotTypeDropDown.Value, 'Temporal')
+                app.setStatus(['Trend lines are fitted to time series. Set Plot type to Temporal; ' ...
+                    'Spatial and Regional Mean show maps.']);
+                return;
+            end
+            [xi, ty] = app.trendTimeAxis();
+            S = app.trendSeries(xi);
+            lines = {};
+            styles = struct('linear', '-', 'sens_slope', '--', 'polynomial', ':', 'loess', '-.');
+            labels = struct('linear', 'linear', 'sens_slope', 'Sen', 'polynomial', 'poly.', 'loess', 'LOESS');
+            ax = app.UIAxes;
+            if numel(ax.YAxis) > 1
+                yyaxis(ax, 'left');
+            end
+            hold(ax, 'on');
+            lg = ax.Legend;
+            if ~isempty(lg) && isvalid(lg)
+                lg.AutoUpdate = 'on';
+            end
+            for i = 1:numel(S)
+                for m = 1:numel(methods)
+                    key = strrep(methods{m}, ' ', '_');
+                    T = app.trendFit(ty, S(i).y, methods{m});
+                    if T.n < 3
+                        continue;
+                    end
+                    ok = ~isnan(T.fit);
+                    plot(ax, xi(ok), T.fit(ok), styles.(key), 'Color', app.trendColor(S(i).color), 'LineWidth', 2.5, ...
+                        'DisplayName', sprintf('%s, %s trend', S(i).name, labels.(key)), 'Tag', 'trend');
+                    app.TrendResults(end+1) = struct('series', S(i).name, 'axes', 'main', 'method', methods{m}, ...
+                        'slope', T.slope, 'lo', T.lo, 'hi', T.hi, 'p', T.p, 'r2', T.r2, 'n', T.n, ...
+                        't0', T.t0, 't1', T.t1, 'test', T.test);
+                    lines{end+1} = app.trendLine(S(i).name, labels.(key), T, app.trendColor(S(i).color)); %#ok<AGROW>
+                end
+            end
+            if ~isempty(lg) && isvalid(lg)
+                lg.AutoUpdate = 'off';
+                app.styleLegend(lg, ax);
+            end
+            hold(ax, 'off');
+            app.trendTextBox(ax, lines);
+            nMain = numel(app.TrendResults);
+            app.trendOnValidationAxes(methods, styles, labels);
+            if isempty(app.TrendResults)
+                app.setStatus(['Trend: no TWSA series is plotted. Tick a dataset in This study, Published ' ...
+                    'reconstructions or GRACE (precipitation is not used for trends).']);
+            else
+                r = app.TrendResults(1);
+                app.setStatus(sprintf(['Trend %s to %s: %d fit(s) on the main plot, %d on the groundwater plot. ' ...
+                    'First: %s, %s %+.2f mm/yr (95%% CI %+.2f to %+.2f, p %s).'], app.yearText(r.t0), app.yearText(r.t1), ...
+                    nMain, numel(app.TrendResults) - nMain, r.series, r.method, r.slope, r.lo, r.hi, app.pText(r.p)));
+            end
+        end
+
+        function trendOnValidationAxes(app, methods, styles, labels)
+            % Same trend methods for the groundwater series of the validation plot.
+            ax = app.DynamicAxes;
+            if isempty(ax) || ~isvalid(ax) || ~strcmp(app.PlotTypeDropDown.Value, 'Temporal') ...
+                    || strcmp(ax.Visible, 'off') || isempty(app.validation1.CheckedNodes)
+                return;     % hidden validation axes keep old lines: never fit those
+            end
+            if numel(ax.YAxis) > 1
+                yyaxis(ax, 'left');
+            end
+            % Groundwater series only (GRACE GWSA, CGWB anomalies): the storage
+            % terms of the water budget plot are not fitted.
+            h = findobj(ax, 'Type', 'line', 'Tag', 'series');
+            if ~isempty(h)
+                nm = {h.DisplayName};
+                h = h(startsWith(nm, 'GWSA') | contains(nm, 'CGWB'));
+            end
+            if isempty(h)
+                return;
+            end
+            single = numel(h) == 1;
+            hold(ax, 'on');
+            lg = ax.Legend;
+            if ~isempty(lg) && isvalid(lg)
+                lg.AutoUpdate = 'on';
+            end
+            lines = {};
+            for i = numel(h):-1:1
+                t = h(i).XData;
+                if ~isdatetime(t)
+                    continue;
+                end
+                ty = year(t) + (month(t) - 0.5) / 12;
+                for m = 1:numel(methods)
+                    key = strrep(methods{m}, ' ', '_');
+                    T = app.trendFit(ty, h(i).YData, methods{m});
+                    if T.n < 3
+                        continue;
+                    end
+                    ok = ~isnan(T.fit);
+                    plot(ax, t(ok), T.fit(ok), styles.(key), 'Color', app.trendColor(h(i).Color), 'LineWidth', 2.2, ...
+                        'DisplayName', app.ternary(single, sprintf('%s trend', labels.(key)), ...
+                        sprintf('%s, %s trend', h(i).DisplayName, labels.(key))), 'Tag', 'trend');
+                    app.TrendResults(end+1) = struct('series', h(i).DisplayName, 'axes', 'validation', ...
+                        'method', methods{m}, 'slope', T.slope, 'lo', T.lo, 'hi', T.hi, 'p', T.p, 'r2', T.r2, ...
+                        'n', T.n, 't0', T.t0, 't1', T.t1, 'test', T.test);
+                    if any(strcmp(methods{m}, {'linear', 'sens slope'})) || numel(methods) <= 2
+                        % the small groundwater plot lists linear and Sen only
+                        lines{end+1} = app.trendLine(app.ternary(single, '', h(i).DisplayName), labels.(key), T, app.trendColor(h(i).Color)); %#ok<AGROW>
+                    end
+                end
+            end
+            if ~isempty(lg) && isvalid(lg)
+                lg.AutoUpdate = 'off';
+                app.styleLegend(lg, ax);
+            end
+            hold(ax, 'off');
+            app.trendTextBox(ax, lines);
+        end
+
+        function c = trendColor(~, c)
+            % Trend line colour: a darker shade of the series colour, so the
+            % line stands out on its series; red for black or dark series.
+            if mean(c) < 0.25
+                c = [0.80 0.12 0.12];
+            else
+                c = 0.6 * c;
+            end
+        end
+
+        function s = trendLine(app, name, label, T, c)
+            nm = strrep(strrep(name, '\', '\\'), '_', '\_');
+            if isnan(T.lo)
+                ci = '';
+            else
+                ci = sprintf(' [%+.2f, %+.2f]', T.lo, T.hi);
+            end
+            if isnan(T.p)
+                pp = '';
+            else
+                pp = sprintf(', p %s', app.pText(T.p));
+            end
+            if isempty(nm)
+                s = sprintf('\\color[rgb]{%.3f %.3f %.3f}%s: %+.2f mm/yr%s%s', c(1), c(2), c(3), label, T.slope, ci, pp);
+            else
+                s = sprintf('\\color[rgb]{%.3f %.3f %.3f}%s, %s: %+.2f mm/yr%s%s', c(1), c(2), c(3), nm, label, T.slope, ci, pp);
+            end
+        end
+
+        function trendTextBox(app, ax, lines)
+            if isempty(lines)
+                return;
+            end
+            st = app.plotStyle();
+            maxL = 6;
+            if numel(lines) > maxL
+                extra = numel(lines) - maxL;
+                lines = [lines(1:maxL), {sprintf('\\color[rgb]{0.3 0.3 0.3}+%d more fits; tick fewer series or methods to list all', extra)}];
+            end
+            lines = [{'\color[rgb]{0.2 0.2 0.2}Trend (95% CI)'}, lines];
+            text(ax, 0.01, 0.98, lines, 'Units', 'normalized', 'VerticalAlignment', 'top', ...
+                'HorizontalAlignment', 'left', 'Interpreter', 'tex', 'FontName', st.font, ...
+                'FontSize', st.legend, 'BackgroundColor', [1 1 1], 'EdgeColor', [0.75 0.75 0.75], ...
+                'Margin', 3, 'Tag', 'trend', 'Clipping', 'on');
+        end
+
+        function s = pText(~, p)
+            if isnan(p)
+                s = 'n/a';
+            elseif p < 0.001
+                s = '< 0.001';
+            else
+                s = sprintf('= %.3f', p);
+            end
+        end
+
+        function s = yearText(~, ty)
+            if isnan(ty)
+                s = '?';
+            else
+                s = sprintf('%d', floor(ty));
+            end
+        end
+
+        % ================= v5: common plot style =================
+        function st = plotStyle(app)
+            % One set of fonts for every plot (screen and export).
+            k = app.plotFontScale();
+            st.font = 'Times New Roman';
+            st.tick = max(10, round(13 * k));
+            st.label = st.tick + 2;
+            st.legend = max(9, st.tick - 2);
+            st.title = st.tick + 2;
+        end
+
+        function styleAxes(app, ax)
+            if isempty(ax) || ~isvalid(ax)
+                return;
+            end
+            st = app.plotStyle();
+            ax.FontName = st.font;
+            ax.FontSize = st.tick;
+            ax.Box = 'on';
+            ax.LineWidth = 0.8;
+            ax.XLabel.FontSize = st.label;
+            ax.XLabel.FontWeight = 'bold';
+            ax.XLabel.FontName = st.font;
+            for k = 1:numel(ax.YAxis)
+                ax.YAxis(k).FontSize = st.tick;
+                ax.YAxis(k).FontName = st.font;
+                ax.YAxis(k).Label.FontSize = st.label;
+                ax.YAxis(k).Label.FontWeight = 'bold';
+                ax.YAxis(k).Label.FontName = st.font;
+                ax.YAxis(k).Color = [0.15 0.15 0.15];
+            end
+            ax.Title.FontSize = st.title;
+            ax.Title.FontWeight = 'bold';
+            ax.Title.FontName = st.font;
+            lg = ax.Legend;
+            if ~isempty(lg) && isvalid(lg)
+                app.styleLegend(lg, ax);
+            end
+            cb = findobj(ax.Parent, 'Type', 'ColorBar');
+            for k = 1:numel(cb)
+                cb(k).FontName = st.font;
+                cb(k).FontSize = st.tick;
+                cb(k).Label.FontSize = st.label;
+                cb(k).Label.FontName = st.font;
+            end
+        end
+
+        function styleLegend(app, lg, ax)
+            % Legend directly below its plot, horizontal, as many columns
+            % as fit the width of the axes.
+            st = app.plotStyle();
+            lg.Location = 'southoutside';
+            lg.Orientation = 'horizontal';
+            lg.Box = 'on';
+            lg.Interpreter = 'none';
+            lg.FontName = st.font;
+            lg.FontSize = st.legend;
+            lg.FontWeight = 'normal';
+            n = numel(lg.String);
+            w = 900;
+            try
+                p = getpixelposition(ax);
+                w = p(3);
+            catch
+            end
+            longest = 10;
+            if n > 0
+                longest = max(cellfun(@numel, lg.String));
+            end
+            perCol = max(90, longest * st.legend * 0.62 + 50);
+            lg.NumColumns = max(1, min(n, floor(w / perCol)));
+            if w < 450
+                lg.NumColumns = min(lg.NumColumns, 2);
+            end
+            % Plot-panel axes: keep the legend inside the panel
+            if ax == app.UIAxes || (~isempty(app.DynamicAxes) && isvalid(app.DynamicAxes) && ax == app.DynamicAxes)
+                drawnow nocallbacks;
+                app.layoutPlotPanel();
+            end
+        end
+
+        % ================= v5: GWSA = TWSA - SMSA - SWEA - SWSA =================
+        function lsm = storageSource(app)
+            lsm = 'NOAH';
+            if isprop(app, 'StorageDropDown') && ~isempty(app.StorageDropDown) && isvalid(app.StorageDropDown)
+                lsm = char(app.StorageDropDown.Value);
+            end
+        end
+
+        function tf = isMassPerAreaUnit(~, u)
+            u = lower(regexprep(char(u), '\s', ''));
+            tf = ismember(u, {'kgm-2', 'kg/m2', 'kg/m^2', 'kgm^-2', 'kgm**-2', 'kgm-2s-1*3h', 'mm'});
+        end
+
+        function [G, msg] = loadStorageSet(app, lsm, polygon)
+            % Storage components of one GLDAS-2.1 land surface model for
+            % the region, in mm (kg m-2), checked before use:
+            %   NOAH  soil moisture = sum of the 4 layers (0-200 cm)
+            %   VIC   soil moisture = sum of the 3 layers
+            %   CLSM  soil moisture = profile (SoilMoist_P_inst); the surface
+            %         and root-zone variables are parts of it, not added
+            %   SWE_inst  snow water equivalent
+            %   Qs_acc    surface runoff, the surface-water proxy of Eq. (3)
+            % A missing variable or unexpected unit stops GWSA; nothing is
+            % replaced by zeros.
+            G = [];
+            msg = '';
+            paths = app.getGlobalDataPaths();
+            fld = sprintf('GLDAS_%s_v21', lsm);
+            if ~isfield(paths, fld) || strlength(paths.(fld)) == 0 || ~isfile(paths.(fld))
+                msg = sprintf('GLDAS-2.1 %s file not found in the data folder', lsm);
+                return;
+            end
+            f = char(paths.(fld));
+            info = ncinfo(f);
+            allVars = {info.Variables.Name};
+            if strcmpi(lsm, 'CLSM')
+                smVars = allVars(strcmpi(allVars, 'SoilMoist_P_inst'));
+                smRule = 'profile soil moisture SoilMoist_P_inst (surface and root-zone layers are part of it)';
+            else
+                smVars = allVars(startsWith(allVars, 'SoilMoi', 'IgnoreCase', true) & ...
+                    ~startsWith(allVars, 'SoilMoist', 'IgnoreCase', true));
+                smRule = sprintf('sum of %d soil layers (%s)', numel(smVars), strjoin(smVars, ' + '));
+            end
+            sweVar = app.resolveVarName(allVars, 'SWE_inst', {'SWE'});
+            swsVar = app.resolveVarName(allVars, app.GWSASurfaceWaterVariable, {'Qs_acc'});
+            missing = {};
+            if isempty(smVars), missing{end+1} = 'soil moisture'; end
+            if isempty(sweVar), missing{end+1} = 'SWE_inst (snow water equivalent)'; end
+            if isempty(swsVar), missing{end+1} = sprintf('%s (surface-water proxy)', app.GWSASurfaceWaterVariable); end
+            if ~isempty(missing)
+                msg = sprintf('GLDAS-2.1 %s: %s not in %s', lsm, strjoin(missing, ', '), f);
+                return;
+            end
+            vars = [smVars(:)', {sweVar, swsVar}];
+            units = cell(size(vars));
+            bad = {};
+            for k = 1:numel(vars)
+                try
+                    units{k} = strtrim(char(ncreadatt(f, vars{k}, 'units')));
+                catch
+                    units{k} = '';
+                end
+                if ~app.isMassPerAreaUnit(units{k})
+                    bad{end+1} = sprintf('%s [%s]', vars{k}, units{k}); %#ok<AGROW>
+                end
+            end
+            if ~isempty(bad)
+                msg = sprintf('GLDAS-2.1 %s: unexpected units %s (expected kg m-2 = mm)', lsm, strjoin(bad, ', '));
+                return;
+            end
+            sm = []; tt = []; la = []; lo = [];
+            for k = 1:numel(smVars)
+                [d, t, a, o] = app.loadBasinDataset(f, smVars{k}, 'lat', 'lon', 'time', polygon, sprintf('GLDAS-2.1 %s %s', lsm, smVars{k}));
+                if isempty(d)
+                    msg = sprintf('GLDAS-2.1 %s: %s could not be read for this region', lsm, smVars{k});
+                    return;
+                end
+                if isempty(sm)
+                    sm = d; tt = t; la = a; lo = o;
+                else
+                    sm = sm + d;
+                end
+            end
+            swe = app.loadBasinDataset(f, sweVar, 'lat', 'lon', 'time', polygon, sprintf('GLDAS-2.1 %s SWE', lsm));
+            sws = app.loadBasinDataset(f, swsVar, 'lat', 'lon', 'time', polygon, sprintf('GLDAS-2.1 %s surface runoff', lsm));
+            if isempty(swe) || isempty(sws) || ~isequal(size(swe), size(sm)) || ~isequal(size(sws), size(sm))
+                msg = sprintf('GLDAS-2.1 %s: SWE or surface runoff could not be read on the soil-moisture grid', lsm);
+                return;
+            end
+            G = struct('lsm', lsm, 'file', f, 'sm', sm, 'swe', swe, 'sws', sws, 'lat', la, 'lon', lo, ...
+                'time', dateshift(tt(:), 'start', 'month'), 'smVars', {smVars}, 'sweVar', sweVar, ...
+                'swsVar', swsVar, 'units', {units}, 'smRule', smRule);
+        end
+
+        function [G, msg] = storageSet(app, lsm)
+            % Cached storage components of LSM for the loaded region.
+            G = [];
+            msg = '';
+            key = matlab.lang.makeValidName(lsm);
+            if isstruct(app.StorageSets) && isfield(app.StorageSets, key)
+                G = app.StorageSets.(key).G;
+                msg = app.StorageSets.(key).msg;
+                return;
+            end
+            if isempty(app.StoragePolygon)
+                msg = 'no data loaded';
+                return;
+            end
+            try
+                [G, msg] = app.loadStorageSet(lsm, app.StoragePolygon);
+            catch ME
+                G = [];
+                msg = sprintf('GLDAS-2.1 %s: %s', lsm, ME.message);
+            end
+            if ~isstruct(app.StorageSets)
+                app.StorageSets = struct();
+            end
+            app.StorageSets.(key) = struct('G', G, 'msg', msg);
+            if ~isempty(G)
+                % kept for the parts of the app that read these properties
+                app.GLDAS_SMData = G.sm; app.GLDAS_SWEData = G.swe; app.GLDAS_SWSData = G.sws;
+                app.GLDAS_SMLat = G.lat; app.GLDAS_SMLon = G.lon; app.GLDAS_SMTime = G.time;
+                app.GLDAS_datetime = G.time;
+            end
+        end
+
+        function key = gwsaKey(app)
+            src = 'JPL';
+            if isfield(app.OptsUI, 'GWSrc') && isvalid(app.OptsUI.GWSrc)
+                src = app.OptsUI.GWSrc.Value;
+            end
+            key = sprintf('%s|%s|%s', app.SelectedRegionName, src, app.storageSource());
+        end
+
+        function ok = ensureGWSABudget(app)
+            % Computes GWSA when the region, GRACE product or storage model changed.
+            ok = ~isempty(app.GWSABudget) && isfield(app.GWSABudget, 'key') && strcmp(app.GWSABudget.key, app.gwsaKey());
+            if ~ok
+                ok = app.computeGWSABudget();
+            end
+        end
+
+        function ok = computeGWSABudget(app)
+            % GRACE-derived groundwater storage anomaly, Eq. (3):
+            %   GWSA = TWSA - SMSA - SWEA - SWSA
+            % on the GRACE grid, all terms as anomalies from their 2004-2009
+            % mean. The run stops, with a message, when a component is
+            % missing, has other units, does not overlap GRACE in time, or
+            % covers less than half of the GRACE points of the region.
+            ok = false;
+            app.GWSABudget = [];
+            app.LastGWSA = [];
+            lsm = app.storageSource();
+            [G, msg] = app.storageSet(lsm);
+            if isempty(G)
+                app.GWSAStatus = sprintf('GWSA not computed: %s.', msg);
+                return;
+            end
+            try
+                [tw, tT, tLat, tLon, srcName] = app.selectedTWSA();
+            catch
+                app.GWSAStatus = 'GWSA not computed: no GRACE TWSA product is loaded for this region.';
+                return;
+            end
+            t0 = max(min(tT), min(G.time));
+            t1 = min(max(tT), max(G.time));
+            if t1 < t0
+                app.GWSAStatus = sprintf('GWSA not computed: GRACE %s (%s to %s) and GLDAS-2.1 %s (%s to %s) do not overlap.', ...
+                    srcName, string(min(tT), 'MMM yyyy'), string(max(tT), 'MMM yyyy'), lsm, ...
+                    string(min(G.time), 'MMM yyyy'), string(max(G.time), 'MMM yyyy'));
+                return;
+            end
+            ct = (t0:calmonths(1):t1)';
+            TW = app.alignToMonths(tw, tT, ct);
+            C = struct();
+            nm = {'sm', 'swe', 'sws'};
+            for k = 1:3
+                X = app.alignToMonths(G.(nm{k}), G.time, ct);
+                C.(nm{k}) = app.regridToTargetGrid(X, G.lat, G.lon, tLat, tLon);
+            end
+            hasT = any(~isnan(TW), 2);
+            hasS = any(~isnan(C.sm), 2) & any(~isnan(C.swe), 2) & any(~isnan(C.sws), 2);
+            pts = hasT & hasS;
+            cover = nnz(pts) / max(nnz(hasT), 1);
+            if cover < 0.5
+                app.GWSAStatus = sprintf(['GWSA not computed: GLDAS-2.1 %s covers %d of %d GRACE points of %s ' ...
+                    '(less than half).'], lsm, nnz(pts), nnz(hasT), app.SelectedRegionName);
+                return;
+            end
+            base = 2004:2009;
+            A.twsa = app.anomalyFromBaseline(TW(pts, :), ct, base);
+            A.smsa = app.anomalyFromBaseline(C.sm(pts, :), ct, base);
+            A.swea = app.anomalyFromBaseline(C.swe(pts, :), ct, base);
+            A.swsa = app.anomalyFromBaseline(C.sws(pts, :), ct, base);
+            A.gwsa = A.twsa - A.smsa - A.swea - A.swsa;
+            la = tLat(pts); lo = tLon(pts);
+            fn = fieldnames(A);
+            B = struct();
+            for k = 1:numel(fn)
+                B.(fn{k}) = app.weightedBasinMean(A.(fn{k}), la);
+            end
+            nT = numel(ct);
+            nG = nnz(~isnan(B.gwsa));
+            app.GWSABudget = struct('key', app.gwsaKey(), 'region', app.SelectedRegionName, 'time', ct, ...
+                'lat', la, 'lon', lo, 'grid', A, 'basin', B, 'grace', srcName, 'lsm', lsm, ...
+                'storageLabel', sprintf('GLDAS-2.1 %s', lsm), 'smRule', G.smRule, 'sweVar', G.sweVar, ...
+                'swsVar', G.swsVar, 'units', 'mm', 'baseline', base, 'coverage', cover, ...
+                'nMonths', nT, 'nGWSAMonths', nG);
+            app.LastGWSA = struct('time', ct, 'basin', B.gwsa, 'source', srcName, 'storage', lsm);
+            app.GWSAStatus = sprintf(['GWSA = TWSA (%s) - SM - SWE - surface runoff (GLDAS-2.1 %s), %s to %s: ' ...
+                '%d of %d months (others are GRACE gaps), %d GRACE points.'], srcName, lsm, ...
+                string(ct(1), 'MMM yyyy'), string(ct(end), 'MMM yyyy'), nG, nT, nnz(pts));
+            ok = true;
+        end
+
+        function onStorageChanged(app)
+            if ~app.hasData()
+                return;
+            end
+            ok = app.ensureGWSABudget();
+            app.onOptionChanged();
+            if ok
+                app.setStatus(app.GWSAStatus);
+            else
+                app.showMessage('warn', app.GWSAStatus, 'GWSA');
+            end
+        end
+
+        function c = budgetColor(~, name)
+            switch upper(name)
+                case 'TWSA', c = [0.000 0.447 0.741];
+                case 'SMSA', c = [0.635 0.388 0.157];
+                case 'SWEA', c = [0.302 0.745 0.933];
+                case 'SWSA', c = [0.466 0.674 0.188];
+                otherwise,   c = [0 0 0];
+            end
+        end
+
+        function success = plotBudget(app, plotType, comps)
+            % Storage components and GRACE GWSA on the validation axes.
+            success = false;
+            if ~app.ensureGWSABudget()
+                uialert(app.UIFigure, app.GWSAStatus, 'GWSA not available', 'Icon', 'warning');
+                return;
+            end
+            B = app.GWSABudget;
+            order = {'TWSA', 'SMSA', 'SWEA', 'SWSA', 'GWSA'};
+            comps = order(ismember(order, upper(comps)));
+            ax = app.DynamicAxes;
+            switch plotType
+                case 'Temporal'
+                    for k = 1:numel(comps)
+                        y = B.basin.(lower(comps{k}));
+                        [mode, ~] = app.displayMode();
+                        if ~strcmp(mode, 'none')
+                            y = app.anomalyByTime(y, B.time);
+                        end
+                        lw = 1.3;
+                        if strcmp(comps{k}, 'GWSA'), lw = 2; end
+                        plot(ax, B.time, y, '-', 'Color', app.budgetColor(comps{k}), 'LineWidth', lw, ...
+                            'DisplayName', app.budgetLabel(comps{k}, B), 'Tag', 'series');
+                    end
+                    ylabel(ax, 'Storage anomaly (mm)');
+                    success = ~isempty(comps);
+                otherwise
+                    c = comps{end};
+                    if numel(comps) > 1
+                        app.setStatus(sprintf('Map: %s is shown (one component at a time).', c));
+                    end
+                    G = B.grid.(lower(c));
+                    ty = year(B.time) + (month(B.time) - 0.5) / 12;
+                    tr = NaN(size(G, 1), 1);
+                    for p = 1:size(G, 1)
+                        ok = ~isnan(G(p, :));
+                        if nnz(ok) >= 24
+                            q = polyfit(ty(ok), G(p, ok), 1);
+                            tr(p) = q(1);
+                        end
+                    end
+                    app.plotSpatialBasinMapDynamic(B.lon, B.lat, tr, app.SelectedRegionPolygon, ...
+                        sprintf('%s trend, %s', c, app.SelectedRegionName), sprintf('%s trend (mm/yr)', c));
+                    success = true;
+            end
+        end
+
+        function s = budgetLabel(~, c, B)
+            switch c
+                case 'TWSA', s = sprintf('TWSA %s', B.grace);
+                case 'GWSA', s = sprintf('GWSA %s - %s', B.grace, B.lsm);
+                otherwise,   s = sprintf('%s %s', c, B.lsm);
+            end
+        end
+
+        % ================= v5: region- and mode-specific names =================
+        function s = safeName(~, s)
+            s = regexprep(strtrim(char(s)), '[^A-Za-z0-9]+', '_');
+            s = regexprep(s, '^_+|_+$', '');
+            if isempty(s)
+                s = 'Region';
+            end
+        end
+
+        function tag = resultTag(app, mode)
+            % Basin_Average_<Region> or All_Points_<Region>
+            m = 'Basin_Average';
+            if strcmpi(mode, 'all_points')
+                m = 'All_Points';
+            end
+            tag = sprintf('%s_%s', m, app.safeName(app.SelectedRegionName));
+        end
+
+        function d = resultsFolder(app, mode)
+            d = fullfile(tws.projectRoot(), 'results', app.resultTag(mode));
+            if ~isfolder(d)
+                mkdir(d);
+            end
+        end
+
+        function cfg = defaultReconConfig(~, methodType, over)
+            % Defaults of the configuration dialog (used for scripted runs).
+            cfg = struct('cancelled', false, 'datasetChoice', 'GLDAS only', 'graceProduct', 'JPL', ...
+                'GldasLSM', 'NOAH', 'GldasOverlapChoice', 'Average 2.0 and 2.1', 'CustomFilePath', '', ...
+                'CustomVarName', '', 'CustomReplaceIdx', 1, 'useCurrentMonth', true, 'LagMonths', 2, ...
+                'CorrThreshold', 0.90);
+            switch upper(methodType)
+                case 'RF'
+                    cfg.NTrees = 300; cfg.MinLeafSize = 3; cfg.MaxNumSplits = 50;
+                case 'ANN'
+                    cfg.HiddenLayers = [20 10]; cfg.MaxEpochs = 500; cfg.MaxFail = 20;
+                otherwise
+                    cfg.HiddenUnits = 32; cfg.MaxEpochs = 100; cfg.MiniBatchSize = 16;
+            end
+            if nargin > 2 && isstruct(over)
+                fn = fieldnames(over);
+                for k = 1:numel(fn)
+                    cfg.(fn{k}) = over.(fn{k});
+                end
+            end
+        end
+
+        function [m, s] = permutationImportanceStats(~, predFcn, X, y, nRep)
+            % Permutation importance: increase of the mean squared error when
+            % one predictor column is shuffled; mean and standard deviation
+            % over nRep shuffles.
+            nF = size(X, 2);
+            E = zeros(nRep, nF);
+            base = mean((predFcn(X) - y).^2, 'omitnan');
+            for f = 1:nF
+                for r = 1:nRep
+                    Xp = X;
+                    Xp(:, f) = Xp(randperm(size(X, 1)), f);
+                    E(r, f) = mean((predFcn(Xp) - y).^2, 'omitnan') - base;
+                end
+            end
+            m = mean(E, 1);
+            s = std(E, 0, 1);
+        end
+
+        % ================= v5: results window (reconstruction and sensitivity) =================
+        function R = readResultFile(app, file)
+            % Reads a saved result: TWS100 MAT file (full content) or an older
+            % Feature_Importance_*.xlsx / *.csv (mean importance only). The
+            % importance method is taken from the file; it is never guessed.
+            [~, nm, ext] = fileparts(file);
+            switch lower(ext)
+                case '.mat'
+                    L = load(file, 'R');
+                    if ~isfield(L, 'R')
+                        error('TWS:result', '%s holds no TWS100 result (variable R).', file);
+                    end
+                    R = L.R;
+                    R.file = file;
+                case {'.xlsx', '.xls', '.csv'}
+                    R = app.readLegacyImportance(file, nm, ext);
+                otherwise
+                    error('TWS:result', 'Unknown result file type: %s', file);
+            end
+        end
+
+        function R = readLegacyImportance(app, file, nm, ext)
+            R = struct('legacy', true, 'file', file, 'region', '', 'mode', '', 'tag', '', 'method', '', ...
+                'grace', '', 'forcing', '', 'created', '', 'recon', [], 'shap', [], 'perm', [], 'other', []);
+            tok = regexp(nm, '^Feature_Importance_(basin_average|all_points)_([A-Za-z]+)_([A-Za-z]+)_(.*)$', 'tokens', 'once');
+            if ~isempty(tok)
+                R.mode = tok{1}; R.method = tok{2}; R.grace = tok{3};
+                rest = tok{4};
+                u = strfind(rest, '_');
+                if ~isempty(u)
+                    R.forcing = rest(1:u(1)-1); R.region = rest(u(1)+1:end);
+                end
+            end
+            if strcmpi(ext, '.csv')
+                T = readtable(file, 'ReadRowNames', true);
+                methodName = '';
+            else
+                T = readtable(file, 'Sheet', 'Feature_Importance', 'ReadRowNames', false);
+                T.Properties.RowNames = matlab.lang.makeUniqueStrings(cellstr(string(T{:, 1})));
+                T(:, 1) = [];
+                methodName = '';
+                try
+                    M = readcell(file, 'Sheet', 'Metadata');
+                    k = find(strcmpi(string(M(:, 1)), 'Importance Method'), 1);
+                    if ~isempty(k), methodName = char(string(M{k, 2})); end
+                    k = find(strcmpi(string(M(:, 1)), 'Reconstruction Type'), 1);
+                    if ~isempty(k), R.mode = char(string(M{k, 2})); end
+                catch
+                end
+            end
+            rows = T.Properties.RowNames;
+            keepR = ~ismember(rows, {'Overall_Average'});
+            vn = T.Properties.VariableNames;
+            keepC = ~ismember(lower(vn), {'expected_value', 'expectedvalue'});
+            V = T{keepR, keepC};
+            names = vn(keepC);
+            I = struct('names', {names}, 'points', {rows(keepR)}, 'value', V);
+            ml = lower(methodName);
+            if contains(ml, 'shapley') && ~contains(ml, 'permutation')
+                R.shap = struct('meanAbs', V, 'names', {names}, 'values', {{}}, 'X', {{}}, 'colMask', {{}}, ...
+                    'note', ['This table holds the mean |SHAP| per feature only. Per-sample SHAP values (beeswarm) ' ...
+                    'are in the TWS100_result_*.mat file of the same run; runs before TWS100 3.2 did not save them.']);
+            elseif contains(ml, 'permutation') && ~contains(ml, 'shapley')
+                R.perm = struct('mean', V, 'std', NaN(size(V)), 'names', {names}, 'nRep', NaN, ...
+                    'note', 'This table holds no spread between permutation repeats, so no error bars are drawn.');
+            else
+                R.other = I;
+                R.other.methodName = methodName;
+            end
+            R.pointNames = rows(keepR);
+            if isempty(R.region), R.region = app.SelectedRegionName; end
+            R.tag = app.resultTagFor(R.mode, R.region);
+        end
+
+        function tag = resultTagFor(app, mode, region)
+            m = 'Basin_Average';
+            if strcmpi(mode, 'all_points'), m = 'All_Points'; end
+            tag = sprintf('%s_%s', m, app.safeName(region));
+        end
+
+        function F = findResultFiles(app)
+            % Saved results of the selected region, newest first: MAT files in
+            % results/<mode>_<region>/, then older importance tables in the
+            % project folder, the results folder and the current folder.
+            F = struct('file', {}, 'label', {}, 'date', {});
+            reg = app.safeName(app.SelectedRegionName);
+            root = tws.projectRoot();
+            for m = {'Basin_Average', 'All_Points'}
+                d = fullfile(root, 'results', sprintf('%s_%s', m{1}, reg));
+                L = [dir(fullfile(d, 'TWS100_result_*.mat')); dir(fullfile(d, 'Feature_Importance_*.xlsx')); ...
+                    dir(fullfile(d, 'Feature_Importance_*.csv'))];
+                for k = 1:numel(L)
+                    F(end+1) = struct('file', fullfile(L(k).folder, L(k).name), ...
+                        'label', sprintf('%s | %s', strrep(m{1}, '_', ' '), L(k).name), 'date', L(k).datenum); %#ok<AGROW>
+                end
+            end
+            dirs = unique({root, pwd, fullfile(root, 'results')});
+            for i = 1:numel(dirs)
+                for pat = {'Feature_Importance_*.xlsx', 'Feature_Importance_*.csv'}
+                    L = dir(fullfile(dirs{i}, pat{1}));
+                    for k = 1:numel(L)
+                        if ~endsWith(erase(L(k).name, {'.xlsx', '.csv'}), ['_' app.SelectedRegionName], 'IgnoreCase', true) ...
+                                && ~endsWith(erase(L(k).name, {'.xlsx', '.csv'}), ['_' reg], 'IgnoreCase', true)
+                            continue;
+                        end
+                        F(end+1) = struct('file', fullfile(L(k).folder, L(k).name), ...
+                            'label', sprintf('older table | %s', L(k).name), 'date', L(k).datenum); %#ok<AGROW>
+                    end
+                end
+            end
+            if ~isempty(F)
+                [~, o] = sort([F.date], 'descend');
+                F = F(o);
+                [~, ia] = unique({F.file}, 'stable');
+                F = F(sort(ia));
+            end
+        end
+
+        function openSavedResults(app, firstTab)
+            % Opens the newest (or a chosen) saved result of the region.
+            if nargin < 2
+                firstTab = 'auto';
+            end
+            if isempty(app.SelectedRegionName)
+                app.showMessage('warn', 'Select a region first (step 1).', 'Saved results');
+                return;
+            end
+            F = app.findResultFiles();
+            if isempty(F) && ~isempty(app.ResultRequest)
+                F = struct('file', app.ResultRequest, 'label', '', 'date', now);
+            end
+            if isempty(F)
+                app.showMessage('info', sprintf(['No saved reconstruction or sensitivity results for %s. Tick ' ...
+                    '"Reconstruction" in This study to run one; results are saved in results\\%s and results\\%s.'], ...
+                    app.SelectedRegionName, app.resultTag('basin_average'), app.resultTag('all_points')), 'Saved results');
+                return;
+            end
+            k = 1;
+            if numel(F) > 1 && isempty(app.ResultRequest)
+                c = app.showListPickerDialog({F.label}, 'Saved results', ...
+                    sprintf('Results for %s (newest first):', app.SelectedRegionName));
+                if isempty(c)
+                    return;
+                end
+                k = find(strcmp({F.label}, c), 1);
+            elseif ~isempty(app.ResultRequest)
+                k = find(strcmp({F.file}, app.ResultRequest), 1);
+                if isempty(k)
+                    F = struct('file', app.ResultRequest, 'label', '', 'date', now);
+                    k = 1;
+                end
+            end
+            R = app.readResultFile(F(k).file);
+            app.showResults(R, firstTab);
+        end
+
+        function showResults(app, R, firstTab)
+            % One window per result: reconstruction, SHAP beeswarm, mean
+            % |SHAP|, permutation importance and (all points) maps.
+            if nargin < 3
+                firstTab = 'auto';
+            end
+            if ~isempty(app.ResultsWin) && isfield(app.ResultsWin, 'fig') && isvalid(app.ResultsWin.fig)
+                delete(app.ResultsWin.fig);
+            end
+            allPts = strcmpi(R.mode, 'all_points');
+            modeTxt = 'Basin average (one model for the area-weighted mean series)';
+            if allPts
+                modeTxt = 'All points (one model per GRACE grid point; results are not averaged)';
+            end
+            fig = uifigure('Name', sprintf('TWS100 results: %s, %s', R.tag, R.method), 'Position', [80 60 1180 760], ...
+                'Color', [1 1 1]);
+            g = uigridlayout(fig, [3 1], 'RowHeight', {44, 24, '1x'}, 'Padding', [10 8 10 8], 'RowSpacing', 4, ...
+                'BackgroundColor', [1 1 1]);
+            top = uigridlayout(g, [1 6], 'ColumnWidth', {'1x', 60, 260, 70, 220, 110}, 'Padding', [0 0 0 0], ...
+                'BackgroundColor', [1 1 1]);
+            uilabel(top, 'Text', sprintf('%s   |   %s, GRACE %s, %s', strrep(R.tag, '_', ' '), R.method, R.grace, R.forcing), ...
+                'FontName', 'Segoe UI', 'FontSize', 14, 'FontWeight', 'bold', 'FontColor', [0.11 0.208 0.341]);
+            uilabel(top, 'Text', 'Point', 'FontName', 'Segoe UI', 'HorizontalAlignment', 'right');
+            pts = R.pointNames(:)';
+            ddP = uidropdown(top, 'Items', pts, 'ItemsData', 1:numel(pts), 'Value', 1, 'FontName', 'Segoe UI', ...
+                'Enable', matlab.lang.OnOffSwitchState(allPts));
+            uilabel(top, 'Text', 'Feature', 'FontName', 'Segoe UI', 'HorizontalAlignment', 'right');
+            fNames = app.resultFeatureNames(R);
+            if isempty(fNames), fNames = {'(none)'}; end
+            ddF = uidropdown(top, 'Items', fNames, 'Value', fNames{1}, 'FontName', 'Segoe UI', ...
+                'Enable', matlab.lang.OnOffSwitchState(allPts));
+            bE = uibutton(top, 'Text', 'Export tab...', 'FontName', 'Segoe UI');
+            uilabel(g, 'Text', sprintf('Mode: %s.   Saved: %s', modeTxt, R.file), 'FontName', 'Segoe UI', ...
+                'FontSize', 11, 'FontColor', [0.4 0.43 0.48]);
+            tg = uitabgroup(g);
+            names = {'Reconstruction', 'SHAP beeswarm', 'Mean |SHAP|', 'Permutation importance'};
+            if allPts
+                names{end+1} = 'Importance map';
+            end
+            T = struct();
+            for k = 1:numel(names)
+                tb = uitab(tg, 'Title', names{k}, 'BackgroundColor', [1 1 1]);
+                tl = tiledlayout(tb, 1, 1, 'Padding', 'compact');
+                T.(matlab.lang.makeValidName(names{k})) = struct('tab', tb, 'tl', tl);
+            end
+            W = struct('fig', fig, 'R', R, 'tabs', T, 'group', tg, 'point', ddP, 'feature', ddF, 'names', {names});
+            % the window closes with the app
+            addlistener(app.UIFigure, 'ObjectBeingDestroyed', @(~, ~) delete(fig(isvalid(fig))));
+            app.ResultsWin = W;
+            ddP.ValueChangedFcn = @(~, ~) app.drawResultTabs();
+            ddF.ValueChangedFcn = @(~, ~) app.drawResultTabs();
+            bE.ButtonPushedFcn = @(~, ~) app.exportResultTab('');
+            app.drawResultTabs();
+            switch firstTab
+                case 'reconstruction'
+                    tg.SelectedTab = T.Reconstruction.tab;
+                case 'sensitivity'
+                    if ~isempty(R.shap) && ~isempty(R.shap.values)
+                        tg.SelectedTab = T.SHAPBeeswarm.tab;
+                    elseif ~isempty(R.perm)
+                        tg.SelectedTab = T.PermutationImportance.tab;
+                    else
+                        tg.SelectedTab = T.Mean_SHAP_.tab;
+                    end
+                otherwise
+                    if isempty(R.recon)
+                        tg.SelectedTab = T.Mean_SHAP_.tab;
+                    end
+            end
+        end
+
+        function names = resultFeatureNames(~, R)
+            names = {};
+            if ~isempty(R.shap), names = R.shap.names;
+            elseif ~isempty(R.perm), names = R.perm.names;
+            elseif isfield(R, 'other') && ~isempty(R.other), names = R.other.names;
+            end
+            names = cellstr(names);
+        end
+
+        function drawResultTabs(app)
+            W = app.ResultsWin;
+            R = W.R;
+            p = W.point.Value;
+            st = app.plotStyle();
+            app.drawReconTab(W.tabs.Reconstruction.tl, R, p, st);
+            app.drawShapTabs(W.tabs.SHAPBeeswarm.tl, W.tabs.Mean_SHAP_.tl, R, p, st);
+            app.drawPermTab(W.tabs.PermutationImportance.tl, R, p, st);
+            if isfield(W.tabs, 'ImportanceMap')
+                app.drawImportanceMap(W.tabs.ImportanceMap.tl, R, W.feature.Value, st);
+            end
+        end
+
+        function ax = freshAxes(~, tl, st, gsz)
+            % allchild: legends and colorbars of a tiled layout are hidden children
+            if nargin < 4
+                gsz = [1 1];
+            end
+            delete(allchild(tl));
+            tl.GridSize = gsz;
+            ax = nexttile(tl, 1);
+            ax.FontName = st.font;
+            ax.FontSize = st.tick;
+            ax.Box = 'on';
+        end
+
+        function messageAxes(~, ax, msg, st)
+            axis(ax, 'off');
+            text(ax, 0.5, 0.5, msg, 'Units', 'normalized', 'HorizontalAlignment', 'center', ...
+                'FontName', st.font, 'FontSize', st.label, 'Color', [0.35 0.35 0.35], 'Interpreter', 'none');
+        end
+
+        function finishAxes(~, ax, st)
+            ax.XLabel.FontSize = st.label; ax.XLabel.FontWeight = 'bold';
+            ax.YLabel.FontSize = st.label; ax.YLabel.FontWeight = 'bold';
+            ax.Title.FontSize = st.title; ax.Title.FontWeight = 'bold';
+            ax.Title.Interpreter = 'none';
+            if ~isempty(ax.Legend)
+                ax.Legend.Location = 'southoutside';
+                ax.Legend.Orientation = 'horizontal';
+                ax.Legend.FontSize = st.legend;
+                ax.Legend.FontName = st.font;
+                ax.Legend.Interpreter = 'none';
+            end
+        end
+
+        function s = pointText(~, R, p)
+            % ', <point>' for all-points results; nothing for the basin average.
+            s = '';
+            if strcmpi(R.mode, 'all_points') && numel(R.pointNames) >= p
+                s = sprintf(', point %s', strrep(R.pointNames{p}, '_', ' '));
+            end
+        end
+
+        function drawReconTab(app, tl, R, p, st)
+            gsz = [1 1];
+            if strcmpi(R.mode, 'all_points') && ~isempty(R.recon)
+                gsz = [1 2];
+            end
+            ax = app.freshAxes(tl, st, gsz);
+            if isempty(R.recon)
+                app.messageAxes(ax, {'This file holds feature importance only.', ...
+                    'Reconstructed series are saved by TWS100 3.2 runs (TWS100_result_*.mat).'}, st);
+                return;
+            end
+            r = R.recon;
+            hold(ax, 'on');
+            yl = [min([r.model(p, :), r.obs(p, :)], [], 'omitnan'), max([r.model(p, :), r.obs(p, :)], [], 'omitnan')];
+            if all(isfinite(yl)) && yl(2) > yl(1)
+                pad = 0.05 * diff(yl);
+                yl = yl + [-pad pad];
+                if ~isempty(r.testTime)
+                    patch(ax, [r.testTime(1) r.testTime(end) r.testTime(end) r.testTime(1)], ...
+                        [yl(1) yl(1) yl(2) yl(2)], [1 0.93 0.8], 'EdgeColor', 'none', 'DisplayName', ...
+                        sprintf('Testing period %d-%d', year(r.testTime(1)), year(r.testTime(end))));
+                end
+            end
+            plot(ax, r.time, r.model(p, :), '-', 'Color', [0.85 0.33 0.10], 'LineWidth', 1.3, ...
+                'DisplayName', sprintf('%s reconstruction (model only)', R.method));
+            plot(ax, r.obsTime, r.obs(p, :), '-', 'Color', [0 0 0], 'LineWidth', 1.3, ...
+                'DisplayName', sprintf('GRACE %s (observed)', R.grace));
+            hold(ax, 'off');
+            if all(isfinite(yl)) && yl(2) > yl(1), ylim(ax, yl); end
+            grid(ax, 'on');
+            ylabel(ax, 'TWSA (mm)');
+            xlabel(ax, 'Time (years)');
+            m = r.metrics;
+            title(ax, {sprintf('%s%s', strrep(R.tag, '_', ' '), app.pointText(R, p)), ...
+                sprintf('train r = %.2f, RMSE = %.1f mm; test r = %.2f, RMSE = %.1f mm', ...
+                m.trainR(p), m.trainRMSE(p), m.testR(p), m.testRMSE(p))});
+            legend(ax, 'show');
+            app.finishAxes(ax, st);
+            if strcmpi(R.mode, 'all_points')
+                ax2 = nexttile(tl, 2);
+                scatter(ax2, R.lon, R.lat, 60, m.testR(:), 'filled', 'MarkerEdgeColor', [0.3 0.3 0.3]);
+                hold(ax2, 'on');
+                plot(ax2, R.lon(p), R.lat(p), 'ks', 'MarkerSize', 14, 'LineWidth', 2, 'HandleVisibility', 'off');
+                if ~isempty(R.polygon)
+                    plot(ax2, R.polygon(:, 1), R.polygon(:, 2), 'k-', 'LineWidth', 1.2, 'HandleVisibility', 'off');
+                end
+                hold(ax2, 'off');
+                axis(ax2, 'equal'); axis(ax2, 'tight');
+                colormap(ax2, parula(256));
+                clim(ax2, [min(0, min(m.testR, [], 'omitnan')) 1]);
+                cb = colorbar(ax2, 'southoutside');
+                cb.Label.String = 'Test correlation r (per point)';
+                xlabel(ax2, 'Longitude (°E)'); ylabel(ax2, 'Latitude (°N)');
+                title(ax2, {'Test correlation per grid point', sprintf('%d points, square = selected point', numel(R.lat))});
+                ax2.FontName = st.font; ax2.FontSize = st.tick;
+                app.finishAxes(ax2, st);
+            end
+        end
+
+        function drawShapTabs(app, tlB, tlM, R, p, st)
+            axB = app.freshAxes(tlB, st);
+            axM = app.freshAxes(tlM, st);
+            if isempty(R.shap)
+                msg = {'No SHAP values in this result.'};
+                if isfield(R, 'other') && ~isempty(R.other)
+                    msg{end+1} = sprintf('The file stores importance from: "%s".', R.other.methodName);
+                    if isempty(R.other.methodName)
+                        msg{end} = 'The file does not record which importance method was used, so it is not shown as SHAP.';
+                    end
+                elseif ~isempty(R.perm)
+                    msg{end+1} = 'This run used permutation importance (see that tab).';
+                end
+                app.messageAxes(axB, msg, st);
+                app.messageAxes(axM, msg, st);
+                return;
+            end
+            S = R.shap;
+            names = cellstr(S.names);
+            % mean |SHAP| (magnitude); bar colour = sign of corr(feature value, SHAP)
+            haveSamples = ~isempty(S.values) && numel(S.values) >= p && ~isempty(S.values{p});
+            if haveSamples
+                sv = S.values{p};
+                X = S.X{p};
+                fn = names(S.colMask{p});
+                mabs = mean(abs(sv), 1, 'omitnan');
+                sgn = zeros(size(mabs));
+                for f = 1:numel(mabs)
+                    c = corr(X(:, f), sv(:, f), 'rows', 'complete');
+                    if isfinite(c), sgn(f) = sign(c); end
+                end
+            else
+                mabs = S.meanAbs(p, :);
+                ok = ~isnan(mabs);
+                fn = names(ok);
+                mabs = mabs(ok);
+                sgn = zeros(size(mabs));
+            end
+            [~, o] = sort(mabs, 'ascend');
+            nb = numel(o);
+            hold(axM, 'on');
+            cols = [0.84 0.19 0.15; 0.55 0.55 0.55; 0.17 0.45 0.80];
+            for i = 1:nb
+                f = o(i);
+                barh(axM, i, mabs(f), 0.7, 'FaceColor', cols(2 - sgn(f), :), 'EdgeColor', 'none', 'HandleVisibility', 'off');
+            end
+            if haveSamples
+                barh(axM, NaN, NaN, 'FaceColor', cols(1, :), 'DisplayName', 'higher feature value raises TWSA');
+                barh(axM, NaN, NaN, 'FaceColor', cols(3, :), 'DisplayName', 'higher feature value lowers TWSA');
+                legend(axM, 'show');
+            end
+            hold(axM, 'off');
+            yticks(axM, 1:nb); yticklabels(axM, fn(o)); ylim(axM, [0.4 nb + 0.6]);
+            axM.TickLabelInterpreter = 'none';
+            xlabel(axM, 'Mean |SHAP value| (mm of TWSA)');
+            title(axM, sprintf('SHAP magnitude, %s%s (%s)', strrep(R.tag, '_', ' '), app.pointText(R, p), R.method));
+            grid(axM, 'on');
+            app.finishAxes(axM, st);
+            if ~haveSamples
+                note = 'Per-sample SHAP values are not available.';
+                if isfield(S, 'note'), note = S.note; end
+                app.messageAxes(axB, {note}, st);
+                return;
+            end
+            app.drawBeeswarm(axB, sv, X, fn, 20, st);
+            title(axB, sprintf('SHAP values, %s%s (%s, %d samples)', strrep(R.tag, '_', ' '), app.pointText(R, p), ...
+                R.method, size(sv, 1)));
+            app.finishAxes(axB, st);
+        end
+
+        function drawBeeswarm(app, ax, sv, X, names, maxF, st)
+            mabs = mean(abs(sv), 1, 'omitnan');
+            [~, ord] = sort(mabs, 'descend');
+            ord = ord(1:min(maxF, numel(ord)));
+            nF = numel(ord);
+            cmap = interp1([0 0.5 1], [0.17 0.45 0.80; 0.62 0.36 0.71; 0.84 0.19 0.15], linspace(0, 1, 256));
+            hold(ax, 'on');
+            xline(ax, 0, '-', 'Color', [0.5 0.5 0.5], 'HandleVisibility', 'off');
+            for i = 1:nF
+                f = ord(i);
+                s = sv(:, f);
+                v = X(:, f);
+                ok = isfinite(s);
+                s = s(ok); v = v(ok);
+                lo = min(v); hi = max(v);
+                if hi > lo
+                    vn = (v - lo) / (hi - lo);
+                else
+                    vn = 0.5 * ones(size(v));
+                end
+                yb = nF - i + 1;
+                scatter(ax, s, yb + 0.35 * app.swarmOffsets(s), 16, vn, 'filled', 'MarkerFaceAlpha', 0.85, ...
+                    'HandleVisibility', 'off');
+            end
+            hold(ax, 'off');
+            colormap(ax, cmap);
+            clim(ax, [0 1]);
+            cb = colorbar(ax, 'eastoutside');
+            cb.Ticks = [0 1];
+            cb.TickLabels = {'Low', 'High'};
+            cb.Label.String = 'Feature value';
+            cb.FontName = st.font; cb.FontSize = st.tick;
+            yticks(ax, 1:nF);
+            yticklabels(ax, flip(names(ord)));
+            ax.TickLabelInterpreter = 'none';
+            ylim(ax, [0.4 nF + 0.6]);
+            xlabel(ax, 'SHAP value (effect on predicted TWSA, mm)');
+            grid(ax, 'on');
+        end
+
+        function off = swarmOffsets(~, s)
+            % Symmetric spread of the points that share a value bin, scaled
+            % to about +/-1 for the densest bin.
+            n = numel(s);
+            off = zeros(n, 1);
+            if n < 2 || max(s) == min(s)
+                return;
+            end
+            edges = linspace(min(s), max(s), 31);
+            [~, ~, b] = histcounts(s, edges);
+            cnt = accumarray(b(:), 1, [numel(edges) - 1, 1]);
+            mx = max(cnt);
+            for k = 1:numel(cnt)
+                idx = find(b == k);
+                m = numel(idx);
+                if m == 0, continue; end
+                rk = (1:m)' - (m + 1) / 2;
+                off(idx) = rk / max(mx / 2, 1);
+            end
+        end
+
+        function drawPermTab(app, tl, R, p, st)
+            ax = app.freshAxes(tl, st);
+            if isempty(R.perm)
+                msg = {'No permutation importance in this result.'};
+                if ~isempty(R.shap), msg{end+1} = 'This file holds SHAP values (see the SHAP tabs).'; end
+                app.messageAxes(ax, msg, st);
+                return;
+            end
+            P = R.perm;
+            m = P.mean(p, :);
+            s = P.std(p, :);
+            ok = ~isnan(m);
+            names = cellstr(P.names);
+            names = names(ok); m = m(ok); s = s(ok);
+            [~, o] = sort(m, 'ascend');
+            nb = numel(o);
+            hold(ax, 'on');
+            barh(ax, 1:nb, m(o), 0.7, 'FaceColor', [0.30 0.45 0.69], 'EdgeColor', 'none', ...
+                'DisplayName', 'mean increase in MSE');
+            hasErr = any(isfinite(s));
+            if hasErr
+                errorbar(ax, m(o), 1:nb, s(o), 'horizontal', 'k', 'LineStyle', 'none', 'LineWidth', 1, ...
+                    'DisplayName', sprintf('+/- 1 s.d. over %d permutations', P.nRep));
+            end
+            hold(ax, 'off');
+            xline(ax, 0, '-', 'Color', [0.4 0.4 0.4], 'HandleVisibility', 'off');
+            yticks(ax, 1:nb); yticklabels(ax, names(o)); ylim(ax, [0.4 nb + 0.6]);
+            ax.TickLabelInterpreter = 'none';
+            xlabel(ax, 'Increase in MSE when the feature is permuted (mm^2)');
+            ttl = sprintf('Permutation importance, %s%s (%s)', strrep(R.tag, '_', ' '), app.pointText(R, p), R.method);
+            title(ax, ttl);
+            legend(ax, 'show');
+            if ~hasErr && isfield(P, 'note')
+                subtitle(ax, P.note);
+            end
+            grid(ax, 'on');
+            app.finishAxes(ax, st);
+        end
+
+        function drawImportanceMap(app, tl, R, feat, st)
+            % All points: importance of one feature at every grid point, for
+            % each method available (no spatial averaging).
+            delete(allchild(tl));
+            src = {};
+            if ~isempty(R.shap) && ~isempty(R.shap.values)
+                src{end+1} = 'shap';
+            end
+            if ~isempty(R.perm)
+                src{end+1} = 'perm';
+            end
+            if isempty(src) || ~isfield(R, 'lat') || isempty(R.lat)
+                ax = nexttile(tl);
+                app.messageAxes(ax, {'No per-point importance with coordinates in this result.'}, st);
+                return;
+            end
+            tl.GridSize = [1 numel(src)];
+            for k = 1:numel(src)
+                ax = nexttile(tl);
+                v = NaN(numel(R.lat), 1);
+                if strcmp(src{k}, 'shap')
+                    fi = find(strcmp(cellstr(R.shap.names), feat), 1);
+                    for q = 1:numel(R.lat)
+                        if numel(R.shap.values) >= q && ~isempty(R.shap.values{q})
+                            cm = find(R.shap.colMask{q});
+                            j = find(cm == fi, 1);
+                            if ~isempty(j)
+                                v(q) = mean(abs(R.shap.values{q}(:, j)), 'omitnan');
+                            end
+                        end
+                    end
+                    lbl = sprintf('mean |SHAP| of %s (mm)', feat);
+                    ttl = sprintf('Mean |SHAP| of %s', feat);
+                else
+                    fi = find(strcmp(cellstr(R.perm.names), feat), 1);
+                    if ~isempty(fi), v = R.perm.mean(:, fi); end
+                    lbl = sprintf('Permutation importance of %s (mm^2)', feat);
+                    ttl = sprintf('Permutation importance of %s', feat);
+                end
+                scatter(ax, R.lon, R.lat, 60, v, 'filled', 'MarkerEdgeColor', [0.3 0.3 0.3]);
+                hold(ax, 'on');
+                if ~isempty(R.polygon)
+                    plot(ax, R.polygon(:, 1), R.polygon(:, 2), 'k-', 'LineWidth', 1.2);
+                end
+                hold(ax, 'off');
+                axis(ax, 'equal'); axis(ax, 'tight');
+                colormap(ax, parula(256));
+                cb = colorbar(ax, 'southoutside');
+                cb.Label.String = lbl;
+                cb.Label.Interpreter = 'none';
+                xlabel(ax, 'Longitude (°E)'); ylabel(ax, 'Latitude (°N)');
+                title(ax, {sprintf('%s, %s', strrep(R.tag, '_', ' '), R.method), ttl}, 'Interpreter', 'none');
+                ax.FontName = st.font; ax.FontSize = st.tick;
+                app.finishAxes(ax, st);
+            end
+        end
+
+        function exportResultTab(app, file)
+            % Saves the visible tab of the results window (PNG/JPG/PDF).
+            W = app.ResultsWin;
+            if isempty(W) || ~isvalid(W.fig)
+                return;
+            end
+            tb = W.group.SelectedTab;
+            name = app.safeName(tb.Title);
+            target = tb;
+            tl = findobj(tb.Children, 'flat', 'Type', 'tiledlayout');
+            if ~isempty(tl)
+                target = tl(1);
+            end
+            if isempty(file)
+                def = fullfile(fileparts(W.R.file), sprintf('%s_%s_%s_%s.png', W.R.tag, W.R.method, name, ...
+                    app.safeName(W.R.pointNames{W.point.Value})));
+                [f, d] = uiputfile({'*.png'; '*.jpg'; '*.pdf'}, 'Export results tab', def);
+                if isequal(f, 0)
+                    return;
+                end
+                file = fullfile(d, f);
+            end
+            exportgraphics(target, file, 'Resolution', 300, 'BackgroundColor', 'white');
+        end
+
+        function mapping = defaultGLDASMapping(~, allVars, filepath)
+            % The defaults of the GLDAS mapping dialog (CLSM: profile soil
+            % moisture only). Stops when a role has no variable.
+            pick = @(n) allVars(strcmpi(allVars, n));
+            mapping = struct('P', {pick('Rainf_f_tavg')}, 'ET', {pick('Evap_tavg')}, 'SM', {{}}, ...
+                'T', {pick('Tair_f_inst')}, 'WS', {pick('Wind_f_inst')}, 'SH', {pick('Qair_f_inst')}, ...
+                'LW', {pick('LWdown_f_tavg')}, 'SW', {pick('SWdown_f_tavg')});
+            sm = allVars(contains(lower(allVars), 'soilmoi'));
+            if any(strcmpi(allVars, 'SoilMoist_P_inst'))
+                sm = pick('SoilMoist_P_inst');
+            end
+            mapping.SM = sm;
+            fn = fieldnames(mapping);
+            for k = 1:numel(fn)
+                if isempty(mapping.(fn{k}))
+                    error('TWS:mapping', 'No variable for %s in %s; run the reconstruction from the app to choose one.', fn{k}, filepath);
+                end
+            end
+        end
+        function clearReconOverride(app)
+            app.ReconConfigOverride = [];
+        end
+
+        function clearResultRequest(app)
+            app.ResultRequest = '';
+        end
+
+        function finishMainPlot(app)
+            % Common style, a title with the region, and the ticked trends
+            % again after every redraw (they were lost before).
+            app.styleAxes(app.UIAxes);
+            if strcmp(app.PlotTypeDropDown.Value, 'Temporal') && ~isempty(app.SelSeries)
+                title(app.UIAxes, sprintf('%s: TWSA, %s values', app.SelectedRegionName, ...
+                    lower(app.TimescaleDropDown.Value)), 'Interpreter', 'none');
+                app.UIAxes.Title.FontSize = app.plotStyle().title;
+            end
+            if ~isempty(app.checkedTrendMethods())
+                app.doTrend([]);
+            end
+            app.layoutPlotPanel();   % room for the legend or colorbar below the plot
+        end
+
+        function name = defaultExportName(app)
+            name = sprintf('%s_%s_%s.png', app.safeName(app.SelectedRegionName), ...
+                app.safeName(app.PlotTypeDropDown.Value), app.safeName(app.TimescaleDropDown.Value));
+            if ~isempty(app.DynamicAxes) && isvalid(app.DynamicAxes) && strcmp(app.DynamicAxes.Visible, 'on')
+                name = strrep(name, '.png', '_with_groundwater.png');
+            end
+        end
+
+        function h = exportTarget(app)
+            % The main axes, or the whole plot panel when the validation
+            % (groundwater) axes are shown next to it.
+            h = app.UIAxes;
+            if ~isempty(app.DynamicAxes) && isvalid(app.DynamicAxes) && strcmp(app.DynamicAxes.Visible, 'on')
+                h = app.UIAxes.Parent;
+            end
+        end
     end
     % Scripted use: batch runs and tests without the dialogs
     methods (Access = public)
@@ -10507,7 +11863,11 @@ classdef TWS100 < matlab.apps.AppBase
             for k = 1:2:numel(varargin)
                 app.OptsUI.(map.(varargin{k})).Value = varargin{k+1};
             end
-            app.onOptionChanged();
+            if any(strcmp(varargin(1:2:end), 'GWSASource'))
+                app.onStorageChanged();     % recomputes GWSA, then redraws
+            else
+                app.onOptionChanged();
+            end
         end
 
         function runUncertaintyMethod(app)
@@ -10529,6 +11889,64 @@ classdef TWS100 < matlab.apps.AppBase
             if isfield(app.OptsUI, 'Status') && isvalid(app.OptsUI.Status)
                 s.statusText = app.OptsUI.Status.Text;
             end
+            s.trend = app.TrendResults;
+            s.gwsaStatus = app.GWSAStatus;
+            s.budget = app.GWSABudget;
+            s.lastResult = app.LastResult;
+        end
+
+        function setStorage(app, lsm)
+            % 'NOAH' | 'CLSM' | 'VIC': land surface model of the storage terms.
+            app.StorageDropDown.Value = lsm;
+            app.onStorageChanged();
+        end
+
+        function R = runReconstruction(app, mode, method, cfg)
+            % Reconstruction without dialogs: mode 'basin_average' or
+            % 'all_points', method 'RF' | 'ANN' | 'LSTM' | 'BiLSTM', cfg a
+            % struct of settings that replace the dialog defaults.
+            if nargin < 4, cfg = struct(); end
+            app.ReconConfigOverride = cfg;
+            c = onCleanup(@() app.clearReconOverride());
+            app.reconstructTWSWithMethod(mode, method);
+            R = app.LastResult;
+        end
+
+        function openResults(app, file, tab)
+            % Shows a saved result file (MAT, or an older XLSX/CSV table).
+            if nargin < 3, tab = 'auto'; end
+            app.ResultRequest = char(file);
+            c = onCleanup(@() app.clearResultRequest());
+            app.openSavedResults(tab);
+        end
+
+        function W = resultsWindow(app)
+            W = app.ResultsWin;
+        end
+
+        function showResultTab(app, name, point, feature)
+            % Selects a tab ('Reconstruction', 'SHAP beeswarm', 'Mean |SHAP|',
+            % 'Permutation importance', 'Importance map'), and optionally a
+            % point (index) and the feature shown on the importance map.
+            W = app.ResultsWin;
+            redraw = false;
+            if nargin > 2 && ~isempty(point)
+                W.point.Value = point;
+                redraw = true;
+            end
+            if nargin > 3 && ~isempty(feature)
+                W.feature.Value = char(feature);
+                redraw = true;
+            end
+            if redraw
+                app.drawResultTabs();
+            end
+            W.group.SelectedTab = W.tabs.(matlab.lang.makeValidName(name)).tab;
+            drawnow;
+        end
+
+        function exportResults(app, file)
+            app.exportResultTab(char(file));
         end
     end
 
@@ -10672,8 +12090,8 @@ classdef TWS100 < matlab.apps.AppBase
             app.runAction('Inspect NetCDF', {}, @() app.inspectFileDialog(''));
         end
 
-        % Value changed function: BaselineEditField, GWSAfromDropDown, 
-        % ...and 3 other components
+        % Value changed function: BaselineEditField, MeanRangeCheckBox, 
+        % ...and 2 other components
         function DisplayOptionChanged(app, event)
             % Values, Baseline, Mean and range, GWSA from, uncertainty band
             b = strtrim(app.BaselineEditField.Value);
@@ -10692,6 +12110,16 @@ classdef TWS100 < matlab.apps.AppBase
         % Button pushed function: RunGRACERECButton
         function RunGRACERECButtonPushed(app, event)
             app.runAction('GRACE-REC method', {'data', 'long'}, @() app.runUncertainty());
+        end
+
+        % Value changed function: GWSAfromDropDown, StorageDropDown
+        function StorageDropDownValueChanged(app, event)
+            app.runAction('GWSA inputs', {}, @() app.onStorageChanged());
+        end
+
+        % Button pushed function: ResultsButton
+        function ResultsButtonPushed(app, event)
+            app.runAction('Saved results', {'region'}, @() app.openSavedResults('auto'));
         end
 
         % Size changed function: PlotPanel
@@ -10900,6 +12328,30 @@ classdef TWS100 < matlab.apps.AppBase
             % Create GPCPNode_2
             app.GPCPNode_2 = uitreenode(app.PrecipitationNode_2);
             app.GPCPNode_2.Text = 'GPCP';
+
+            % Create BudgetNode
+            app.BudgetNode = uitreenode(app.validation1);
+            app.BudgetNode.Text = 'Water budget';
+
+            % Create TWSABudgetNode
+            app.TWSABudgetNode = uitreenode(app.BudgetNode);
+            app.TWSABudgetNode.Text = 'TWSA';
+
+            % Create SMSANode
+            app.SMSANode = uitreenode(app.BudgetNode);
+            app.SMSANode.Text = 'SMSA';
+
+            % Create SWEANode
+            app.SWEANode = uitreenode(app.BudgetNode);
+            app.SWEANode.Text = 'SWEA';
+
+            % Create SWSANode
+            app.SWSANode = uitreenode(app.BudgetNode);
+            app.SWSANode.Text = 'SWSA';
+
+            % Create GWSANode
+            app.GWSANode = uitreenode(app.BudgetNode);
+            app.GWSANode.Text = 'GWSA';
 
             % Assign Checked Nodes
             app.validation1.CheckedNodesChangedFcn = createCallbackFcn(app, @validation1CheckedNodesChanged, true);
@@ -11191,7 +12643,7 @@ classdef TWS100 < matlab.apps.AppBase
             % Create SideGrid
             app.SideGrid = uigridlayout(app.RootGrid);
             app.SideGrid.ColumnWidth = {84, '1x'};
-            app.SideGrid.RowHeight = {24, 32, 34, 24, 26, 16, 24, 34, 26, 24, 24, 24, 24, 24, 22, 24, 24, 22, 28, 24, 28, '1x', 30};
+            app.SideGrid.RowHeight = {24, 32, 34, 24, 26, 16, 24, 34, 26, 24, 24, 24, 24, 24, 22, 24, 24, 24, 22, 28, 28, 24, 28, '1x', 30};
             app.SideGrid.ColumnSpacing = 8;
             app.SideGrid.RowSpacing = 5;
             app.SideGrid.Padding = [16 10 14 10];
@@ -11207,7 +12659,7 @@ classdef TWS100 < matlab.apps.AppBase
             app.DataInfoLabel.FontName = 'Segoe UI';
             app.DataInfoLabel.FontSize = 10;
             app.DataInfoLabel.FontColor = [0.4 0.43 0.48];
-            app.DataInfoLabel.Layout.Row = 23;
+            app.DataInfoLabel.Layout.Row = 25;
             app.DataInfoLabel.Layout.Column = [1 2];
             app.DataInfoLabel.Text = 'Data folder: (checked at start-up)';
 
@@ -11220,7 +12672,7 @@ classdef TWS100 < matlab.apps.AppBase
             app.ExportPlotButton.BackgroundColor = [1 1 1];
             app.ExportPlotButton.FontName = 'Segoe UI';
             app.ExportPlotButton.FontColor = [0.15 0.17 0.2];
-            app.ExportPlotButton.Layout.Row = 21;
+            app.ExportPlotButton.Layout.Row = 23;
             app.ExportPlotButton.Layout.Column = [1 2];
 
             % Create Step5Heading
@@ -11230,9 +12682,21 @@ classdef TWS100 < matlab.apps.AppBase
             app.Step5Heading.FontSize = 11;
             app.Step5Heading.FontWeight = 'bold';
             app.Step5Heading.FontColor = [0.11 0.208 0.341];
-            app.Step5Heading.Layout.Row = 20;
+            app.Step5Heading.Layout.Row = 22;
             app.Step5Heading.Layout.Column = [1 2];
             app.Step5Heading.Text = '5  EXPORT';
+
+            % Create ResultsButton
+            app.ResultsButton = uibutton(app.SideGrid, 'push');
+            app.ResultsButton.ButtonPushedFcn = createCallbackFcn(app, @ResultsButtonPushed, true);
+            app.ResultsButton.BackgroundColor = [1 1 1];
+            app.ResultsButton.FontName = 'Segoe UI';
+            app.ResultsButton.FontColor = [0.15 0.17 0.2];
+            app.ResultsButton.Enable = 'off';
+            app.ResultsButton.Tooltip = 'Open saved reconstruction and sensitivity (SHAP, permutation) results of the region';
+            app.ResultsButton.Layout.Row = 21;
+            app.ResultsButton.Layout.Column = [1 2];
+            app.ResultsButton.Text = 'Saved results...';
 
             % Create RunGRACERECButton
             app.RunGRACERECButton = uibutton(app.SideGrid, 'push');
@@ -11242,7 +12706,7 @@ classdef TWS100 < matlab.apps.AppBase
             app.RunGRACERECButton.FontColor = [0.15 0.17 0.2];
             app.RunGRACERECButton.Enable = 'off';
             app.RunGRACERECButton.Tooltip = 'Load data first (step 2)';
-            app.RunGRACERECButton.Layout.Row = 19;
+            app.RunGRACERECButton.Layout.Row = 20;
             app.RunGRACERECButton.Layout.Column = [1 2];
             app.RunGRACERECButton.Text = 'Run GRACE-REC method';
 
@@ -11254,13 +12718,32 @@ classdef TWS100 < matlab.apps.AppBase
             app.UncertaintyCheckBox.Text = 'Show GRACE-REC uncertainty band';
             app.UncertaintyCheckBox.FontName = 'Segoe UI';
             app.UncertaintyCheckBox.FontSize = 11;
-            app.UncertaintyCheckBox.Layout.Row = 18;
+            app.UncertaintyCheckBox.Layout.Row = 19;
             app.UncertaintyCheckBox.Layout.Column = [1 2];
+
+            % Create StorageDropDown
+            app.StorageDropDown = uidropdown(app.SideGrid);
+            app.StorageDropDown.Items = {'GLDAS-2.1 NOAH', 'GLDAS-2.1 CLSM', 'GLDAS-2.1 VIC'};
+            app.StorageDropDown.ItemsData = {'NOAH', 'CLSM', 'VIC'};
+            app.StorageDropDown.ValueChangedFcn = createCallbackFcn(app, @StorageDropDownValueChanged, true);
+            app.StorageDropDown.Tooltip = 'Land surface model for soil moisture, snow and surface water in GWSA = TWSA - SMSA - SWEA - SWSA';
+            app.StorageDropDown.FontName = 'Segoe UI';
+            app.StorageDropDown.Layout.Row = 18;
+            app.StorageDropDown.Layout.Column = 2;
+            app.StorageDropDown.Value = 'NOAH';
+
+            % Create StorageLabel
+            app.StorageLabel = uilabel(app.SideGrid);
+            app.StorageLabel.FontName = 'Segoe UI';
+            app.StorageLabel.FontColor = [0.15 0.17 0.2];
+            app.StorageLabel.Layout.Row = 18;
+            app.StorageLabel.Layout.Column = 1;
+            app.StorageLabel.Text = 'Storage';
 
             % Create GWSAfromDropDown
             app.GWSAfromDropDown = uidropdown(app.SideGrid);
             app.GWSAfromDropDown.Items = {'JPL', 'CSR', 'GSFC', 'Mean of GRACE'};
-            app.GWSAfromDropDown.ValueChangedFcn = createCallbackFcn(app, @DisplayOptionChanged, true);
+            app.GWSAfromDropDown.ValueChangedFcn = createCallbackFcn(app, @StorageDropDownValueChanged, true);
             app.GWSAfromDropDown.Tooltip = 'GRACE product used for TWSA in GWSA = TWSA - SM - SWE - SW, and for the uncertainty method';
             app.GWSAfromDropDown.FontName = 'Segoe UI';
             app.GWSAfromDropDown.Layout.Row = 17;

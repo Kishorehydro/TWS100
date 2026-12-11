@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://doi.org/10.5281/zenodo.17810565"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.17810565.svg" alt="Software DOI"></a>
   <a href="https://doi.org/10.5281/zenodo.25038017"><img src="https://img.shields.io/badge/data-10.5281%2Fzenodo.25038017-1682d4.svg" alt="Data DOI"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-3.1.0-1f6feb.svg" alt="Version 3.1.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-3.2.0-1f6feb.svg" alt="Version 3.2.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea44f.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/MATLAB-R2021a%2B-e16737.svg" alt="MATLAB R2021a+">
   <img src="https://img.shields.io/badge/regions-any%20basin%20or%20country-127a8a.svg" alt="Any basin or country">
@@ -43,13 +43,13 @@
     </td>
     <td width="33%" valign="top">
       <h3>💧 Validate groundwater</h3>
-      Derive GWSA from GRACE and GLDAS and compare it with CGWB observation wells.
+      GWSA = TWSA − SMSA − SWEA − SWSA is computed during loading from GRACE and GLDAS Noah, CLSM or VIC, and compared with CGWB observation wells.
     </td>
   </tr>
   <tr>
     <td valign="top">
       <h3>📈 Trends and uncertainty</h3>
-      Fit trends to any plotted series, or run the GRACE-REC ensemble for a 90% band and trends with confidence intervals.
+      Linear (OLS), Sen's slope with the Mann-Kendall test, polynomial and LOESS trends in mm/yr with 95% intervals, or the GRACE-REC ensemble for a 90% band.
     </td>
     <td valign="top">
       <h3>🎯 Metrics</h3>
@@ -57,7 +57,7 @@
     </td>
     <td valign="top">
       <h3>🔍 Explain</h3>
-      SHAP sensitivity analysis shows how much each predictor drives the reconstruction, for the basin or each grid cell.
+      SHAP beeswarm plots and permutation importance with its spread show how much each predictor drives the reconstruction, for the basin average or each grid point.
     </td>
   </tr>
 </table>
@@ -94,9 +94,13 @@ app.loadData();
 app.TWSA.CheckedNodes = [app.JPLNode app.CSRNode app.GSFCNode];
 app.setOptions('Mean', true, 'Values', 'Anomaly (seasonal)', 'Baseline', '2004-2009');
 app.setOptions('GWSASource', 'Mean of GRACE');
+app.setStorage('CLSM');                      % land surface model for GWSA: 'NOAH', 'CLSM' or 'VIC'
 app.runUncertaintyMethod();
 app.exportPlot('godavari_twsa.png', 12, 5);   % width and height in inches
-s = app.status();                            % region, data period, load report, results
+s = app.status();                            % region, data period, load report, trends, GWSA budget, results
+
+R = app.runReconstruction('basin_average', 'RF', struct('NTrees', 100));   % or 'all_points'
+app.openResults(R.file, 'sensitivity');      % SHAP beeswarm and permutation importance
 ```
 
 More examples are in [`examples/`](examples).
@@ -124,6 +128,38 @@ More examples are in [`examples/`](examples).
 </details>
 
 ## 🆕 New in version 3
+
+### Version 3.2
+
+<p align="center">
+  <img src="documentation/images/tws100_trend.jpg" alt="JPL TWSA and a published reconstruction with linear and Sen's slope trends, slopes in mm/yr with 95% intervals" width="100%">
+</p>
+
+| | |
+|---|---|
+| 📈 **Trends** | Trends are fitted to the plotted TWSA series only, never to precipitation or map lines, and are refitted after every redraw. Slopes are in mm/yr on the monthly, annual and decadal scales. Linear (OLS) and Sen's slope (Mann-Kendall test) report the 95% interval and p; polynomial and LOESS curves are drawn as well. Trend lines appear in the legend. |
+| 💧 **GWSA from the water budget** | GWSA = TWSA − SMSA − SWEA − SWSA is computed when the data are loaded, from JPL, CSR, GSFC or their mean and a GLDAS-2.1 model chosen in **Storage** (Noah, CLSM or VIC). Units are checked; a missing component stops the calculation with a message instead of being set to zero. The **Water budget** group plots all five terms. |
+| 🖋️ **Figures** | One font and size scheme on the main plot, the groundwater plot and the results window; legends sit below each plot; titles name the region. Exports use region, plot type and time scale in the file name. |
+| 🛰️ **Reconstruction results** | Basin average (one model for the area-weighted mean) and all points (one model per GRACE grid point) are saved in `results/Basin_Average_<region>/` and `results/All_Points_<region>/`, with one MAT file per run, and shown in a results window. |
+| 🔍 **Sensitivity** | SHAP beeswarm, mean \|SHAP\| and permutation importance with ±1 s.d. over 5 shuffles. **Saved results...** reopens earlier runs, including the XLSX tables of older versions; a method that a file does not hold is reported as missing, not replaced by another. |
+
+<details>
+<summary><b>Water budget and GWSA validation</b></summary>
+<br>
+<img src="documentation/images/tws100_water_budget.jpg" alt="TWSA, SMSA, SWEA, SWSA and GWSA for the Godavari basin" width="100%">
+<img src="documentation/images/tws100_gwsa_validation.jpg" alt="GRACE-derived GWSA and CGWB well anomalies with linear trends" width="100%">
+</details>
+
+<details>
+<summary><b>Reconstruction and sensitivity results</b></summary>
+<br>
+<img src="documentation/images/tws100_reconstruction_basin.jpg" alt="Basin-average Random Forest reconstruction against GRACE JPL, testing period shaded" width="100%">
+<img src="documentation/images/tws100_shap_beeswarm.jpg" alt="SHAP beeswarm plot of the basin-average model" width="100%">
+<img src="documentation/images/tws100_permutation_importance.jpg" alt="Permutation importance with error bars" width="100%">
+<img src="documentation/images/tws100_reconstruction_all_points.jpg" alt="All-points reconstruction with a map of the test correlation per grid point" width="100%">
+</details>
+
+### Version 3.0 and 3.1
 
 <p align="center">
   <img src="documentation/images/tws100_region_amazon.jpg" alt="Amazon basin selected from the 174 major river basins" width="100%">
@@ -171,7 +207,7 @@ Tick **Provide_data** in a group, or press **Inspect NetCDF...**, and choose a N
 
 </details>
 
-The full list of changes is in [CHANGELOG.md](CHANGELOG.md). Interface checks and error handling are described in [documentation/gui_hardening_v4.md](documentation/gui_hardening_v4.md).
+The full list of changes is in [CHANGELOG.md](CHANGELOG.md). The 3.2 changes are described in [documentation/changes_v3.2.md](documentation/changes_v3.2.md), interface checks and error handling in [documentation/gui_hardening_v4.md](documentation/gui_hardening_v4.md).
 
 ## 🔄 Workflow
 
@@ -182,10 +218,10 @@ flowchart LR
     B --> C["🛰️ Reconstruct TWSA<br/>Random Forest / ANN"]
     B --> D["📊 Compare<br/>GRACE + 5 published products"]
     C --> D
-    C --> E["🔍 SHAP sensitivity"]
+    C --> E["🔍 SHAP + permutation importance"]
     B --> U["🎯 GRACE-REC<br/>90% band + trend CI"]
     D --> F["📈 Trends & metrics"]
-    B --> G["💧 GWSA vs CGWB wells"]
+    B --> G["💧 GWSA = TWSA − SMSA − SWEA − SWSA<br/>vs CGWB wells"]
     U --> H["💾 Export<br/>PNG · TIFF · PDF · CSV · XLSX"]
     D --> H
     F --> H
@@ -197,7 +233,7 @@ flowchart LR
 
 ```
 TWS100/
-├── TWS100.mlapp             ← the application (3.1.0)
+├── TWS100.mlapp             ← the application (3.2.0)
 ├── src/
 │   ├── +tws/                ← functions the app calls (data access, units, GWSA, GRACE-REC, ...)
 │   └── TWS100_app_code.m    ← plain-text copy of the app code for reading on GitHub
@@ -246,7 +282,10 @@ Press <b>Select region...</b>, choose a boundary layer and a feature; every anal
 <details>
 <summary><b>2 · Reconstruction</b></summary>
 <br>
-Train Random Forest or ANN models on the GRACE period and predict TWSA back in time. Results can be saved per grid cell and as basin averages.
+Train Random Forest or ANN models on the GRACE period and predict TWSA back in time. <b>Basin average</b> fits one model to the area-weighted mean series of the region. <b>All points</b> fits one model per GRACE grid point and keeps the spatial dimension. Each run writes its tables and one MAT file to <code>results/Basin_Average_&lt;region&gt;/</code> or <code>results/All_Points_&lt;region&gt;/</code> and opens a results window: the reconstruction against GRACE with the testing period shaded, train and test r and RMSE, and for all points a map of the test correlation per point.
+<br><br>
+<img src="documentation/images/tws100_reconstruction_basin.jpg" alt="Basin-average reconstruction" width="100%">
+<img src="documentation/images/tws100_reconstruction_all_points.jpg" alt="All-points reconstruction" width="100%">
 </details>
 
 <details>
@@ -261,15 +300,17 @@ Tick datasets in the strip under the plot. Choose Temporal or Spatial, and Month
 <details>
 <summary><b>4 · Groundwater storage anomaly validation</b></summary>
 <br>
-Compute GWSA from GRACE (JPL, CSR, GSFC or their mean) and GLDAS and compare it with CGWB wells. The <b>Groundwater wells</b> list selects the national CGWB table, the 825-well Godavari set used in the paper, or that set after quality control.
+GWSA = TWSA − SMSA − SWEA − SWSA is computed when the data are loaded, on the GRACE grid. <b>GWSA from</b> chooses the GRACE product (JPL, CSR, GSFC or their mean) and <b>Storage</b> the GLDAS-2.1 model: Noah (four soil layers, 0–200 cm), CLSM (profile soil moisture only, because its surface and root-zone layers are part of the profile) or VIC (three layers). SWEA comes from snow water equivalent and SWSA from surface runoff, used as a proxy for surface water storage. All terms are anomalies from their 2004–2009 mean and must be in kg m⁻² (mm); if a term is missing or has other units, GWSA is not computed and the load report says why. Tick <b>Groundwater > GRACE</b> and <b>CGWB</b> to compare GWSA with the wells, or the <b>Water budget</b> group to plot all terms. The <b>Groundwater wells</b> list selects the national CGWB table, the 825-well Godavari set used in the paper, or that set after quality control.
 <br><br>
-<img src="documentation/images/tws100_spatial_gwsa.jpg" alt="GWSA validation" width="100%">
+<img src="documentation/images/tws100_gwsa_validation.jpg" alt="GWSA validation" width="100%">
+<img src="documentation/images/tws100_water_budget.jpg" alt="Water budget terms" width="100%">
+<img src="documentation/images/tws100_spatial_gwsa.jpg" alt="GWSA map" width="100%">
 </details>
 
 <details>
 <summary><b>5 · Trend analysis and GRACE-REC uncertainty</b></summary>
 <br>
-Plot a time series first, then tick one or more trend options. GRACE-REC (Humphrey and Gudmundsson, 2019) adds a 90% band and trends with confidence intervals.
+Plot a time series first, then tick one or more trend options. Each ticked TWSA series gets its own trend line, in a darker shade of the series colour, and a line in the legend; the box in the upper left lists slope (mm/yr), 95% interval and p. Linear: ordinary least squares with a t test. Sen's slope: median of pairwise slopes, Mann-Kendall test with tie correction, interval after Gilbert (1987). Polynomial: second-order curve. LOESS: local regression over half of the record. The groundwater plot gets the same trends. Serial correlation is not removed, so p values of monthly series are optimistic. GRACE-REC (Humphrey and Gudmundsson, 2019) adds a 90% band and trends with confidence intervals.
 <br><br>
 <img src="documentation/images/tws100_trend.jpg" alt="Trend analysis" width="100%">
 <img src="documentation/images/tws100_grace_rec_uncertainty.jpg" alt="GRACE-REC uncertainty band" width="100%">
@@ -282,15 +323,27 @@ r, NSE and RMSE for the plotted series over the selected period.
 </details>
 
 <details>
-<summary><b>7 · SHAP sensitivity analysis</b></summary>
+<summary><b>7 · Sensitivity analysis: SHAP and permutation importance</b></summary>
 <br>
-Available after a reconstruction. Shows each predictor's contribution to the reconstructed TWSA, for the basin average or individual grid cells.
+Open with <b>Evaluation > Sensitivity Analysis</b> or <b>Saved results...</b> after a reconstruction. The window reads the saved results of the selected region (MAT files of version 3.2, and the <code>Feature_Importance_*.xlsx/.csv</code> tables of older versions, whose method is read from the file).
+<ul>
+<li><b>SHAP beeswarm</b>: one dot per training month and predictor (50 months per point); position is the SHAP value in mm, colour the predictor value.</li>
+<li><b>Mean |SHAP|</b>: average magnitude, coloured by the sign of the relation between predictor value and SHAP value.</li>
+<li><b>Permutation importance</b>: increase of the training MSE when a predictor is shuffled, mean ± 1 s.d. over 5 shuffles.</li>
+<li><b>Importance map</b> (all points): the importance of one predictor at every grid point. Points are never averaged.</li>
+</ul>
+Older tables hold mean |SHAP| only; the beeswarm and permutation tabs then say so.
+<br><br>
+<img src="documentation/images/tws100_shap_beeswarm.jpg" alt="SHAP beeswarm" width="100%">
+<img src="documentation/images/tws100_mean_shap.jpg" alt="Mean absolute SHAP value per predictor" width="100%">
+<img src="documentation/images/tws100_permutation_importance.jpg" alt="Permutation importance" width="100%">
+<img src="documentation/images/tws100_importance_map.jpg" alt="Importance of one predictor at every grid point" width="100%">
 </details>
 
 <details>
 <summary><b>8 · Export</b></summary>
 <br>
-Maps, time series, regional means, trends, sensitivity results and reconstructed fields export as PNG, TIFF or PDF figures and CSV or XLSX tables.
+Maps, time series, regional means, trends, sensitivity results and reconstructed fields export as PNG, TIFF or PDF figures and CSV or XLSX tables. The default file name holds the region, plot type and time scale; with the groundwater plot shown, both plots are exported. <b>Export tab...</b> in the results window saves the visible tab.
 </details>
 
 ## 🛠️ Troubleshooting
@@ -301,18 +354,20 @@ Maps, time series, regional means, trends, sensitivity results and reconstructed
 | A dataset is missing or red in the load report | Press **Check data**, or run `tws.checkData`, to see where each file is expected. |
 | "units unconfirmed" or "variable unconfirmed" | Use **Confirm variable / units...**; the app does not guess. |
 | `Undefined variable "tws"` | Keep `src/` next to `TWS100.mlapp`. |
-| GWSA or uncertainty unavailable | These need the GLDAS files; see [`data/README.md`](data/README.md). |
+| GWSA or uncertainty unavailable | These need the GLDAS files; see [`data/README.md`](data/README.md). The status line and the load report name the missing variable or the unit problem. |
+| A results tab says a method is missing | The file does not hold it (for example, XLSX tables of older versions have mean \|SHAP\| only). Run the reconstruction again with 3.2. |
 | A button is greyed out | Its tooltip names the step that is missing. |
 | Any other error | The message gives the cause; details are in `logs/TWS100_log.txt`. |
 
 ## ✅ Tests
 
 ```matlab
+run('tests/tws_v5_workflow_test.m')   % 3.2: trends, GWSA budget, legends and fonts, reconstruction and sensitivity in both modes
 run('tests/tws_v4_workflow_test.m')   % 60 interface steps: wrong order, normal workflow, region and data-folder changes
 run('tests/tws_v3_test.m')            % Godavari and six other regions; GWSA and GRACE-REC against version 2
 ```
 
-Output is written to `tests/output/`. Results are in [documentation/testing_report_v4.md](documentation/testing_report_v4.md) and [documentation/testing_report.md](documentation/testing_report.md).
+Output is written to `tests/output/`. Results are in [documentation/testing_report_v3.2.md](documentation/testing_report_v3.2.md), [documentation/testing_report_v4.md](documentation/testing_report_v4.md) and [documentation/testing_report.md](documentation/testing_report.md).
 
 ## 📖 Citation
 
