@@ -3,7 +3,6 @@
 </p>
 
 <p align="center">
-  <a href="https://doi.org/10.5281/zenodo.17810565"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.17810565.svg" alt="Software DOI"></a>
   <a href="https://doi.org/10.5281/zenodo.25038017"><img src="https://img.shields.io/badge/data-10.5281%2Fzenodo.25038017-1682d4.svg" alt="Data DOI"></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-3.2.0-1f6feb.svg" alt="Version 3.2.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea44f.svg" alt="License: MIT"></a>
@@ -371,9 +370,9 @@ Output is written to `tests/output/`. Results are in [documentation/testing_repo
 
 ## 📖 Citation
 
-If you use TWS100, please cite the software:
+If you use TWS100, please cite the software (code on GitHub):
 
-> Garai, N., Abhishek, and Chander, S. (2025). *TWS100: An open-source GUI for multi-decadal terrestrial water storage anomaly reconstruction and groundwater assessment* (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.17810565
+> Garai, N., Abhishek, and Chander, S. (2026). *TWS100: An open-source GUI for multi-decadal terrestrial water storage anomaly reconstruction and groundwater assessment* (Version 3.2.0) [Computer software]. GitHub. https://github.com/Kishorehydro/TWS100
 
 and the input data:
 
@@ -383,13 +382,12 @@ and the input data:
 <summary>BibTeX</summary>
 
 ```bibtex
-@software{garai_tws100_2025,
+@software{garai_tws100,
   author    = {Garai, Nabakishor and Abhishek and Chander, Shard},
   title     = {{TWS100}: An open-source {GUI} for multi-decadal terrestrial water storage anomaly reconstruction and groundwater assessment},
-  year      = {2025},
-  version   = {1.0.0},
-  publisher = {Zenodo},
-  doi       = {10.5281/zenodo.17810565},
+  year      = {2026},
+  version   = {3.2.0},
+  publisher = {GitHub},
   url       = {https://github.com/Kishorehydro/TWS100}
 }
 
