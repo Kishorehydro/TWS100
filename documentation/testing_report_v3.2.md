@@ -19,6 +19,7 @@ Runs on the installed app:
 
 - **Run 2 (full, build 2)**: all 12 workflows including both reconstructions, 51 of 52 steps passed.
 - **Builds 4 to 7 (without reconstructions)**: the 35 steps that do not train models, after each round of fixes: 35 of 35 passed each time. Build 7 is the released app. The reconstruction code did not change after build 2, so the reconstruction steps were not repeated (each full run takes about 55 min). Builds 5 to 7 changed only map drawing and axes layout, found while taking the screenshots.
+- **Build 8 (standalone)**: the same 35 steps on the app with the changes for the compiled version (results, user datasets and log in `tws.userRoot`): 35 of 35 passed. The compiled `TWS100.exe` (MATLAB Compiler R2024b, `TWS100.prj`) was then started outside MATLAB with `TWS100_HOME` and `TWS100_DATA` set: it found the data folder and `config/datasets.json` inside the package, selected a basin, loaded 26 of 35 datasets, plotted JPL TWSA and ran GRACE-REC with its results window. Reconstruction and export were not run in the compiled app.
 - **Regression**: `tests/tws_v4_workflow_test.m` (60 interface steps of 3.1.0: wrong order, normal workflow, region and data-folder changes) on the 3.2 app (build 4), 60 of 60 passed.
 
 | Workflow (task item) | Run 2, full | Build 7 |

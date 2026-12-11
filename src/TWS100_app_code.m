@@ -5658,7 +5658,8 @@ classdef TWS100 < matlab.apps.AppBase
 
         function ensurePath(~)
             % The package lives in <app folder>/src/+tws (older copies: <app folder>/+tws).
-            if ~isempty(which('tws.registry'))
+            % The standalone application carries it inside the package.
+            if isdeployed || ~isempty(which('tws.registry'))
                 return;
             end
             appDir = fileparts(mfilename('fullpath'));
@@ -6710,6 +6711,9 @@ classdef TWS100 < matlab.apps.AppBase
                 return;
             end
             appDir = fileparts(which('TWS100'));
+            if isdeployed
+                appDir = tws.userRoot();
+            end
             f = '';
             if ~isempty(appDir)
                 d = fullfile(appDir, 'logs');
@@ -11055,7 +11059,7 @@ classdef TWS100 < matlab.apps.AppBase
         end
 
         function d = resultsFolder(app, mode)
-            d = fullfile(tws.projectRoot(), 'results', app.resultTag(mode));
+            d = fullfile(tws.userRoot(), 'results', app.resultTag(mode));
             if ~isfolder(d)
                 mkdir(d);
             end
@@ -11187,7 +11191,7 @@ classdef TWS100 < matlab.apps.AppBase
             % project folder, the results folder and the current folder.
             F = struct('file', {}, 'label', {}, 'date', {});
             reg = app.safeName(app.SelectedRegionName);
-            root = tws.projectRoot();
+            root = tws.userRoot();
             for m = {'Basin_Average', 'All_Points'}
                 d = fullfile(root, 'results', sprintf('%s_%s', m{1}, reg));
                 L = [dir(fullfile(d, 'TWS100_result_*.mat')); dir(fullfile(d, 'Feature_Importance_*.xlsx')); ...
