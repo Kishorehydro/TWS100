@@ -58,4 +58,4 @@
 
 ## 1.0.0
 
-- First public release (Zenodo 10.5281/zenodo.17810565).
+- First public release (GitHub).
