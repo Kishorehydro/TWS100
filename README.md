@@ -354,4 +354,4 @@ The accompanying paper is under review in the *Journal of Hydrology: Regional St
 
 The code is released under the [MIT License](LICENSE). Each dataset keeps the licence of its provider. Questions and bug reports: open a [GitHub issue](https://github.com/Kishorehydro/TWS100/issues) or write to nabakishorofficial@gmail.com.
 
-<p align="center"><sub>Nabakishor Garai · Abhishek · Shard Chander</sub></p>
+<p align="center"><sub>Nabakishor Garai · Dr. Abhishek ·  Dr. Shard Chander</sub></p>
